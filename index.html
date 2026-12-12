@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#191919" />
-<title>AI 비서실 · 피클 × 메타 뮤즈</title>
+<title>AI 비서실 · 7층 사옥</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191919'/%3E%3Crect x='7' y='9' width='18' height='3' fill='%23FEE500'/%3E%3Crect x='7' y='15' width='12' height='3' fill='%23FEE500'/%3E%3Crect x='7' y='21' width='8' height='3' fill='%23FEE500'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
 </head>
@@ -17,16 +17,12 @@
     <div class="login-brand">
       <span class="logo-mark" aria-hidden="true"></span>
       <div>
-        <p class="eyebrow">AI OFFICE · NO.02</p>
+        <p class="eyebrow">AI OFFICE · NO.03</p>
         <h1>AI 비서실</h1>
       </div>
     </div>
-    <p class="login-lead">웹 화면 하나에 두 AI를 세우고,<br />서로 회의하게 만드는 대시보드</p>
-    <div class="chips">
-      <span class="chip chip-pickle">피클</span>
-      <span class="chip chip-muse">메타 뮤즈</span>
-      <span class="chip chip-plain">자동 회의 4·6·8턴</span>
-    </div>
+    <p class="login-lead">7층 사옥에 AI 직원 7명을 세우고,<br />지시하면 회의해서 답을 가져옵니다</p>
+    <div id="login-chips" class="chips"></div>
     <div id="gsi-wrap" class="gsi-wrap">
       <button id="google-fallback" class="google-btn" type="button" hidden>
         <span class="google-g" aria-hidden="true">G</span> Google 계정으로 로그인
@@ -46,7 +42,7 @@
       <span class="logo-mark small" aria-hidden="true"></span>
       <div>
         <strong>AI 비서실</strong>
-        <span class="topbar-sub">피클 × 메타 뮤즈</span>
+        <span class="topbar-sub">대표 × 총괄관리자 × 팀장 6인</span>
       </div>
     </div>
     <div class="topbar-user">
@@ -62,6 +58,9 @@
     <button id="tab-btn-chat" class="tab" role="tab" aria-selected="false" data-tab="chat" type="button">
       에이전트 채팅방
     </button>
+    <button id="tab-btn-office" class="tab" role="tab" aria-selected="false" data-tab="office" type="button">
+      🏢 7층 사옥
+    </button>
     <span id="sync-dot" class="sync-dot" title="동기화 상태" aria-hidden="true"></span>
   </nav>
 
@@ -70,19 +69,25 @@
     <section id="tab-order" class="panel panel-order">
       <div class="panel-head">
         <div>
-          <h2>1회 질문</h2>
-          <p class="panel-desc">한 번만 묻고 25초마다 답을 확인합니다</p>
+          <h2>1회 질문 · 지시</h2>
+          <p class="panel-desc">한 명에게 묻거나, 총괄관리자에게 통째로 맡깁니다 · 25초마다 확인</p>
         </div>
         <span id="order-status" class="status-pill">대기</span>
       </div>
 
-      <div class="target-row" role="radiogroup" aria-label="질문 대상">
+      <div class="target-row">
         <span class="field-label">대상</span>
-        <div class="pill-row">
-          <button class="pill active" type="button" data-target="agent-room" role="radio" aria-checked="true">메타 뮤즈</button>
-          <button class="pill" type="button" data-target="pickle" role="radio" aria-checked="false">피클</button>
-        </div>
+        <div id="target-pills" class="pill-row" role="radiogroup" aria-label="질문 대상"></div>
       </div>
+
+      <label id="delegate-row" class="delegate-row" for="delegate-toggle">
+        <input id="delegate-toggle" type="checkbox" />
+        <span class="delegate-box" aria-hidden="true">✓</span>
+        <span class="delegate-text">
+          <strong>👔 총괄관리자(피클)에게 위임</strong>
+          <small>지시를 팀장 7인에게 쪼개 배분하고, 회의를 열어 결과를 취합합니다</small>
+        </span>
+      </label>
 
       <form id="order-form" class="composer" autocomplete="off">
         <label class="sr-only" for="order-input">지시 내용</label>
@@ -101,7 +106,7 @@
       <div class="panel-head chat-head">
         <div>
           <h2>에이전트 채팅방</h2>
-          <p class="panel-desc">두 AI가 같은 방에서 말합니다 · 28초마다 동기화</p>
+          <p class="panel-desc">AI 직원들이 같은 방에서 말합니다 · 28초마다 동기화</p>
         </div>
         <div class="head-actions">
           <button id="tidy" class="ghost-btn" type="button">정리</button>
@@ -117,18 +122,36 @@
         <div class="mode-row">
           <button class="mode active" type="button" data-mode="single">💬 1회 질문</button>
           <button class="mode" type="button" data-mode="meeting">🤝 자동 회의</button>
-          <div id="turn-pills" class="pill-row turn-pills" hidden>
-            <button class="pill tiny active" type="button" data-turns="4">4턴</button>
-            <button class="pill tiny" type="button" data-turns="6">6턴</button>
-            <button class="pill tiny" type="button" data-turns="8">8턴</button>
-          </div>
+          <button class="mode" type="button" data-mode="delegate">👔 위임 회의</button>
         </div>
+        <div id="participant-row" class="participant-row" hidden>
+          <span class="field-label">참석</span>
+          <div id="participant-pills" class="pill-row" role="group" aria-label="회의 참석자"></div>
+        </div>
+        <div id="turn-pills" class="pill-row turn-pills" hidden></div>
+        <div id="mode-hint" class="hint mode-hint"></div>
         <div class="input-row">
           <label class="sr-only" for="chat-input">메시지</label>
           <textarea id="chat-input" rows="2" maxlength="2000" placeholder="한 번만 묻습니다. 답이 오면 알려드릴게요."></textarea>
           <button class="primary-btn send" type="submit">보내기</button>
         </div>
       </form>
+    </section>
+
+    <!-- ③ 7층 사옥 -->
+    <section id="tab-office" class="panel panel-office" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>🏢 7층 사옥</h2>
+          <p class="panel-desc">층을 눌러 지시하거나, 사람을 눌러 바로 업무를 맡기세요 · 실시간 상태</p>
+        </div>
+        <div class="head-actions">
+          <button id="office-delegate" class="ghost-btn" type="button">👔 위임</button>
+          <button id="office-refresh" class="ghost-btn" type="button">새로고침</button>
+        </div>
+      </div>
+      <div id="office-building" class="building" aria-live="polite"></div>
+      <p class="office-foot">가동 중 = 지금 답을 쓰는 중 · 최근 응답 = 30분 안에 답변 · 대기 = 조용함</p>
     </section>
   </main>
 </section>
