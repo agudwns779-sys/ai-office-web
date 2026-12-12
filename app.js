@@ -510,9 +510,9 @@
       btn.setAttribute("aria-selected", on ? "true" : "false");
     });
     stopTimers();
+    document.body.classList.toggle("office-mode", tab === "office");
     if (tab === "office") {
       renderOffice();
-      setTimeout(ofFit, 20);
     }
     if (tab === "order") {
       refreshOrderLog();
@@ -1131,79 +1131,106 @@ var LOOK = {
   shorts:  {c:'#e63946', c2:'#1c1c22', hair:'#1e1b24', hs:'short', phones:true, item:'clap', pants:'#1c1f27'},
   claude:  {c:'#c9744e', c2:'#a3562f', hair:'#33281f', hs:'short', glasses:'round', knit:true, item:'pen', pants:'#3a2f26'},
   hunter:  {c:'#2fb8b0', c2:'#1c8b86', hair:'#2a2230', hs:'cap',   hatC:'#173e40', item:'mag', pants:'#243b3a'},
-  quant:   {c:'#343b46', c2:'#23272f', hair:'#20242e', hs:'short', tie:'#d8b25a', item:'chart', pants:'#22262e'},
+  quant:   {c:'#464f61', c2:'#2c323d', hair:'#20242e', hs:'short', tie:'#d8b25a', item:'chart', pants:'#2c323d'},
   security:{c:'#1f3557', c2:'#16273f', hair:'#20242e', hs:'cap',   hatC:'#101d31', skin:'#e8bd93', radio:true, badge:true, item:'radio', pants:'#141d2c'}
 };
 
 /* 사람 1명 SVG (그룹). o = LOOK 항목 + {sit,cls,id,d,hand,job,shirt} */
+/* ── 구조 원칙 ────────────────────────────────────────────────
+   · 좌표는 발끝(바닥에 닿는 점) = (0,0), 위로 갈수록 음수.
+   · CSS 애니메이션이 걸리는 그룹(.khead, .karm)에는 transform 속성을
+     절대 주지 않는다 — CSS transform 이 속성값을 덮어써 위치가 날아간다.
+     위치는 바깥 래퍼 <g transform="translate(...)"> 가 맡는다.
+   · 비율: 서기 키 61 · 머리 12(1/5) · 어깨 -46.8 · 허리 -24.8
+           앉기 골반 -16 · 어깨 -38 · 머리 -46.4, 발은 바닥(0)에 붙는다.
+   ──────────────────────────────────────────────────────────── */
 function personSVG(x, by, o){
   o = o || {};
   var c = o.c || '#5b7290', c2 = o.c2 || hdark(c,.4), c3 = hlite(c,.34);
   var hair = o.hair || '#2a2230', skin = o.skin || '#f0c9a2';
   var shirt = o.shirt || '#eef3fb', pants = o.pants || hdark(c,.55), shoe = o.shoe || '#141a24';
   var sit = !!o.sit;
-  var hip = sit ? -15 : -25;
-  var sh  = hip - 19;          /* 어깨 기준선 */
-  var hd  = sh - 9.4;          /* 머리 중심 */
+  var hip = sit ? -16 : -26.4;    /* 골반 */
+  var sh  = hip - 21;             /* 어깨선 */
+  var hd  = sh - 8.4;             /* 머리 중심 */
+  var HS  = 0.78;                 /* 머리 배율 */
+  var SX  = 8.1;                  /* 어깨 반폭 */
+  var CX  = 7.5;                  /* 가슴 */
+  var WX  = 6.6;                  /* 허리 */
+  var HX  = 7.2;                  /* 골반 */
   var g = '<g class="kfig kperson ' + (o.cls || '') + '"' + (o.id ? ' data-agent="' + o.id + '"' : '') + (o.d !== undefined ? ' style="animation-delay:' + o.d + 's"' : '') + ' transform="translate(' + x + ',' + by + ')">';
 
-  g += ke('k-sh', 0, 1, 12, 3);
-  if (sit) { g += kr('k-fur2', -9.4, -26, 18.8, 26, 5); }
+  g += ke('k-sh', 0, 0, 10, 2.2);
+  if (sit) { g += kr('k-fur2', -8.2, hip - 7, 16.4, 24, 4); }
 
-  /* 다리 · 신발 */
+  /* 다리 · 신발 (발끝이 정확히 0) */
   if (sit) {
-    g += kr('k-ptrouser', -9.4, hip - 2.2, 12.4, 6.4, 3, 'fill:' + pants);
-    g += kr('k-ptrouser', 2.4, hip + 1, 6, -hip - 4.2, 2.4, 'fill:' + pants);
-    g += kr('k-pshoe', 1.8, -3.4, 8, 3.6, 1.8, 'fill:' + shoe);
+    g += kr('k-ptrouser', -5.4, -13.2, 4.6, 10.4, 2, 'fill:' + pants);
+    g += kr('k-ptrouser', 0.8, -13.2, 4.6, 10.4, 2, 'fill:' + pants);
+    g += kr('k-ptrouser', -7.4, hip - 2.6, 14.8, 6, 2.6, 'fill:' + pants);   /* 허벅지 */
+    g += kr('k-pshoe', -6, -2.8, 6.4, 2.8, 1.1, 'fill:' + shoe);
+    g += kr('k-pshoe', -0.4, -2.8, 6.4, 2.8, 1.1, 'fill:' + shoe);
   } else {
-    g += kr('k-ptrouser', -7.2, hip, 6, -hip - 3, 2.4, 'fill:' + pants);
-    g += kr('k-ptrouser', 1.2, hip, 6, -hip - 3, 2.4, 'fill:' + pants);
-    g += kr('k-pshoe', -7.8, -3.4, 7.8, 3.6, 1.8, 'fill:' + shoe);
-    g += kr('k-pshoe', 0, -3.4, 7.8, 3.6, 1.8, 'fill:' + shoe);
+    g += kr('k-ptrouser', -5.6, -25.4, 4.7, 22.8, 2.1, 'fill:' + pants);
+    g += kr('k-ptrouser', 0.9, -25.4, 4.7, 22.8, 2.1, 'fill:' + pants);
+    g += kr('k-pshoe', -6.2, -2.9, 6.6, 2.9, 1.2, 'fill:' + shoe);
+    g += kr('k-pshoe', -0.4, -2.9, 6.6, 2.9, 1.2, 'fill:' + shoe);
   }
 
   /* 목 */
-  g += kr('k-pskin', -2.4, sh - 5.2, 4.8, 6.6, 1.7, 'fill:' + skin);
+  g += kr('k-pskin', -2.2, sh - 3.6, 4.4, 5.6, 1.5, 'fill:' + hdark(skin, .06));
 
-  /* 몸통(재킷/니트/후드) */
-  var body = 'M-10.4 ' + (sh + 1.6) + ' Q-11.6 ' + (sh - 0.4) + ' -9.2 ' + (sh - 1.6) + ' Q-5.4 ' + (sh - 2.6) + ' 0 ' + (sh - 2.2) + ' Q5.4 ' + (sh - 2.6) + ' 9.2 ' + (sh - 1.6) + ' Q11.6 ' + (sh - 0.4) + ' 10.4 ' + (sh + 1.6) + ' Q11.6 ' + (hip - 6) + ' 8.8 ' + (hip + 1) + ' L-8.8 ' + (hip + 1) + ' Q-11.6 ' + (hip - 6) + ' -10.4 ' + (sh + 1.6) + ' Z';
+  /* 골반 (바지) */
+  g += kr('k-ptrouser', -HX - 0.3, hip - 2, (HX + 0.3) * 2, 5, 2, 'fill:' + pants);
+
+  /* 몸통 — 어깨 → 가슴 → 허리 → 골반 (재킷·니트·후드) */
+  var body = 'M' + (-SX) + ' ' + (sh + 2.4) +
+    ' Q' + (-SX - 0.5) + ' ' + (sh - 1.4) + ' ' + (-SX + 2.6) + ' ' + (sh - 1.9) +
+    ' Q-4.2 ' + (sh - 2.2) + ' 0 ' + (sh - 2) +
+    ' Q4.2 ' + (sh - 2.2) + ' ' + (SX - 2.6) + ' ' + (sh - 1.9) +
+    ' Q' + (SX + 0.5) + ' ' + (sh - 1.4) + ' ' + SX + ' ' + (sh + 2.4) +
+    ' Q' + (CX + 0.2) + ' ' + (sh + 8.6) + ' ' + (WX + 0.2) + ' ' + (hip - 7) +
+    ' Q' + (WX + 0.5) + ' ' + (hip - 2.6) + ' ' + HX + ' ' + (hip + 0.6) +
+    ' L' + (-HX) + ' ' + (hip + 0.6) +
+    ' Q' + (-WX - 0.5) + ' ' + (hip - 2.6) + ' ' + (-WX - 0.2) + ' ' + (hip - 7) +
+    ' Q' + (-CX - 0.2) + ' ' + (sh + 8.6) + ' ' + (-SX) + ' ' + (sh + 2.4) + ' Z';
   g += kp('k-pcoat', body, 'fill:' + c);
-  if (o.grad) g += kp('k-pcoat2', 'M0 ' + (sh - 2.2) + ' Q5.4 ' + (sh - 2.6) + ' 9.2 ' + (sh - 1.6) + ' Q11.6 ' + (sh - 0.4) + ' 10.4 ' + (sh + 1.6) + ' Q11.6 ' + (hip - 6) + ' 8.8 ' + (hip + 1) + ' L0 ' + (hip + 1) + ' Z', 'fill:' + c2 + ';opacity:.8');
+  if (o.grad) g += kp('k-pcoat2', 'M0 ' + (sh - 2) + ' Q4.2 ' + (sh - 2.2) + ' ' + (SX - 2.6) + ' ' + (sh - 1.9) + ' Q' + (SX + 0.5) + ' ' + (sh - 1.4) + ' ' + SX + ' ' + (sh + 2.4) + ' Q' + (CX + 0.2) + ' ' + (sh + 8.6) + ' ' + (WX + 0.2) + ' ' + (hip - 7) + ' Q' + (WX + 0.5) + ' ' + (hip - 2.6) + ' ' + HX + ' ' + (hip + 0.6) + ' L0 ' + (hip + 0.6) + ' Z', 'fill:' + c2 + ';opacity:.75');
 
   if (o.hood) {
-    g += kp('k-phood', 'M-8 ' + (sh + 1) + ' Q-9.4 ' + (sh - 7.6) + ' 0 ' + (sh - 8.4) + ' Q9.4 ' + (sh - 7.6) + ' 8 ' + (sh + 1) + ' Q4.4 ' + (sh - 1.4) + ' 0 ' + (sh - 1) + ' Q-4.4 ' + (sh - 1.4) + ' -8 ' + (sh + 1) + ' Z', 'fill:' + c2);
-    g += kp('k-pstring', 'M-3 ' + (sh - 0.6) + ' L-3.4 ' + (sh + 6) + ' M3 ' + (sh - 0.6) + ' L3.4 ' + (sh + 6), 'stroke:' + shirt + ';stroke-width:.8;fill:none;opacity:.75');
+    g += kp('k-phood', 'M-6.8 ' + (sh + 2.6) + ' Q-8.2 ' + (sh - 5.2) + ' 0 ' + (sh - 5.8) + ' Q8.2 ' + (sh - 5.2) + ' 6.8 ' + (sh + 2.6) + ' Q3.8 ' + (sh + 0.2) + ' 0 ' + (sh + 0.4) + ' Q-3.8 ' + (sh + 0.2) + ' -6.8 ' + (sh + 2.6) + ' Z', 'fill:' + c2);
+    g += kp('k-pstring', 'M-2.6 ' + (sh + 1.6) + ' L-3 ' + (sh + 7.4) + ' M2.6 ' + (sh + 1.6) + ' L3 ' + (sh + 7.4), 'stroke:' + shirt + ';stroke-width:.8;fill:none;opacity:.7');
   }
   if (o.knit) {
-    g += kp('k-pneck', 'M-4.2 ' + (sh - 0.6) + ' Q0 ' + (sh + 3) + ' 4.2 ' + (sh - 0.6), 'stroke:' + c3 + ';stroke-width:1.4;fill:none');
-    g += kp('k-pstitch', 'M-7.6 ' + (sh + 8) + ' Q0 ' + (sh + 9.8) + ' 7.6 ' + (sh + 8) + ' M-8 ' + (sh + 13) + ' Q0 ' + (sh + 14.6) + ' 8 ' + (sh + 13), 'stroke:' + c2 + ';stroke-width:.7;fill:none;opacity:.7');
+    g += kp('k-pneck', 'M-3.6 ' + (sh + 1) + ' Q0 ' + (sh + 4.2) + ' 3.6 ' + (sh + 1), 'stroke:' + c3 + ';stroke-width:1.3;fill:none');
+    g += kp('k-pstitch', 'M-6.2 ' + (sh + 8.4) + ' Q0 ' + (sh + 9.9) + ' 6.2 ' + (sh + 8.4) + ' M-6.5 ' + (sh + 12.8) + ' Q0 ' + (sh + 14.2) + ' 6.5 ' + (sh + 12.8), 'stroke:' + c2 + ';stroke-width:.7;fill:none;opacity:.6');
   } else if (!o.hood) {
     /* 셔츠 V + 라펠 */
-    g += kp('k-pshirt', 'M-4.2 ' + (sh - 1) + ' L0 ' + (sh + 8.4) + ' L4.2 ' + (sh - 1) + ' Q0 ' + (sh - 3) + ' -4.2 ' + (sh - 1) + ' Z', 'fill:' + shirt);
-    g += kp('k-plapel', 'M-4.8 ' + (sh - 0.4) + ' L-1.1 ' + (sh + 7.6) + ' L-5 ' + (sh + 11.4) + ' L-8.2 ' + (sh + 1.4) + ' Z', 'fill:' + c2);
-    g += kp('k-plapel', 'M4.8 ' + (sh - 0.4) + ' L1.1 ' + (sh + 7.6) + ' L5 ' + (sh + 11.4) + ' L8.2 ' + (sh + 1.4) + ' Z', 'fill:' + c2);
+    g += kp('k-pshirt', 'M-3.2 ' + (sh + 0.6) + ' L0 ' + (sh + 6.8) + ' L3.2 ' + (sh + 0.6) + ' Q0 ' + (sh - 1.5) + ' -3.2 ' + (sh + 0.6) + ' Z', 'fill:' + shirt);
+    g += kp('k-plapel', 'M-3.5 ' + (sh + 0.8) + ' L-1 ' + (sh + 6.4) + ' L-3.9 ' + (sh + 9.6) + ' L-6.4 ' + (sh + 2.2) + ' Z', 'fill:' + c2);
+    g += kp('k-plapel', 'M3.5 ' + (sh + 0.8) + ' L1 ' + (sh + 6.4) + ' L3.9 ' + (sh + 9.6) + ' L6.4 ' + (sh + 2.2) + ' Z', 'fill:' + c2);
     if (o.tie) {
-      g += kr('k-ptie', -1.6, sh - 1.2, 3.2, 2.8, .9, 'fill:' + o.tie);
-      g += kp('k-ptie', 'M-1.7 ' + (sh + 1.4) + ' L1.7 ' + (sh + 1.4) + ' L.9 ' + (sh + 8.4) + ' L0 ' + (sh + 10.4) + ' L-.9 ' + (sh + 8.4) + ' Z', 'fill:' + o.tie);
+      g += kr('k-ptie', -1.2, sh + 0.4, 2.4, 2.2, .7, 'fill:' + o.tie);
+      g += kp('k-ptie', 'M-1.3 ' + (sh + 2.4) + ' L1.3 ' + (sh + 2.4) + ' L.6 ' + (sh + 7.6) + ' L0 ' + (sh + 9.2) + ' L-.6 ' + (sh + 7.6) + ' Z', 'fill:' + o.tie);
     }
   }
   /* 밑단 라인 */
-  g += kp('k-phem', 'M-8.6 ' + (hip - 0.4) + ' L8.6 ' + (hip - 0.4), 'stroke:' + hdark(c, .28) + ';stroke-width:.9;opacity:.55');
-  if (o.badge) g += kr('k-pbadge', -6.6, sh + 4.4, 3.8, 2.8, .6, 'fill:#ffd166') + kc('k-pbadgedot', -4.7, sh + 5.8, .6, 'fill:#7a4a06');
+  g += kp('k-phem', 'M' + (-(HX - 0.5)) + ' ' + (hip - 0.2) + ' L' + (HX - 0.5) + ' ' + (hip - 0.2), 'stroke:' + hdark(c, .28) + ';stroke-width:.9;opacity:.45');
+  if (o.badge) g += kr('k-pbadge', -5.4, sh + 4.6, 3.2, 2.4, .5, 'fill:#ffd166') + kc('k-pbadgedot', -3.8, sh + 5.8, .5, 'fill:#7a4a06');
   if (o.radio) {
-    g += kr('k-pradio', 3.6, hip - 7.6, 3.2, 5, .9, 'fill:#151b26');
-    g += kl('k-pantenna', 5.2, hip - 7.8, 5.2, hip - 14, .8, 'stroke:#8fa3bd');
-    g += kc('k-pradled', 5.9, hip - 6, .6, 'fill:#57e0a6');
+    g += kr('k-pradio', 3, hip - 6.4, 2.8, 4.4, .8, 'fill:#151b26');
+    g += kl('k-pantenna', 4.4, hip - 6.6, 4.4, hip - 12, .8, 'stroke:#8fa3bd');
+    g += kc('k-pradled', 5.1, hip - 5, .5, 'fill:#57e0a6');
   }
 
-  /* 팔 */
-  var armL = '<g class="karm karm-l" transform="translate(-10.4,' + (sh + 3) + ')"><rect class="k-parm" x="-2.1" y="0" width="4.2" height="14.6" rx="2.1" style="fill:' + c + '"/><circle class="k-phand" cx="0" cy="15.8" r="2.6"/></g>';
-  var armR = '<g class="karm karm-r" transform="translate(10.4,' + (sh + 3) + ')"><rect class="k-parm" x="-2.1" y="0" width="4.2" height="14.6" rx="2.1" style="fill:' + (o.grad ? c2 : c) + '"/><circle class="k-phand" cx="0" cy="15.8" r="2.6"/>' + (o.hand || '') + '</g>';
+  /* 팔 — 위치는 래퍼가, 회전은 안쪽 .karm 이 맡는다 (어깨에서 시작) */
+  var armL = '<g class="karmwrap" transform="translate(-' + (SX + 0.9) + ',' + (sh + 1.1) + ')"><g class="karm karm-l"><rect class="k-parm" x="-1.9" y="0" width="3.8" height="13.2" rx="1.9" style="fill:' + hlite(c,.1) + ';stroke:' + hdark(c,.42) + ';stroke-width:.45"/><rect class="k-pcuff" x="-1.9" y="11.4" width="3.8" height="1.8" rx=".9" style="fill:' + hdark(c,.28) + '"/><circle class="k-phand" cx="0" cy="14.4" r="2.3"/></g></g>';
+  var armR = '<g class="karmwrap" transform="translate(' + (SX + 0.9) + ',' + (sh + 1.1) + ')"><g class="karm karm-r"><rect class="k-parm" x="-1.9" y="0" width="3.8" height="13.2" rx="1.9" style="fill:' + hlite(o.grad ? c2 : c,.1) + ';stroke:' + hdark(o.grad ? c2 : c,.42) + ';stroke-width:.45"/><rect class="k-pcuff" x="-1.9" y="11.4" width="3.8" height="1.8" rx=".9" style="fill:' + hdark(o.grad ? c2 : c,.28) + '"/><circle class="k-phand" cx="0" cy="14.4" r="2.3"/>' + (o.hand || '') + '</g></g>';
   g += armL + armR;
 
-  /* 머리 */
-  g += '<g class="khead" transform="translate(0,' + hd + ')">';
-  g += kc('k-pskin', -7.4, .9, 1.8, 'fill:' + skin) + kc('k-pskin', 7.4, .9, 1.8, 'fill:' + skin);
+  /* 머리 — 위치·배율은 래퍼, 흔들림은 안쪽 .khead */
+  g += '<g transform="translate(0,' + hd + ') scale(' + HS + ')"><g class="khead">';
+  g += kc('k-pskin', -7.1, .9, 1.6, 'fill:' + skin) + kc('k-pskin', 7.1, .9, 1.6, 'fill:' + skin);
   g += kc('k-pskin', 0, 0, 7.6, 'fill:' + skin);
   /* 얼굴 */
   g += kc('k-peye', -2.9, -.4, 1.05) + kc('k-peye', 2.9, -.4, 1.05);
@@ -1225,13 +1252,13 @@ function personSVG(x, by, o){
     g += kp('k-pband', 'M-8.2 -5.4 Q0 -13 8.2 -5.4', 'stroke:#171b24;stroke-width:2.2;fill:none');
     g += kr('k-pcup', -10, -5.2, 3.8, 6.2, 1.7, 'fill:#e63946') + kr('k-pcup', 6.2, -5.2, 3.8, 6.2, 1.7, 'fill:#e63946');
   }
-  g += '</g>';
+  g += '</g></g>';
 
-  if (o.job) g += '<text class="kjob" x="17" y="' + (hd + 2) + '" font-size="14" text-anchor="middle">' + o.job + '</text>';
+  if (o.job) g += '<text class="kjob" x="16.5" y="' + (hd + 2) + '" font-size="12.5" text-anchor="middle">' + o.job + '</text>';
   var q = o.id ? kquota(o.id) : null;
   if (q) {
     var qw = Math.max(30, q.t.length * 6.2 + 12);
-    g += '<g class="kq"><rect class="k-qbg" x="' + (-qw / 2) + '" y="' + (sh - 34) + '" width="' + qw + '" height="13" rx="6.5" style="stroke:' + q.c + '"/><text class="k-qtx" x="0" y="' + (sh - 24) + '" font-size="9.5" text-anchor="middle" style="fill:' + q.c + '">' + q.t + '</text></g>';
+    g += '<g class="kq"><rect class="k-qbg" x="' + (-qw / 2) + '" y="' + (sh - 33) + '" width="' + qw + '" height="13" rx="6.5" style="stroke:' + q.c + '"/><text class="k-qtx" x="0" y="' + (sh - 23) + '" font-size="9.5" text-anchor="middle" style="fill:' + q.c + '">' + q.t + '</text></g>';
   }
   g += '</g>';
   return g;
@@ -1929,7 +1956,7 @@ function hairSVG(o, hair, c2) {
       else if (b.hasAttribute("data-wx")) on = state.scene.wx === b.getAttribute("data-wx");
       b.classList.toggle("on", on);
     });
-    var badge = $("office-wx");
+    var badge = $("dock-wx");
     if (badge) {
       var t = state.weather && typeof state.weather.temp === "number" ? (" " + Math.round(state.weather.temp) + "°C") : "";
       var ico = r.tod === "night" ? "🌙" : r.tod === "sunset" ? "🌇" : r.tod === "dawn" ? "🌅" : r.wx === "rain" ? "🌧️" : r.wx === "snow" ? "❄️" : "☀️";
@@ -2061,6 +2088,12 @@ function hairSVG(o, hair, c2) {
   }
 
   function renderOffice() {
+    /* 사옥 화면은 office.html(미니앱과 같은 화면)이 그린다 — 여기서는 도킹 패널만 갱신 */
+    if (!$("ofSide")) return;
+    renderOfficeSide();
+  }
+
+  function renderOfficeLegacy() {
     var box = $("office-building");
     if (!box) return;
     var sig = state.agents.map(function (a) { return a.id; }).join(",") + "//" +
@@ -2222,6 +2255,16 @@ function hairSVG(o, hair, c2) {
 
     box.innerHTML = "";
     box.style.setProperty("--acc", acc);
+
+    /* PC 전용 : 실시간 시흥 날씨 (미니앱에는 없는 PC 관제 요소) */
+    var sc = sceneNow();
+    var wxIco = sc.tod === "night" ? "🌙" : sc.tod === "sunset" ? "🌇" : sc.tod === "dawn" ? "🌅" : sc.wx === "rain" ? "🌧️" : sc.wx === "snow" ? "❄️" : "☀️";
+    var wxT = state.weather && typeof state.weather.temp === "number" ? " " + Math.round(state.weather.temp) + "°C" : "";
+    var wxCard = el("div", "dock-wx-card");
+    wxCard.appendChild(el("span", "dock-wx-now", wxIco + " " + WX_LABEL[sc.wx] + wxT + " · 시흥시"));
+    wxCard.lastChild.id = "dock-wx";
+    wxCard.appendChild(el("span", "dock-wx-sub", "Open-Meteo 실시간 · " + TOD_LABEL[sc.tod] + " · " + SEASON_LABEL[sc.season]));
+    box.appendChild(wxCard);
 
     var head = el("div", "side-head");
     var num = el("div", "side-no", pad2(n) + "F");

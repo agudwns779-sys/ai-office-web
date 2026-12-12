@@ -138,21 +138,24 @@
       </form>
     </section>
 
-    <!-- ③ 7층 사옥 -->
+    <!-- ③ 7층 사옥 : 미니앱 관제 화면을 그대로 + PC 전용 도킹 패널 -->
     <section id="tab-office" class="panel panel-office" hidden>
-      <div class="panel-head">
-        <div>
-          <h2>🏢 7층 사옥</h2>
-          <p class="panel-desc">건물 단면에서 층·사람을 누르면 엘리베이터가 이동하고, 오른쪽에서 바로 지시·회의를 겁니다</p>
+      <div class="of-shell">
+        <div class="of-screen">
+          <div class="of-screen-top">
+            <span class="of-live"><i></i>LIVE</span>
+            <strong>7층 현장패스랩 사옥 · 관제</strong>
+            <span class="of-cam">CAM ALL · 01~07</span>
+            <span class="of-spacer"></span>
+            <button id="office-delegate" class="of-top-btn" type="button">👔 피클에게 위임</button>
+            <button id="office-refresh" class="of-top-btn" type="button" title="사옥 화면 새로고침">↻ 새로고침</button>
+          </div>
+          <div id="office-building" class="of-frame-wrap">
+            <iframe id="office-frame" src="office.html?embed=1" title="7층 사옥 단면 · 실시간 관제" allow="clipboard-write"></iframe>
+          </div>
         </div>
-        <div class="head-actions">
-          <button id="office-delegate" class="ghost-btn" type="button">👔 위임</button>
-          <button id="office-refresh" class="ghost-btn" type="button">새로고침</button>
-        </div>
+        <aside class="office-side of-dock" id="ofSide" aria-live="polite"></aside>
       </div>
-      <div id="office-scene" class="scene-bar" role="group" aria-label="사옥 배경 · 계절·시간·날씨"></div>
-      <div id="office-building" class="office-split" aria-live="polite"></div>
-      <p class="office-foot">가동 중 = 지금 답을 쓰는 중 · 최근 응답 = 30분 안에 답변 · 대기 = 조용함</p>
     </section>
   </main>
 </section>

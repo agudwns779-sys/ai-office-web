@@ -1320,3 +1320,131 @@ button:focus-visible, textarea:focus-visible {
 /* SVG 글자는 클릭을 가로채지 않는다 (층·사람 클릭이 그대로 통과) */
 .o-svg text { pointer-events: none; }
 .o-fig-hit { fill: #fff; opacity: 0; pointer-events: all; }
+
+/* ═════════════════════════════════════════════════════════════
+   7층 사옥 · 미니앱과 같은 관제 셸 (PC)
+   ─ 다크 네이비 관제실 배경 + 미니앱 화면 임베드 + PC 전용 도킹
+   ═════════════════════════════════════════════════════════════ */
+body.office-mode { background: #070d17; }
+body.office-mode .app-view { background: #070d17; }
+body.office-mode .main { background: #070d17; }
+body.office-mode .tabs { background: #080f1b; }
+body.office-mode .tab { color: #94aacb; }
+body.office-mode .tab.active { background: #0b1523; color: #e7f1ff; box-shadow: inset 0 1px 0 rgba(140,190,255,.18); }
+
+.panel-office { padding: 0; max-width: none; }
+.of-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (min-width: 1120px) {
+  .of-shell { grid-template-columns: minmax(0, 1fr) 352px; }
+}
+
+.of-screen {
+  border-radius: 16px; overflow: hidden;
+  border: 1px solid #1d2c44; background: #060c16;
+  box-shadow: 0 26px 70px -38px rgba(0, 0, 0, .95), inset 0 0 0 1px rgba(120, 180, 255, .05);
+}
+.of-screen-top {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 13px;
+  background: linear-gradient(180deg, #101c2e, #0a1320);
+  border-bottom: 1px solid #1b2a40;
+  color: #cfe2ff; font-size: 12.5px; min-width: 0;
+}
+.of-live {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 700 10px "JetBrains Mono", monospace; letter-spacing: .1em; color: #ff7a7a;
+}
+.of-live i {
+  width: 6px; height: 6px; border-radius: 50%; background: #ff5b5b;
+  box-shadow: 0 0 8px #ff5b5b; animation: ofblink 1.7s ease-in-out infinite;
+}
+@keyframes ofblink { 0%, 100% { opacity: 1 } 50% { opacity: .22 } }
+.of-screen-top strong { font-size: 13px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.of-cam {
+  font: 700 9.5px "JetBrains Mono", monospace; color: #8fb0d6;
+  border: 1px solid #24374f; border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+}
+.of-spacer { flex: 1 1 auto; }
+.of-top-btn {
+  background: #122036; border: 1px solid #263a55; color: #cfe2ff;
+  border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700;
+  white-space: nowrap; transition: background .16s, border-color .16s;
+}
+.of-top-btn:hover { background: #17293f; border-color: #3a5b86; }
+
+.of-frame-wrap { position: relative; background: #050a12; }
+.of-frame-wrap iframe {
+  display: block; width: 100%; height: min(82vh, 940px); min-height: 580px;
+  border: 0; background: #050a12;
+}
+@media (max-width: 1119px) {
+  .of-frame-wrap iframe { height: min(76vh, 780px); min-height: 540px; }
+}
+
+/* ── 도킹 패널 : 다크 톤으로 어우러지게 ── */
+body.office-mode .of-dock {
+  --card: #0e1a2b;
+  --card2: #0b1421;
+  --line: #1e2f45;
+  --line2: #263a54;
+  --ink: #e7f1ff;
+  --ink-soft: #c3d5ec;
+  --muted: #8ba4c2;
+  --paper: #0b1523;
+  --mint: #10352a;
+  --mint-ink: #7ff0c0;
+  --sky: #0f2033;
+  --sky-ink: #a9cdf6;
+  background: #0b1523;
+  border: 1px solid #1d2c44;
+  border-radius: 16px;
+  color: #dbe9fb;
+  max-height: none;
+}
+body.office-mode .of-dock > * { min-width: 0; }
+.dock-wx-card {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 10px 12px; border-radius: 12px;
+  background: linear-gradient(180deg, #132238, #0d1826);
+  border: 1px solid #23374f;
+}
+.dock-wx-now { font-size: 14px; font-weight: 800; color: #eaf3ff; letter-spacing: -.01em; }
+.dock-wx-sub { font-size: 10.5px; color: #8ba4c2; font-family: "JetBrains Mono", monospace; }
+body.office-mode .of-dock .side-hint { color: #7f97b6; }
+
+/* ── 도킹 내부 카드도 다크 톤 ── */
+body.office-mode .of-dock .side-head h3 { color: #eaf3ff; }
+body.office-mode .of-dock .side-no { background: #122036; border-color: #2a425f; color: #9fd8ff; }
+body.office-mode .of-dock .side-meta { color: #8ba4c2; }
+body.office-mode .of-dock .side-person,
+body.office-mode .of-dock .side-picked,
+body.office-mode .of-dock .side-direct,
+body.office-mode .of-dock .side-tax,
+body.office-mode .of-dock .side-sec {
+  background: #101d2f; border: 1px solid #22344c; color: #dbe9fb;
+}
+body.office-mode .of-dock .side-person:hover { background: #16263c; border-color: #33506f; }
+body.office-mode .of-dock .side-name { color: #eaf3ff; }
+body.office-mode .of-dock .side-role, body.office-mode .of-dock .sd-head span,
+body.office-mode .of-dock .sd-hint, body.office-mode .of-dock .tax-now { color: #8ba4c2; }
+body.office-mode .of-dock .sd-head b, body.office-mode .of-dock .tax-head { color: #eaf3ff; }
+body.office-mode .of-dock .sd-target,
+body.office-mode .of-dock .sd-input {
+  background: #0a1626; border: 1px solid #263a54; color: #e7f1ff;
+}
+body.office-mode .of-dock .sd-input::placeholder { color: #6d87a6; }
+body.office-mode .of-dock .sd-send { background: #f5d24a; color: #241d00; }
+body.office-mode .of-dock .sd-send:hover { background: #ffe066; }
+body.office-mode .of-dock .side-btn { background: #12213a; border: 1px solid #263d59; color: #d5e6fb; }
+body.office-mode .of-dock .side-btn:hover { background: #182c47; border-color: #3b5d84; }
+body.office-mode .of-dock .side-btn.strong { background: #f5d24a; border-color: #f5d24a; color: #241d00; }
+body.office-mode .of-dock .side-btn.strong:hover { background: #ffe066; }
+body.office-mode .of-dock .quota-badge { background: #0a1626; border-color: #2a425f; color: #9fd8ff; }
+body.office-mode .of-dock .side-state { border-color: #2a425f; }
+body.office-mode .of-dock .tax-bar { background: #16243a; }
+body.office-mode .of-dock .sec-list li, body.office-mode .of-dock .tax-list li { color: #a8c0dc; }
