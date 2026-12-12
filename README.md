@@ -73,5 +73,11 @@ python3 tests/ui_check.py --url https://agudwns779-sys.github.io/ai-office-web/ 
 
 ## 배포
 
-GitHub Pages: `main` 브랜치 루트. `.nojekyll` 포함(불필요한 Jekyll 처리 방지).
-`config.js` 만 바꿔도 바로 반영됩니다.
+GitHub Pages 주소: **https://agudwns779-sys.github.io/ai-office-web/**
+
+> 게시 소스가 현재 **`gh-pages` 브랜치**로 잡혀 있습니다(처음 켤 때 GitHub 이 자동으로 그렇게 열었습니다).
+> `main` 에서 `config.js` 를 고친 뒤 사이트에 반영하려면 둘 중 하나를 하세요.
+> 1. **권장**: Settings → Pages → Branch 를 `main` / `(root)` 로 바꾸고 Save (이후 main 만 고치면 자동 반영)
+> 2. 그대로 둘 때: `git push origin main:gh-pages`
+
+`.nojekyll` 포함(불필요한 Jekyll 처리 방지).
