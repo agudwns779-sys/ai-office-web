@@ -1338,8 +1338,9 @@ body.office-mode .tab.active { background: #0b1523; color: #e7f1ff; box-shadow: 
   gap: 12px;
   align-items: start;
 }
+/* 미니앱 화면이 자체 도킹·플로팅 창을 그리므로 PC 는 사옥 화면 하나만 크게 */
 @media (min-width: 1120px) {
-  .of-shell { grid-template-columns: minmax(0, 1fr) 352px; }
+  .of-shell { grid-template-columns: minmax(0, 1fr); }
 }
 
 .of-screen {
@@ -1679,7 +1680,7 @@ body.office-mode .of-dock .sd-send { min-height: 42px; font-size: 13px; font-wei
 body.office-mode .of-dock .sd-hint { font-size: 10.5px; }
 
 @media (max-width: 1279px) {
-  .of-shell { grid-template-columns: minmax(0, 1fr) 336px; }
+  .of-shell { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1023px) {
   .of-shell { grid-template-columns: minmax(0, 1fr); }

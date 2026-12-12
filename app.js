@@ -40,9 +40,9 @@
     { floor: 6, name: "총괄관리본부 · 전략회의실", icon: "👔", people: ["pickle", "gemini"], role: "배분·일정·전략 검증" },
     { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "viral-marketer", "shorts-pd"], role: "릴스·카드뉴스·컷편집" },
     { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude"], role: "전자책·엑셀 QA" },
-    { floor: 3, name: "리틀리 굿즈 · 팬덤 연구소", icon: "🐇", people: ["agent-room", "claude"], role: "굿즈·자동발송 데스크" },
+    { floor: 3, name: "리틀리 굿즈 · 카카오 이모티콘 연구소", icon: "🐰", people: ["emoticon-pd", "agent-room"], role: "굿즈·이모티콘·자동발송" },
     { floor: 2, name: "시장 리서치 & 정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo"], role: "경쟁가·CS·정산" },
-    { floor: 1, name: "웰컴 로비 & 야외 테라스 카페", icon: "🚪", people: ["security"], lobby: true }
+    { floor: 1, name: "웰컴 로비 & 크리에이터 라운지", icon: "🚪", people: ["cs-desk", "security"], lobby: true }
   ];
   var OF_ROLE = {
     "security": "1층 출입 통제 · 계정·자료 보안",
@@ -53,7 +53,9 @@
     "shorts-pd": "컷리스트·자막·CapCut/Vrew 제작",
     "claude": "전자책·엑셀 QA 검수·CS 매뉴얼",
     "trend-hunter": "경쟁가·숏츠/스레드 트렌드 조사",
-    "quant-cfo": "수수료·실수령액·세무·월 100만 검산"
+    "quant-cfo": "수수료·실수령액·세무·월 100만 검산",
+    "cs-desk": "구매 문의·파일 재발송·방문자 안내 (1층 안내데스크)",
+    "emoticon-pd": "카카오 이모티콘 스튜디오 전담 — 「하트토끼의 하루」"
   };
   var RANK_WEIGHT = { coo: 1, lead: 2, ceo: 0 };
 
@@ -679,6 +681,7 @@
       setDot("on");
       autoAck(state.feed);
       renderOffice();
+      if (state.tab === "office") pushFrameReplies();
       pushOfficeState();
     }).catch(function (err) {
       setDot("err");
@@ -1214,6 +1217,7 @@
       setDot("on");
       autoAck(state.feed);
       renderOffice();
+      if (state.tab === "office") pushFrameReplies();
     }).catch(function (err) {
       setDot("err");
     });
@@ -2462,7 +2466,8 @@ function hairSVG(o, hair, c2) {
   var FRAME_MAP = {
     "agent-room": "muse", "pickle": "pickle", "gemini": "gemini", "claude": "claude",
     "trend-hunter": "hunter", "quant-cfo": "quant", "viral-marketer": "viral",
-    "shorts-pd": "shorts", "security": "security"
+    "shorts-pd": "shorts", "security": "security",
+    "cs-desk": "cs", "emoticon-pd": "emoticon"
   };
   var FRAME_OF = {};
   Object.keys(FRAME_MAP).forEach(function (id) { FRAME_OF[FRAME_MAP[id]] = id; });
@@ -2520,12 +2525,48 @@ function hairSVG(o, hair, c2) {
   function onFrameMessage(e) {
     var d = e.data;
     if (!d || typeof d !== "object" || !d.type) return;
+    if (d.type === "office:command") { officeFrameCommand(d); return; }
+    if (d.type === "office:hello") { pushOfficeState(); pushFrameReplies(true); return; }
     if (d.type !== "office:select") return;
     if (d.agent && FRAME_OF[d.agent]) selectOfficeAgent(FRAME_OF[d.agent]);
     else if (d.floor) selectOfficeFloor(Number(d.floor));
     postToFrame({ type: "office:focus", floor: state.officeFloor, agent: state.officePick, open: d.agent ? null : Number(d.floor) });
   }
   window.addEventListener("message", onFrameMessage);
+
+  function officeFrameCommand(d) {
+    var text = String(d.text || "").trim();
+    if (!text) return;
+    var agent = d.agent && state.agentById[d.agent] ? state.agentById[d.agent] : null;
+    if (!state.session) {
+      postToFrame({ type: "office:reply", agent: d.agent, localId: d.localId, error: "PC에서 구글 로그인 후 지시할 수 있습니다." });
+      return;
+    }
+    if (!agent) {
+      postToFrame({ type: "office:reply", agent: d.agent, localId: d.localId, error: "이 직원은 릴레이 서버에 아직 없습니다." });
+      return;
+    }
+    toast(agent.name + "에게 지시를 보냈습니다. 답변이 오면 사옥 창에 뜹니다.");
+    api("/api/muse-chat/send", { method: "POST", body: { message: text, source: agent.id, meeting_turns: 1 } })
+      .then(function () { return syncFeed(); })
+      .then(function () { pushFrameReplies(); })
+      .catch(function (err) {
+        postToFrame({ type: "office:reply", agent: d.agent, localId: d.localId, error: err.message || "지시를 보내지 못했습니다." });
+      });
+  }
+
+  function pushFrameReplies(force) {
+    state.framePushed = state.framePushed || {};
+    state.feed.forEach(function (i) {
+      if (i.status !== "done" || !i.reply) return;
+      var key = i.id + ":" + (i.replied_at || "");
+      if (!force && state.framePushed[key]) return;
+      state.framePushed[key] = 1;
+      var a = agentOf(i.source);
+      var fid = FRAME_MAP[a.id] || a.id;
+      postToFrame({ type: "office:reply", agent: fid, localId: fid, name: a.name, text: i.reply, at: i.replied_at });
+    });
+  }
 
   function loadTrafficSummary() {
     if (!state.session) return Promise.resolve();
@@ -2599,7 +2640,7 @@ function hairSVG(o, hair, c2) {
       ["리틀리 · litt.ly/agudwns779_", "오늘 누적 " + today + "회 · 총 누적 " + total + "회 · 클릭 " + clicks + "회(" + rate + "%) · 매출 " + (sales ? sales.toLocaleString() + "원" : "0원") + "\n1시간마다 자동 갱신 · 상품 클릭 스티커 2 · 텍티컬달력 2 · 디지털명함 2 · 가계부/하트달력/만다라트 각 1"],
       ["인스타 · @hyeonjangpaeseulaeb", "팔로워 " + followers + "명 · 게시물 " + posts + "개 · 릴스 " + reels + "편 게시 완료\n" + '<a href="https://www.instagram.com/reel/Dg2bYtQMhtF/" target="_blank" rel="noopener">만다라트 릴스 · 첫 댓글 게시 완료</a>'],
       ["스레드 · @hyeonjangpaeseulaeb", (T.profile || "프로필 개설 완료") + " · " + (T.reels || "릴스 업로드 진행 중")],
-      ["크몽 · 현장패스랩", "심사 대기 " + pending + "건 · 판매 " + (ksales ? ksales + "건" : "0건")],
+      ["크몽 · 데일리킷", "심사 대기 " + pending + "건 · 판매 " + (ksales ? ksales + "건" : "0건")],
       ["피크 시간대", P.note || "첫 1시간 자동 집계(00:01)부터 시간대별 증가량 자동 산출"]
     ];
   }
