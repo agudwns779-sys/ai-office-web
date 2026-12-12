@@ -42,9 +42,10 @@
     { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude"], role: "전자책·엑셀 QA" },
     { floor: 3, name: "리틀리 굿즈 · 팬덤 연구소", icon: "🐇", people: ["agent-room", "claude"], role: "굿즈·자동발송 데스크" },
     { floor: 2, name: "시장 리서치 & 정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo"], role: "경쟁가·CS·정산" },
-    { floor: 1, name: "웰컴 로비 & 야외 테라스 카페", icon: "🚪", people: [], lobby: true }
+    { floor: 1, name: "웰컴 로비 & 야외 테라스 카페", icon: "🚪", people: ["security"], lobby: true }
   ];
   var OF_ROLE = {
+    "security": "1층 출입 통제 · 계정·자료 보안",
     "pickle": "부서 배분·일정·크몽/리틀리 총괄",
     "gemini": "사업 전략·시장 데이터 검증",
     "agent-room": "인스타 캐러셀·하트토끼 디자인",
@@ -73,6 +74,10 @@
     feedSig: "",
     orderSig: "",
     officeSig: "",
+    scene: { tod: "auto", wx: "auto", season: "auto" },
+    weather: null,
+    directDraft: "",
+    directTarget: "",
     officeFloor: 7,
     officePick: null,
     ackedIds: {},
@@ -179,6 +184,7 @@
     state.agents = source.map(normalizeAgent).sort(byOrg);
     state.agentById = {};
     state.agents.forEach(function (agent) { state.agentById[agent.id] = agent; });
+    state.agentById[SECURITY_AGENT.id] = SECURITY_AGENT;
     state.defaults = defaults && defaults.participants ? defaults : FALLBACK_DEFAULTS;
     var coo = state.agents.filter(function (a) { return a.rank === "coo"; })[0];
     state.cooId = (state.defaults && state.defaults.coo) || (coo ? coo.id : "pickle");
@@ -317,6 +323,10 @@
         throw new Error("응답이 늦습니다. 무료 플랜은 첫 접속에 1분쯤 걸릴 수 있어요.");
       }
       if (err instanceof HttpError) throw err;
+      /* fetch 자체가 실패하면 TypeError("Failed to fetch") 가 온다 — 그대로 보여 주지 않는다 */
+      if (err && (err.name === "TypeError" || /Failed to fetch|NetworkError|Load failed/i.test(String(err.message)))) {
+        throw new Error("릴레이에 연결하지 못했습니다. 네트워크를 확인해 주세요.");
+      }
       if (err && err.message) throw err;
       throw new Error("릴레이에 연결하지 못했습니다. 네트워크를 확인해 주세요.");
     }).then(function (data) {
@@ -660,8 +670,10 @@
       renderOffice();
     }).catch(function (err) {
       setDot("err");
-      setOrderStatus("연결 문제", "err");
-      toast(err.message, true);
+      setOrderStatus(state.session ? "연결 문제" : "로그인 필요", "err");
+      if (state.session && state.session.token && !/세션이 만료|로그인/.test(String(err.message))) {
+        /* 폴링 실패는 조용히 표시만 한다 (토스트 도배 방지) */
+      }
     });
   }
 
@@ -884,7 +896,6 @@
       renderOffice();
     }).catch(function (err) {
       setDot("err");
-      toast(err.message, true);
     });
   }
 
@@ -1081,6 +1092,195 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 
+  /* ── 사람 캐릭터 (미니앱과 같은 코드 · 헬퍼 이름만 단축) ── */
+  var kr = or, kc = oc, ke = oe, kp = op, kl = ol;
+  function kquota() { return null; }
+
+  var HAND_ITEM = {
+    pen: '<rect class="k-pen" x="-0.8" y="13.4" width="1.7" height="8.6" rx="0.85" transform="rotate(20)"/>',
+    clip: '<rect x="-4.8" y="11.4" width="9.6" height="11.6" rx="1.5" fill="#e9f1ff" stroke="#9fb6cc" stroke-width=".6"/><rect x="-2.8" y="14.2" width="5.6" height="1" fill="#93a9c4"/><rect x="-2.8" y="16.6" width="5.6" height="1" fill="#93a9c4"/><rect x="-2.2" y="10" width="4.4" height="2.2" rx=".7" fill="#6d849f"/>',
+    tab: '<rect x="-5.2" y="10.4" width="10.4" height="12" rx="1.7" fill="#20334a" stroke="#7fb2ff" stroke-width=".7"/><rect x="-3.8" y="12.4" width="7.6" height="7.2" rx="1" fill="#4fd8ff" opacity=".45"/>',
+    phone: '<rect x="-2.5" y="10.8" width="5.2" height="9" rx="1.3" fill="#1a2534" stroke="#8fa3bd" stroke-width=".6"/><rect x="-1.5" y="12.4" width="3.2" height="5" rx=".7" fill="#8ce1ff" opacity=".6"/>',
+    clap: '<rect x="-4.8" y="11.4" width="10.4" height="6.6" rx="1.1" fill="#1c1c22" stroke="#e63946" stroke-width=".8"/><line x1="-4.8" y1="12" x2="5.6" y2="12" stroke="#e6e6e6" stroke-width="1.1" stroke-dasharray="1.5 1.3"/>',
+    mag: '<circle cx="1.4" cy="16.6" r="2.8" fill="none" stroke="#cfe0ef" stroke-width="1.2"/><line x1="-.6" y1="18.6" x2="-2.8" y2="20.6" stroke="#cfe0ef" stroke-width="1.3"/>',
+    chart: '<rect x="-4.8" y="11.4" width="10" height="9" rx="1.3" fill="#101c2b" stroke="#d8b25a" stroke-width=".6"/><rect x="-3.2" y="15" width="1.5" height="3.4" fill="#57e0a6"/><rect x="-.9" y="13.5" width="1.5" height="4.9" fill="#ffd166"/><rect x="1.4" y="14.4" width="1.5" height="4" fill="#d8b25a"/>',
+    radio: '<rect x="-2.4" y="10" width="4.8" height="8.2" rx="1.1" fill="#151b26" stroke="#8fa3bd" stroke-width=".6"/><line x1="1.3" y1="9.8" x2="1.3" y2="5.6" stroke="#8fa3bd" stroke-width=".9"/><circle cx="0" cy="12.4" r="1" fill="#57e0a6"/>'
+  };
+  var LOOK_ALIAS = { "agent-room": "muse", "trend-hunter": "hunter", "quant-cfo": "quant", "viral-marketer": "viral", "shorts-pd": "shorts" };
+
+/* ═══════════════════════════════════════════════════════════════
+   사람 캐릭터 (feet at x,by) — 브랜드 컬러 의상 · 헤어 · 얼굴
+   두 사본(폰 미니앱 / PC 웹)이 같은 코드를 쓴다.
+   ═══════════════════════════════════════════════════════════════ */
+function hxh(c){ c=String(c||'#888').replace('#',''); if(c.length===3) c=c[0]+c[0]+c[1]+c[1]+c[2]+c[2]; return c; }
+function hmix(a,b,t){ a=hxh(a); b=hxh(b);
+  function m(i){ var v=Math.round(parseInt(a.substr(i,2),16)+(_b(i)-parseInt(a.substr(i,2),16))*t); return (v<0?0:v>255?255:v).toString(16).length<2?'0'+(v<0?0:v>255?255:v).toString(16):(v<0?0:v>255?255:v).toString(16); }
+  function _b(i){ return parseInt(b.substr(i,2),16); }
+  return '#'+m(0)+m(2)+m(4);
+}
+function hdark(c,t){ return hmix(c,'#080c13',t===undefined?0.38:t); }
+function hlite(c,t){ return hmix(c,'#ffffff',t===undefined?0.3:t); }
+
+/* 의상·헤어 프리셋 (브랜드 컬러) */
+var LOOK = {
+  ceo:     {c:'#22304a', c2:'#33456a', hair:'#20242e', hs:'dandy', tie:'#ffd166', item:'pen',  pants:'#1b2436'},
+  pickle:  {c:'#2fbf8f', c2:'#1d9970', hair:'#2a2230', hs:'short', glasses:'round', item:'clip', pants:'#1f3b34'},
+  gemini:  {c:'#6f7ff0', c2:'#9b72f0', hair:'#221d2e', hs:'bob',   item:'tab',  grad:true, pants:'#2b2f55'},
+  muse:    {c:'#e86fb8', c2:'#a86cf0', hair:'#3a2334', hs:'beret', hatC:'#f7b3d8', item:'pen', pants:'#3a2a44'},
+  viral:   {c:'#ff7a4d', c2:'#e0562b', hair:'#2a2230', hs:'curly', hood:true, item:'phone', shoe:'#f2f4f8', pants:'#2a3040'},
+  shorts:  {c:'#e63946', c2:'#1c1c22', hair:'#1e1b24', hs:'short', phones:true, item:'clap', pants:'#1c1f27'},
+  claude:  {c:'#c9744e', c2:'#a3562f', hair:'#33281f', hs:'short', glasses:'round', knit:true, item:'pen', pants:'#3a2f26'},
+  hunter:  {c:'#2fb8b0', c2:'#1c8b86', hair:'#2a2230', hs:'cap',   hatC:'#173e40', item:'mag', pants:'#243b3a'},
+  quant:   {c:'#343b46', c2:'#23272f', hair:'#20242e', hs:'short', tie:'#d8b25a', item:'chart', pants:'#22262e'},
+  security:{c:'#1f3557', c2:'#16273f', hair:'#20242e', hs:'cap',   hatC:'#101d31', skin:'#e8bd93', radio:true, badge:true, item:'radio', pants:'#141d2c'}
+};
+
+/* 사람 1명 SVG (그룹). o = LOOK 항목 + {sit,cls,id,d,hand,job,shirt} */
+function personSVG(x, by, o){
+  o = o || {};
+  var c = o.c || '#5b7290', c2 = o.c2 || hdark(c,.4), c3 = hlite(c,.34);
+  var hair = o.hair || '#2a2230', skin = o.skin || '#f0c9a2';
+  var shirt = o.shirt || '#eef3fb', pants = o.pants || hdark(c,.55), shoe = o.shoe || '#141a24';
+  var sit = !!o.sit;
+  var hip = sit ? -15 : -25;
+  var sh  = hip - 19;          /* 어깨 기준선 */
+  var hd  = sh - 9.4;          /* 머리 중심 */
+  var g = '<g class="kfig kperson ' + (o.cls || '') + '"' + (o.id ? ' data-agent="' + o.id + '"' : '') + (o.d !== undefined ? ' style="animation-delay:' + o.d + 's"' : '') + ' transform="translate(' + x + ',' + by + ')">';
+
+  g += ke('k-sh', 0, 1, 12, 3);
+  if (sit) { g += kr('k-fur2', -9.4, -26, 18.8, 26, 5); }
+
+  /* 다리 · 신발 */
+  if (sit) {
+    g += kr('k-ptrouser', -9.4, hip - 2.2, 12.4, 6.4, 3, 'fill:' + pants);
+    g += kr('k-ptrouser', 2.4, hip + 1, 6, -hip - 4.2, 2.4, 'fill:' + pants);
+    g += kr('k-pshoe', 1.8, -3.4, 8, 3.6, 1.8, 'fill:' + shoe);
+  } else {
+    g += kr('k-ptrouser', -7.2, hip, 6, -hip - 3, 2.4, 'fill:' + pants);
+    g += kr('k-ptrouser', 1.2, hip, 6, -hip - 3, 2.4, 'fill:' + pants);
+    g += kr('k-pshoe', -7.8, -3.4, 7.8, 3.6, 1.8, 'fill:' + shoe);
+    g += kr('k-pshoe', 0, -3.4, 7.8, 3.6, 1.8, 'fill:' + shoe);
+  }
+
+  /* 목 */
+  g += kr('k-pskin', -2.4, sh - 5.2, 4.8, 6.6, 1.7, 'fill:' + skin);
+
+  /* 몸통(재킷/니트/후드) */
+  var body = 'M-10.4 ' + (sh + 1.6) + ' Q-11.6 ' + (sh - 0.4) + ' -9.2 ' + (sh - 1.6) + ' Q-5.4 ' + (sh - 2.6) + ' 0 ' + (sh - 2.2) + ' Q5.4 ' + (sh - 2.6) + ' 9.2 ' + (sh - 1.6) + ' Q11.6 ' + (sh - 0.4) + ' 10.4 ' + (sh + 1.6) + ' Q11.6 ' + (hip - 6) + ' 8.8 ' + (hip + 1) + ' L-8.8 ' + (hip + 1) + ' Q-11.6 ' + (hip - 6) + ' -10.4 ' + (sh + 1.6) + ' Z';
+  g += kp('k-pcoat', body, 'fill:' + c);
+  if (o.grad) g += kp('k-pcoat2', 'M0 ' + (sh - 2.2) + ' Q5.4 ' + (sh - 2.6) + ' 9.2 ' + (sh - 1.6) + ' Q11.6 ' + (sh - 0.4) + ' 10.4 ' + (sh + 1.6) + ' Q11.6 ' + (hip - 6) + ' 8.8 ' + (hip + 1) + ' L0 ' + (hip + 1) + ' Z', 'fill:' + c2 + ';opacity:.8');
+
+  if (o.hood) {
+    g += kp('k-phood', 'M-8 ' + (sh + 1) + ' Q-9.4 ' + (sh - 7.6) + ' 0 ' + (sh - 8.4) + ' Q9.4 ' + (sh - 7.6) + ' 8 ' + (sh + 1) + ' Q4.4 ' + (sh - 1.4) + ' 0 ' + (sh - 1) + ' Q-4.4 ' + (sh - 1.4) + ' -8 ' + (sh + 1) + ' Z', 'fill:' + c2);
+    g += kp('k-pstring', 'M-3 ' + (sh - 0.6) + ' L-3.4 ' + (sh + 6) + ' M3 ' + (sh - 0.6) + ' L3.4 ' + (sh + 6), 'stroke:' + shirt + ';stroke-width:.8;fill:none;opacity:.75');
+  }
+  if (o.knit) {
+    g += kp('k-pneck', 'M-4.2 ' + (sh - 0.6) + ' Q0 ' + (sh + 3) + ' 4.2 ' + (sh - 0.6), 'stroke:' + c3 + ';stroke-width:1.4;fill:none');
+    g += kp('k-pstitch', 'M-7.6 ' + (sh + 8) + ' Q0 ' + (sh + 9.8) + ' 7.6 ' + (sh + 8) + ' M-8 ' + (sh + 13) + ' Q0 ' + (sh + 14.6) + ' 8 ' + (sh + 13), 'stroke:' + c2 + ';stroke-width:.7;fill:none;opacity:.7');
+  } else if (!o.hood) {
+    /* 셔츠 V + 라펠 */
+    g += kp('k-pshirt', 'M-4.2 ' + (sh - 1) + ' L0 ' + (sh + 8.4) + ' L4.2 ' + (sh - 1) + ' Q0 ' + (sh - 3) + ' -4.2 ' + (sh - 1) + ' Z', 'fill:' + shirt);
+    g += kp('k-plapel', 'M-4.8 ' + (sh - 0.4) + ' L-1.1 ' + (sh + 7.6) + ' L-5 ' + (sh + 11.4) + ' L-8.2 ' + (sh + 1.4) + ' Z', 'fill:' + c2);
+    g += kp('k-plapel', 'M4.8 ' + (sh - 0.4) + ' L1.1 ' + (sh + 7.6) + ' L5 ' + (sh + 11.4) + ' L8.2 ' + (sh + 1.4) + ' Z', 'fill:' + c2);
+    if (o.tie) {
+      g += kr('k-ptie', -1.6, sh - 1.2, 3.2, 2.8, .9, 'fill:' + o.tie);
+      g += kp('k-ptie', 'M-1.7 ' + (sh + 1.4) + ' L1.7 ' + (sh + 1.4) + ' L.9 ' + (sh + 8.4) + ' L0 ' + (sh + 10.4) + ' L-.9 ' + (sh + 8.4) + ' Z', 'fill:' + o.tie);
+    }
+  }
+  /* 밑단 라인 */
+  g += kp('k-phem', 'M-8.6 ' + (hip - 0.4) + ' L8.6 ' + (hip - 0.4), 'stroke:' + hdark(c, .28) + ';stroke-width:.9;opacity:.55');
+  if (o.badge) g += kr('k-pbadge', -6.6, sh + 4.4, 3.8, 2.8, .6, 'fill:#ffd166') + kc('k-pbadgedot', -4.7, sh + 5.8, .6, 'fill:#7a4a06');
+  if (o.radio) {
+    g += kr('k-pradio', 3.6, hip - 7.6, 3.2, 5, .9, 'fill:#151b26');
+    g += kl('k-pantenna', 5.2, hip - 7.8, 5.2, hip - 14, .8, 'stroke:#8fa3bd');
+    g += kc('k-pradled', 5.9, hip - 6, .6, 'fill:#57e0a6');
+  }
+
+  /* 팔 */
+  var armL = '<g class="karm karm-l" transform="translate(-10.4,' + (sh + 3) + ')"><rect class="k-parm" x="-2.1" y="0" width="4.2" height="14.6" rx="2.1" style="fill:' + c + '"/><circle class="k-phand" cx="0" cy="15.8" r="2.6"/></g>';
+  var armR = '<g class="karm karm-r" transform="translate(10.4,' + (sh + 3) + ')"><rect class="k-parm" x="-2.1" y="0" width="4.2" height="14.6" rx="2.1" style="fill:' + (o.grad ? c2 : c) + '"/><circle class="k-phand" cx="0" cy="15.8" r="2.6"/>' + (o.hand || '') + '</g>';
+  g += armL + armR;
+
+  /* 머리 */
+  g += '<g class="khead" transform="translate(0,' + hd + ')">';
+  g += kc('k-pskin', -7.4, .9, 1.8, 'fill:' + skin) + kc('k-pskin', 7.4, .9, 1.8, 'fill:' + skin);
+  g += kc('k-pskin', 0, 0, 7.6, 'fill:' + skin);
+  /* 얼굴 */
+  g += kc('k-peye', -2.9, -.4, 1.05) + kc('k-peye', 2.9, -.4, 1.05);
+  g += kc('k-peyew', -2.6, -.9, .34) + kc('k-peyew', 3.2, -.9, .34);
+  g += kp('k-pbrow', 'M-4.4 -3.1 q1.5 -.9 3 -.3 M1.4 -3.4 q1.5 -.6 3 .3', 'stroke:' + hdark(hair,.05) + ';stroke-width:.9;fill:none;stroke-linecap:round');
+  g += kp('k-pmouth', 'M-2.2 2.7 Q0 4.3 2.2 2.7', 'stroke:#8d4a3c;stroke-width:.9;fill:none;stroke-linecap:round');
+  g += kp('k-pnose', 'M-.2 1 L0 1.8', 'stroke:' + hdark(skin,.22) + ';stroke-width:.6;fill:none;stroke-linecap:round');
+  /* 헤어 */
+  g += hairSVG(o, hair, c2);
+  /* 안경 */
+  if (o.glasses === 'round') {
+    g += kc('k-pglass', -3, -.4, 2.6, 'fill:none') + kc('k-pglass', 3, -.4, 2.6, 'fill:none');
+    g += kl('k-pglass', -.4, -.4, .4, -.4, .8) + kl('k-pglass', -5.6, -.7, -7.3, -1.3, .8) + kl('k-pglass', 5.6, -.7, 7.3, -1.3, .8);
+  } else if (o.glasses === 'square') {
+    g += kr('k-pglass', -5.6, -2.7, 5.2, 4.6, 1.3, 'fill:none') + kr('k-pglass', .4, -2.7, 5.2, 4.6, 1.3, 'fill:none');
+    g += kl('k-pglass', -.4, -.9, .4, -.9, .8) + kl('k-pglass', -5.6, -1, -7.3, -1.4, .8) + kl('k-pglass', 5.6, -1, 7.3, -1.4, .8);
+  }
+  if (o.phones) {
+    g += kp('k-pband', 'M-8.2 -5.4 Q0 -13 8.2 -5.4', 'stroke:#171b24;stroke-width:2.2;fill:none');
+    g += kr('k-pcup', -10, -5.2, 3.8, 6.2, 1.7, 'fill:#e63946') + kr('k-pcup', 6.2, -5.2, 3.8, 6.2, 1.7, 'fill:#e63946');
+  }
+  g += '</g>';
+
+  if (o.job) g += '<text class="kjob" x="17" y="' + (hd + 2) + '" font-size="14" text-anchor="middle">' + o.job + '</text>';
+  var q = o.id ? kquota(o.id) : null;
+  if (q) {
+    var qw = Math.max(30, q.t.length * 6.2 + 12);
+    g += '<g class="kq"><rect class="k-qbg" x="' + (-qw / 2) + '" y="' + (sh - 34) + '" width="' + qw + '" height="13" rx="6.5" style="stroke:' + q.c + '"/><text class="k-qtx" x="0" y="' + (sh - 24) + '" font-size="9.5" text-anchor="middle" style="fill:' + q.c + '">' + q.t + '</text></g>';
+  }
+  g += '</g>';
+  return g;
+}
+
+function hairSVG(o, hair, c2) {
+  var hs = o.hs || 'short', s = '';
+  if (hs === 'dandy') {
+    s += kp('k-phair', 'M-7.5 -1.4 Q-8.4 -9.2 .4 -9.5 Q8.4 -9.2 7.5 -1.4 Q6.2 -4.6 3.1 -5.9 Q0 -7.1 -3.3 -5.4 Q-6.3 -3.9 -7.5 -1.4 Z', 'fill:' + hair);
+    s += kp('k-phair2', 'M-2 -8.8 Q-4.4 -6.4 -3.4 -4.4 Q-1 -6.4 .6 -8.6 Z', 'fill:' + hlite(hair,.18));
+  } else if (hs === 'bob') {
+    s += kp('k-phair', 'M-7.7 -1 Q-8.7 -9.4 0 -9.6 Q8.7 -9.4 7.7 -1 L7.2 4.4 Q6.4 -1.6 6.2 -3.4 Q3.4 -6.9 0 -7.1 Q-3.4 -6.9 -6.2 -3.4 Q-6.4 -1.6 -7.2 4.4 Z', 'fill:' + hair);
+  } else if (hs === 'curly') {
+    s += kp('k-phair', 'M-7.3 -1.6 Q-8 -8.6 0 -8.8 Q8 -8.6 7.3 -1.6 Q5.2 -4.6 0 -4.9 Q-5.2 -4.6 -7.3 -1.6 Z', 'fill:' + hair);
+    s += kc('k-phair', -4.6, -7.4, 3.6) + kc('k-phair', 4.6, -7.4, 3.6) + kc('k-phair', 0, -9.1, 3.9);
+  } else if (hs === 'bun') {
+    s += kp('k-phair', 'M-7.4 -1.4 Q-8 -8.8 0 -9 Q8 -8.8 7.4 -1.4 Q5.2 -4.6 0 -4.9 Q-5.2 -4.6 -7.4 -1.4 Z', 'fill:' + hair);
+    s += kc('k-phair', 0, -10.4, 2.9);
+  } else {
+    s += kp('k-phair', 'M-7.4 -1.6 Q-8 -8.8 0 -9 Q8 -8.8 7.4 -1.6 Q5.2 -4.8 0 -5.1 Q-5.2 -4.8 -7.4 -1.6 Z', 'fill:' + hair);
+  }
+  var hatC = o.hatC || '#1b2330';
+  if (hs === 'beret') {
+    s += '<ellipse class="k-phat" cx=".6" cy="-7.2" rx="8.5" ry="4.3" fill="' + hatC + '"/>';
+    s += kc('k-phat', 1.6, -11.1, 1.2, 'fill:' + hatC) + kp('k-phat', 'M-8 -6.4 Q0 -4.2 8 -6.4 L7.6 -5 Q0 -2.8 -7.6 -5 Z', 'fill:' + hdark(hatC,.22));
+  } else if (hs === 'cap') {
+    s += kp('k-phat', 'M-7.9 -3 Q-8.6 -9.6 0 -9.8 Q8.6 -9.6 7.9 -3 Z', 'fill:' + hatC);
+    s += kr('k-phat', -10.4, -3.8, 12.6, 2.4, 1.2, 'fill:' + hdark(hatC,.18));
+    s += kc('k-phat', 0, -9.6, 1.1, 'fill:' + hlite(hatC,.2));
+    if (o.badge) s += kr('k-phat', 2.4, -7.6, 3.4, 2.4, .6, 'fill:#ffd166');
+  }
+  return s;
+}
+
+
+  /* ── 1층 보안팀장 (릴레이 직원이 아니라 화면 전용) ── */
+  var SECURITY_AGENT = {
+    id: "security", name: "보안팀장", emoji: "🛡️", role: "사옥 출입 통제·계정 보안·자료 감시",
+    title: "사옥·계정 보안팀장", rank: "lead", rank_label: "보안", duty: "출입 통제 · 2단계 인증 · 자료 무단복제 감시",
+    color: "#d6f0fb", ink: "#0c4a63", border: "#a8dff2", order: 90, mode: "local", meeting: false, aliases: [],
+    floor: 1, local: true
+  };
+  var SEC_ROWS = [
+    "출입 통제 · 정문·엘리베이터 잠금 정상, 방문자 확인 중",
+    "계정 보안 · 크몽·리틀리·인스타·스레드 2단계 인증 ON, 금고 키 보관 정상",
+    "자료 감시 · 전자책·템플릿 무단 복제·저작권 침해 0건"
+  ];
+  var SEC_TASK = "보안팀장한테 1층 출입 통제랑 크몽·리틀리·인스타·스레드 계정 2단계 인증·금고 키·자료 무단복제 감시 상태 점검해서 이상 유무 보고하게 해 줘";
+
   function ofQuota(agent) {
     if (!agent) return null;
     var v = agent.quota_remaining_pct;
@@ -1095,34 +1295,31 @@
 
   function ofFigure(x, by, agent, opt) {
     opt = opt || {};
-    var c = (agent && agent.color) || "#5b7290";
-    var ink = (agent && agent.ink) || "#0f2438";
-    var emoji = (agent && agent.emoji) || "👑";
-    var act = agent ? agentActivity(agent.id) : { cls: "idle", label: "대표" };
-    var s = '<g class="ofig ' + (opt.cls || "") + '" data-pick="' + (agent ? agent.id : "") + '">';
-    s += oe("o-sh", x, by + 1, 13, 3.2);
-    s += or("o-leg", x - 7.4, by - 25, 5.4, 25, 2.4);
-    s += or("o-leg", x + 2, by - 25, 5.4, 25, 2.4);
-    s += or("o-torso", x - 11, by - 50, 22, 25, 6, "fill:" + c + ";stroke:" + ink + ";stroke-opacity:.25");
-    s += or("o-shine", x - 7.6, by - 46, 6, 11, 3);
-    s += '<g transform="translate(' + (x - 10.6) + "," + (by - 45) + ')"><g class="oarm oarm-l"><rect class="o-arm" x="-2.4" y="0" width="4.8" height="16" rx="2.4" style="fill:' + c + '"/><circle class="o-hand" cx="0" cy="16.6" r="2.9"/></g></g>';
-    s += '<g transform="translate(' + (x + 10.6) + "," + (by - 45) + ')"><g class="oarm oarm-r"><rect class="o-arm" x="-2.4" y="0" width="4.8" height="16" rx="2.4" style="fill:' + c + '"/><circle class="o-hand" cx="0" cy="16.6" r="2.9"/></g></g>';
-    s += '<g class="ohead" transform="translate(' + x + "," + (by - 59) + ')">';
-    s += oc("o-head", 0, 0, 8.2) + op("o-hair", "M-8.3 -0.6 Q-7.4 -9.8 0 -10 Q7.4 -9.8 8.3 -0.6 Q5.2 -5.6 0 -5.8 Q-5.2 -5.6 -8.3 -0.6 Z");
-    s += "</g>";
-    if (agent) s += '<text class="o-job" x="' + (x + 17) + '" y="' + (by - 57) + '" font-size="15" text-anchor="middle">' + emoji + "</text>";
+    var id = agent ? agent.id : "";
+    var key = LOOK_ALIAS[id] || id;
+    var st = {}, k;
+    if (LOOK[key]) { for (k in LOOK[key]) st[k] = LOOK[key][k]; }
+    if (!LOOK[key]) { st.c = (agent && agent.color) || "#5b7290"; st.hs = "short"; }
+    if (opt.hs) st.hs = opt.hs;
+    st.hand = opt.hand || HAND_ITEM[st.item] || "";
+    st.sit = !!opt.sit;
+    st.cls = opt.cls || "";
+    st.id = "";
+    st.job = agent ? agent.emoji : "";
+    var s = '<g class="ofig" data-pick="' + id + '">'
+      + '<rect class="o-fig-hit" x="' + (x - 15) + '" y="' + (by - 66) + '" width="30" height="68"/>'
+      + personSVG(x, by, st);
     var q = ofQuota(agent);
     if (q) {
       var qw = Math.max(30, q.t.length * 6.4 + 12);
       s += '<g class="ofq"><rect class="o-qbg" x="' + (x - qw / 2) + '" y="' + (by - 84) + '" width="' + qw + '" height="13" rx="6.5" style="stroke:' + q.c + '"/><text class="o-qtx" x="' + x + '" y="' + (by - 74) + '" font-size="9.5" text-anchor="middle" style="fill:' + q.c + '">' + q.t + "</text></g>";
     }
-    if (opt.bubble && act.cls !== "idle") s += '<text class="o-bubtx" x="' + x + '" y="' + (by - 84) + '" font-size="9.5" text-anchor="middle">' + esc(act.label) + "</text>";
     s += "</g>";
     return s;
   }
 
   function ofDefs() {
-    return '<linearGradient id="oSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a14"/><stop offset=".55" stop-color="#0a1524"/><stop offset="1" stop-color="#16263b"/></linearGradient>' +
+    return '<linearGradient id="oSky" x1="0" y1="0" x2="0" y2="1"><stop class="s1" offset="0" stop-color="#050a14"/><stop class="s2" offset=".55" stop-color="#0a1524"/><stop class="s3" offset="1" stop-color="#16263b"/></linearGradient>' +
       '<linearGradient id="oWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16233a"/><stop offset="1" stop-color="#0a121f"/></linearGradient>' +
       '<linearGradient id="oSlab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4260"/><stop offset="1" stop-color="#152238"/></linearGradient>' +
       '<linearGradient id="oGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fc6ea" stop-opacity=".2"/><stop offset=".5" stop-color="#6f9cc4" stop-opacity=".08"/><stop offset="1" stop-color="#a8cbe8" stop-opacity=".18"/></linearGradient>' +
@@ -1143,7 +1340,46 @@
     }
     s += "<g>" + st + "</g>";
     s += or("o-aura", -160, -60, 1330, 1290, 0);
-    s += oc("o-moonglow", 1216, 132, 78) + oc("o-moon", 1216, 132, 30) + oc("o-moonshade", 1228, 124, 26);
+    s += '<g class="o-sunlayer" id="ofSun" transform="translate(830,44)">'
+      + oc("o-sunglow", 0, 0, 118) + oc("o-sunglow", 0, 0, 66, "opacity:.2") + oc("o-sun", 0, 0, 40) + "</g>";
+    s += '<g class="o-moonlayer" id="ofMoon" transform="translate(828,52)">'
+      + oc("o-moonglow", 0, 0, 72) + oc("o-moon", 0, 0, 26) + oc("o-moonshade", 10, -7, 23) + "</g>";
+    s += '<g class="o-cloudlayer">';
+    s += oe("o-cloud", 300, 120, 78, 20) + oe("o-cloud", 348, 110, 54, 17) + oe("o-cloud", 258, 128, 44, 13);
+    s += oe("o-cloud", 980, 190, 92, 22) + oe("o-cloud", 1032, 178, 60, 17) + oe("o-cloud", 930, 198, 48, 13);
+    s += oe("o-cloud", 60, 230, 84, 19) + oe("o-cloud", 108, 218, 52, 15);
+    s += oe("o-cloud", 620, 60, 96, 22) + oe("o-cloud", 672, 48, 62, 18);
+    s += oe("o-cloud", 150, 96, 74, 18) + oe("o-cloud", 196, 86, 48, 14);
+    s += oe("o-cloud", 1180, 96, 86, 20) + oe("o-cloud", 1236, 86, 54, 15);
+    s += "</g>";
+    s += or("o-wxdusk", -700, -60, 2900, 1330, 0);
+    return s;
+  }
+
+  function ofWeather() {
+    var s = "", i, sx, sy, r, seed = 7;
+    s += '<g class="o-rainlayer">';
+    for (i = 0; i < 72; i++) {
+      seed = (seed * 1103 + 7919) % 99991; sx = -680 + (seed % 2700);
+      seed = (seed * 1103 + 7919) % 99991; sy = -40 + (seed % 1180);
+      s += ol("o-rain", sx, sy, sx + 3.2, sy + 12, 1.1, "animation-delay:-" + ((i % 13) * 0.085).toFixed(2) + "s");
+    }
+    s += "</g>";
+    s += '<g class="o-snowlayer">';
+    for (i = 0; i < 54; i++) {
+      seed = (seed * 1103 + 7919) % 99991; sx = -680 + (seed % 2700);
+      seed = (seed * 1103 + 7919) % 99991; sy = -40 + (seed % 1120);
+      r = 1.1 + ((seed % 7) * 0.32);
+      s += '<circle class="o-flake" cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="' + r.toFixed(1) + '" style="animation-delay:-' + ((i % 11) * 0.8).toFixed(2) + 's;animation-duration:' + (7 + (i % 5)) + 's"/>';
+    }
+    s += "</g>";
+    s += '<g class="o-falllayer">';
+    for (i = 0; i < 28; i++) {
+      seed = (seed * 1103 + 7919) % 99991; sx = -380 + (seed % 1960);
+      seed = (seed * 1103 + 7919) % 99991; sy = -30 + (seed % 900);
+      s += '<path class="o-petal" d="M' + sx + " " + sy + ' q3.2 -2.2 6.4 0 q-3.2 2.2 -6.4 0 Z" style="animation-delay:-' + ((i % 13) * 0.75).toFixed(2) + 's;animation-duration:' + (9 + (i % 6)) + 's"/>';
+    }
+    s += "</g>";
     return s;
   }
 
@@ -1167,6 +1403,7 @@
   function ofTree(x, base, h) {
     var s = "", i;
     s += oe("o-sh", x, base + 2, h * 0.42, 4);
+    s += oe("o-snowcap", x, base - h * 0.9, h * 0.2, 2.6);
     s += or("o-trunk", x - 2.4, base - h * 0.4, 4.8, h * 0.4, 2);
     for (i = 0; i < 3; i++) s += oc("o-tree", x + ((i % 2) ? 5 : -5), base - h * 0.52 - i * 5, h * 0.2);
     s += oc("o-tree", x, base - h * 0.76, h * 0.22);
@@ -1178,11 +1415,26 @@
       oc("o-lampglow", x - 22, base - 150, 18) + oc("o-lampbulb", x - 22, base - 150, 3.4);
   }
 
+  function ofCarVeh(x, y, color, flip, dur, delay) {
+    var s = '<g transform="translate(' + x + "," + y + ')"><g class="o-vcar' + (flip ? " rev" : "") + '" style="animation-duration:' + dur + 's;animation-delay:' + delay + 's">';
+    s += "<g" + (flip ? ' transform="scale(-1,1)"' : "") + ">";
+    s += or("o-carbody", 0, -13, 46, 10.5, 3.2, "fill:" + color);
+    s += or("o-carbody", 11, -20, 24, 9, 2.8, "fill:" + hlite(color, 0.14));
+    s += or("o-carglass", 13.4, -18.6, 19, 6.2, 1.6);
+    s += or("o-cartire", 8, -4.6, 7.2, 5.4, 2.6) + or("o-cartire", 30.6, -4.6, 7.2, 5.4, 2.6);
+    s += oc("o-carhead", 45, -8.6, 1.9) + oc("o-carglow", 49.4, -8.6, 6.4);
+    s += oc("o-cartail", 1, -8.6, 1.7) + oc("o-cartailglow", -2.6, -8.6, 5.4);
+    s += "</g></g></g>";
+    return s;
+  }
+
   function ofGround() {
     var s = "", i, px, py;
     s += or("o-road", -700, 1186, 2900, 140, 0);
     for (i = 0; i < 44; i++) s += or("o-lane", -680 + i * 76, 1218, 40, 5, 2, "animation-delay:-" + (i % 6) + "s");
     s += or("o-pave", -700, 1156, 2900, 32, 0) + or("o-pave2", -700, 1182, 2900, 5, 0);
+    s += ofCarVeh(-430, 1214, "#ff6b6b", false, 17, -2) + ofCarVeh(980, 1214, "#4fd8ff", false, 23, -13);
+    s += ofCarVeh(1520, 1244, "#ffd166", true, 19, -6) + ofCarVeh(430, 1274, "#b9a6ff", true, 25, -16);
     for (i = 0; i < 7; i++) s += or("o-cross", 330 + i * 40, 1186, 24, 74, 2);
     for (i = 0; i < 3; i++) s += or("o-slab", 258 - i * 14, 1050 + i * 18, 560 + i * 28, 18, 2);
     s += or("o-deck", 210, 1100, 706, 56, 3);
@@ -1224,6 +1476,7 @@
 
   function ofRoof() {
     var s = "", i, bx, by;
+    s += or("o-snowcap", 206, 184, 688, 4, 2);
     s += or("o-roofdeck", 206, 176, 688, 12, 0);
     for (i = 0; i < 23; i++) s += ol("o-deckline", 206 + i * 30, 176, 206 + i * 30, 188, 1, "opacity:.35");
     s += or("o-roofgrass", 206, 188, 688, 10, 0);
@@ -1534,6 +1787,9 @@
   s += or('o-coffeem', 590, 66, 18, 20, 2) + oc('o-led', 599, 70, 1.8, 'fill:#57e0a6');
   s += or('o-mug', 620, 78, 6, 6, 1) + or('o-mug', 634, 78, 6, 6, 1);
   s += oc('o-tree', 640, 74, 9) + or('o-planter', 630, 82, 22, 7, 2);
+  s += or('o-metal', 40, 96, 2, 16, 1) + or('o-fur2', 30, 104, 22, 8, 3) + oc('o-led', 52, 100, 1.8, 'fill:#57e0a6');
+  s += ofFigure(58, 112, state.agentById["security"], { cls: "m-sign" });
+  s += ot(24, 88, 8, 'SECURITY', 'o-lbs', '', 'letter-spacing="1"');
   s += ofFigure(310, 112, null, {}); s += ofFigure(452, 112, null, {});
   return s;
 }
@@ -1595,16 +1851,7 @@
   function buildOfficeSvg() {
     return '<svg class="o-svg" id="ofSvg" viewBox="93 -62 838 1322" preserveAspectRatio="xMidYMid meet" role="img" aria-label="7층 사옥 건축 단면">' +
       "<defs>" + ofDefs() + "</defs>" +
-      ofSky() + ofCity() + ofTower() + ofElevator() + ofRoof() + ofGround() + "</svg>";
-  }
-
-  function ofFit() {
-    var stage = $("ofStage"), svg = $("ofSvg");
-    if (!stage || !svg) return;
-    var w = stage.clientWidth || 740, h = stage.clientHeight || 700;
-    var vw = Math.max(838, 1320 * (w / h));
-    svg.setAttribute("viewBox", (508 - vw / 2).toFixed(1) + " -62 " + vw.toFixed(1) + " 1322");
-    OF.vw = vw;
+      ofSky() + ofCity() + ofTower() + ofElevator() + ofRoof() + ofGround() + ofWeather() + "</svg>";
   }
 
   function ofCar(floor, instant) {
@@ -1621,6 +1868,198 @@
     });
   }
 
+
+  /* ══════════════ 장면 : 계절 × 시간 × 날씨 ══════════════ */
+  var TOD_LABEL = { dawn: "🌅 아침", day: "☀️ 낮", sunset: "🌇 노을", night: "🌙 밤" };
+  var WX_LABEL = { clear: "맑음", cloud: "흐림", rain: "비", snow: "눈" };
+  var SEASON_LABEL = { spring: "🌸 봄", summer: "☀️ 여름", autumn: "🍁 가을", winter: "❄️ 겨울" };
+  var TOD_POS = { dawn: { x: 250, y: 30, r: 34 }, day: { x: 830, y: 44, r: 40 }, sunset: { x: 836, y: 66, r: 38 }, night: { x: 828, y: 52, r: 26 } };
+
+  function autoTod() {
+    var h = new Date().getHours();
+    return (h >= 6 && h < 9) ? "dawn" : (h >= 9 && h < 17) ? "day" : (h >= 17 && h < 19) ? "sunset" : "night";
+  }
+  function autoSeason() {
+    var m = new Date().getMonth() + 1;
+    return (m >= 3 && m <= 5) ? "spring" : (m >= 6 && m <= 8) ? "summer" : (m >= 9 && m <= 11) ? "autumn" : "winter";
+  }
+  function wxFromCode(code) {
+    if (code === null || code === undefined || isNaN(Number(code))) return "clear";
+    var c = Number(code);
+    if (c === 0 || c === 1) return "clear";
+    if (c === 2 || c === 3 || c === 45 || c === 48) return "cloud";
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "snow";
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return "rain";
+    return "cloud";
+  }
+  function sceneNow() {
+    var w = state.weather;
+    var autoWx = w && w.code !== null && w.code !== undefined ? wxFromCode(w.code) : "clear";
+    var todAuto = (w && typeof w.isDay === "boolean")
+      ? (autoTod() === "dawn" || autoTod() === "sunset" ? autoTod() : (w.isDay ? "day" : "night"))
+      : autoTod();
+    return {
+      tod: state.scene.tod === "auto" ? todAuto : state.scene.tod,
+      wx: state.scene.wx === "auto" ? autoWx : state.scene.wx,
+      season: state.scene.season === "auto" ? autoSeason() : state.scene.season
+    };
+  }
+  function paintSky(tod) {
+    var sun = $("ofSun"), moon = $("ofMoon"), pos = TOD_POS[tod] || TOD_POS.night;
+    if (sun) {
+      sun.setAttribute("transform", "translate(" + pos.x + "," + pos.y + ")");
+      var disc = sun.querySelector(".o-sun");
+      if (disc) disc.setAttribute("r", String(pos.r));
+    }
+    if (moon) moon.setAttribute("transform", "translate(" + (tod === "dawn" ? 150 : 828) + "," + (tod === "dawn" ? 96 : 52) + ")");
+  }
+  function applyScene() {
+    var r = sceneNow(), stage = $("ofStage");
+    if (stage) {
+      stage.setAttribute("data-tod", r.tod);
+      stage.setAttribute("data-wx", r.wx);
+      stage.setAttribute("data-season", r.season);
+    }
+    paintSky(r.tod);
+    var chips = document.querySelectorAll("#office-scene .chip");
+    Array.prototype.forEach.call(chips, function (b) {
+      var on = false;
+      if (b.hasAttribute("data-season")) on = state.scene.season === b.getAttribute("data-season");
+      else if (b.hasAttribute("data-tod")) on = state.scene.tod === b.getAttribute("data-tod");
+      else if (b.hasAttribute("data-wx")) on = state.scene.wx === b.getAttribute("data-wx");
+      b.classList.toggle("on", on);
+    });
+    var badge = $("office-wx");
+    if (badge) {
+      var t = state.weather && typeof state.weather.temp === "number" ? (" " + Math.round(state.weather.temp) + "°C") : "";
+      var ico = r.tod === "night" ? "🌙" : r.tod === "sunset" ? "🌇" : r.tod === "dawn" ? "🌅" : r.wx === "rain" ? "🌧️" : r.wx === "snow" ? "❄️" : "☀️";
+      badge.textContent = ico + " " + WX_LABEL[r.wx] + t + " · 시흥시";
+      badge.title = (state.weather ? "Open-Meteo 실시간" : "실시간 조회 전 기본값") + " · " + TOD_LABEL[r.tod] + " · " + SEASON_LABEL[r.season];
+    }
+  }
+  function renderSceneBar() {
+    var box = $("office-scene");
+    if (!box) return;
+    var chip = function (axis, val, label) {
+      return '<button type="button" class="chip" data-' + axis + '="' + val + '">' + label + "</button>";
+    };
+    box.innerHTML =
+      '<span class="scene-badge" id="office-wx">🌙 맑음 · 시흥시</span>' +
+      '<div class="grp"><span class="gl">계절</span>' + chip("season", "auto", "자동") + chip("season", "spring", "🌸 봄") + chip("season", "summer", "☀️ 여름") + chip("season", "autumn", "🍁 가을") + chip("season", "winter", "❄️ 겨울") + "</div>" +
+      '<div class="grp"><span class="gl">시간</span>' + chip("tod", "auto", "자동") + chip("tod", "dawn", "🌅 아침") + chip("tod", "day", "☀️ 낮") + chip("tod", "sunset", "🌇 노을") + chip("tod", "night", "🌙 밤") + "</div>" +
+      '<div class="grp"><span class="gl">날씨</span>' + chip("wx", "auto", "자동") + chip("wx", "clear", "☀️ 맑음") + chip("wx", "cloud", "☁️ 흐림") + chip("wx", "rain", "🌧️ 비") + chip("wx", "snow", "❄️ 눈") + "</div>";
+    Array.prototype.forEach.call(box.querySelectorAll(".chip"), function (b) {
+      b.addEventListener("click", function () {
+        var axis = b.hasAttribute("data-season") ? "season" : b.hasAttribute("data-tod") ? "tod" : "wx";
+        state.scene[axis] = b.getAttribute("data-" + axis);
+        if (axis === "wx") {
+          if (b.getAttribute("data-wx") === "auto") fetchWeather();
+          else state.weather = null;
+        }
+        applyScene();
+        var r = sceneNow();
+        toast(TOD_LABEL[r.tod] + " · " + SEASON_LABEL[r.season] + " · " + WX_LABEL[r.wx]);
+      });
+    });
+  }
+  function fetchWeather() {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=37.3788&longitude=126.7948&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSeoul";
+    if (typeof fetch !== "function") return;
+    fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("weather " + r.status);
+      return r.json();
+    }).then(function (d) {
+      var c = d && d.current;
+      if (!c) return;
+      state.weather = { temp: c.temperature_2m, code: c.weather_code, isDay: c.is_day === 1 };
+      applyScene();
+    }).catch(function () {
+      state.weather = { temp: null, code: null, isDay: null, failed: true };
+      applyScene();
+    });
+  }
+
+  /* ══════════════ 사옥 확대 / 이동 ══════════════ */
+  var OFZ = { z: 1, cx: 508, cy: 640, base: null };
+  function ofFit() {
+    var stage = $("ofStage"), svg = $("ofSvg");
+    if (!stage || !svg) return;
+    var w = stage.clientWidth || 740, h = stage.clientHeight || 700;
+    var BH = 1400, BY = -64;
+    var vw = Math.max(838, BH * (w / h));
+    OFZ.base = { w: vw, h: BH, x: 508 - vw / 2, y: BY };
+    OF.vw = vw;
+    if (OFZ.z <= 1.001) { OFZ.cx = 508; OFZ.cy = 640; }
+    ofApplyView();
+  }
+  function ofApplyView() {
+    var b = OFZ.base, svg = $("ofSvg");
+    if (!b || !svg) return;
+    var z = OFZ.z, w = b.w / z, h = b.h / z;
+    var minx = b.x + w / 2, maxx = b.x + b.w - w / 2, miny = b.y + h / 2, maxy = b.y + b.h - h / 2;
+    if (w >= b.w - 1) OFZ.cx = 508; else OFZ.cx = Math.min(maxx, Math.max(minx, OFZ.cx));
+    if (h >= b.h - 1) OFZ.cy = 640; else OFZ.cy = Math.min(maxy, Math.max(miny, OFZ.cy));
+    svg.setAttribute("viewBox", (OFZ.cx - w / 2).toFixed(1) + " " + (OFZ.cy - h / 2).toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1));
+    Array.prototype.forEach.call(document.querySelectorAll("#ofZoom [data-z]"), function (b2) {
+      b2.classList.toggle("on", Math.abs(Number(b2.getAttribute("data-z")) - z) < 0.01);
+    });
+    var stage = $("ofStage");
+    if (stage) stage.classList.toggle("zoomed", z > 1.01);
+    var ph = $("ofPhint");
+    if (ph) ph.classList.toggle("on", z > 1.01);
+  }
+  function ofSetZoom(z) {
+    z = Math.max(1, Math.min(2.5, Math.round(z * 20) / 20));
+    if (Math.abs(z - OFZ.z) < 0.001) return;
+    OFZ.z = z;
+    if (z <= 1.001) { OFZ.cx = 508; OFZ.cy = 640; }
+    ofApplyView();
+  }
+  function bindStage() {
+    var stage = $("ofStage");
+    if (!stage || stage.getAttribute("data-bound")) return;
+    stage.setAttribute("data-bound", "1");
+    var drag = null;
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest("#ofZoom")) return;
+      if (OFZ.z <= 1.001) return;
+      drag = { x: e.clientX, y: e.clientY, cx: OFZ.cx, cy: OFZ.cy, moved: 0 };
+      stage.classList.add("dragging");
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+      var px = (OFZ.base.w / OFZ.z) / Math.max(1, stage.clientWidth);
+      var py = (OFZ.base.h / OFZ.z) / Math.max(1, stage.clientHeight);
+      OFZ.cx = drag.cx - dx * px; OFZ.cy = drag.cy - dy * py;
+      ofApplyView();
+    });
+    var endDrag = function () {
+      if (!drag) return;
+      var m = drag.moved; drag = null; stage.classList.remove("dragging");
+      if (m > 6) { OF.dragMoved = true; setTimeout(function () { OF.dragMoved = false; }, 80); }
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+    stage.addEventListener("pointerleave", endDrag);
+    stage.addEventListener("wheel", function (e) {
+      if (OFZ.z <= 1.001) return;
+      e.preventDefault();
+      ofSetZoom(OFZ.z + (e.deltaY < 0 ? 0.25 : -0.25));
+    }, { passive: false });
+    stage.addEventListener("dblclick", function () { ofSetZoom(OFZ.z > 1.01 ? 1 : 2); });
+  }
+  function bindZoomButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll("#ofZoom [data-z]"), function (b) {
+      b.addEventListener("click", function () { ofSetZoom(Number(b.getAttribute("data-z"))); });
+    });
+    var zi = $("ofZoomIn"), zo = $("ofZoomOut");
+    if (zi) zi.addEventListener("click", function () { ofSetZoom(OFZ.z + 0.25); });
+    if (zo) zo.addEventListener("click", function () { ofSetZoom(OFZ.z - 0.25); });
+  }
+
   function renderOffice() {
     var box = $("office-building");
     if (!box) return;
@@ -1630,10 +2069,23 @@
     if (sig === state.officeSig && box.childNodes.length) { renderOfficeSide(); return; }
     state.officeSig = sig;
 
-    box.innerHTML = '<div class="office-stage" id="ofStage">' + buildOfficeSvg() + "</div>" +
+    box.innerHTML = '<div class="office-stage" id="ofStage">' + buildOfficeSvg() +
+      '<div class="of-zoom" id="ofZoom" role="group" aria-label="사옥 확대·축소">' +
+      '<button type="button" id="ofZoomOut" aria-label="축소">−</button>' +
+      '<button type="button" data-z="1">100%</button>' +
+      '<button type="button" data-z="1.5">150%</button>' +
+      '<button type="button" data-z="2">200%</button>' +
+      '<button type="button" id="ofZoomIn" aria-label="확대">＋</button>' +
+      "</div>" +
+      '<div class="of-phint" id="ofPhint">드래그해서 사옥을 둘러보세요</div>' +
+      "</div>" +
       '<aside class="office-side" id="ofSide" aria-live="polite"></aside>';
     ofCar(state.officeFloor || 7, true);
     ofFit();
+    applyScene();
+    bindStage();
+    bindZoomButtons();
+    ofApplyView();
     renderOfficeSide();
   }
 
@@ -1684,6 +2136,79 @@
     return btn;
   }
 
+  function directForm(n, picked) {
+    var wrap = el("div", "side-direct");
+    var head = el("div", "sd-head");
+    head.appendChild(el("b", null, "🚀 바로 지시"));
+    head.appendChild(el("span", null, "대상을 고르고 지시를 보내면 바로 전송됩니다"));
+    wrap.appendChild(head);
+
+    if (!state.session) {
+      wrap.appendChild(el("p", "sd-login", "구글 로그인 후 바로 지시할 수 있습니다."));
+      var login = el("button", "sd-send ghost", "🔐 구글 로그인");
+      login.type = "button";
+      login.setAttribute("data-direct-login", "1");
+      wrap.appendChild(login);
+    }
+
+    var sel = el("select", "sd-target");
+    sel.id = "direct-target";
+    var optDelegate = el("option", null, "👔 피클(COO)에게 위임 · 팀별로 배분");
+    optDelegate.value = "delegate";
+    sel.appendChild(optDelegate);
+    state.agents.forEach(function (a) {
+      var o = el("option", null, a.emoji + " " + a.name + " · " + shortTitle(a));
+      o.value = a.id;
+      sel.appendChild(o);
+    });
+    var want = state.directTarget || (picked ? picked.id : (n ? (ofFloor(n) && ofPeople(n)[0] ? ofPeople(n)[0].id : "") : ""));
+    if (want === "security") want = "delegate";
+    var hasOpt = false;
+    Array.prototype.forEach.call(sel.options, function (o) { if (o.value === want) hasOpt = true; });
+    sel.value = hasOpt ? want : "delegate";
+    wrap.appendChild(sel);
+
+    var ta = el("textarea", "sd-input");
+    ta.id = "direct-input";
+    ta.rows = 2;
+    ta.maxLength = 600;
+    ta.placeholder = "예) 4층 크몽 심사 결과 확인해서 6층 회의실에서 3자 회의 열어 줘";
+    ta.value = state.directDraft || "";
+    ta.addEventListener("input", function () { state.directDraft = ta.value; });
+    sel.addEventListener("change", function () { state.directTarget = sel.value; });
+    wrap.appendChild(ta);
+
+    var btn = el("button", "sd-send", "🚀 바로 지시 전송");
+    btn.type = "button";
+    btn.setAttribute("data-direct-send", "1");
+    if (!state.session) btn.disabled = true;
+    wrap.appendChild(btn);
+    wrap.appendChild(el("p", "sd-hint", state.session ? "보내면 채팅방 피드에 그대로 올라갑니다." : "로그인하면 이 창에서 바로 보낼 수 있습니다."));
+    return wrap;
+  }
+
+  function sendDirect() {
+    if (!state.session) { toast("구글 로그인 후 바로 지시할 수 있습니다.", true); return; }
+    var input = $("direct-input"), sel = $("direct-target");
+    var msg = input ? input.value.trim() : "";
+    if (!msg) { if (input) input.focus(); toast("지시할 내용을 적어 주세요.", true); return; }
+    if (state.sending) return;
+    var target = sel ? sel.value : "delegate";
+    var body = target === "delegate"
+      ? { message: msg, delegate: true, source: state.cooId }
+      : { message: msg, source: target, meeting_turns: 1 };
+    state.sending = true;
+    toast("지시를 보내는 중…");
+    api("/api/muse-chat/send", { method: "POST", body: body }).then(function () {
+      state.directDraft = "";
+      if (input) input.value = "";
+      toast("바로 지시를 보냈습니다. 답이 오면 알려드릴게요.");
+      return syncFeed();
+    }).catch(function (err) {
+      toast(err.message || "지시를 보내지 못했습니다.", true);
+    }).then(function () { state.sending = false; });
+  }
+
   function renderOfficeSide() {
     var box = $("ofSide");
     if (!box) return;
@@ -1704,7 +2229,7 @@
     var titleWrap = el("div", "side-title");
     titleWrap.appendChild(el("h3", "", (floor && floor.name) || n + "F"));
     var meta = el("p", "side-meta");
-    meta.textContent = people.length ? (people.length + "명 배치 · 가동 " + busy + " · 최근 응답 " + ok) : (n === 7 ? "대표님 전용 · 피클 위임 창구" : n === 1 ? "PV5 쇼룸 · 방문객 안내" : "이 층은 비어 있습니다");
+    meta.textContent = people.length ? (people.length + "명 배치 · 가동 " + busy + " · 최근 응답 " + ok) : (n === 7 ? "대표님 전용 · 피클 위임 창구" : n === 1 ? "출입 통제 · 방문객 안내 · 보안 감시" : "이 층은 비어 있습니다");
     titleWrap.appendChild(meta);
     head.appendChild(titleWrap);
     box.appendChild(head);
@@ -1733,7 +2258,9 @@
       }
       card.appendChild(row);
       if (q && !q.live) card.appendChild(el("p", "side-quota-note", q.t === "외부" ? "외부 엔진으로 도는 직원이라 실시간 크레딧 % 자동 조회 미지원" : "실시간 크레딧 % 자동 조회 미지원 · 가용 상태로 응답"));
-      var note = el("p", "side-note", "이 사람에게 바로 업무를 맡기면 비서실 지시 화면으로 넘어가 내용을 이어서 쓸 수 있습니다.");
+      var note = el("p", "side-note", picked.id === "security"
+        ? "1층 출입 통제와 크몽·리틀리·인스타·스트레드 계정 보안, 자료 무단복제 감시를 맡습니다. 보안 점검 지시는 COO를 통해 전달됩니다."
+        : "이 사람에게 바로 업무를 맡기면 비서실 지시 화면으로 넘어가 내용을 이어서 쓸 수 있습니다.");
       card.appendChild(note);
       box.appendChild(card);
     }
@@ -1773,6 +2300,7 @@
       actions.appendChild(rev);
     }
     var target = picked ? picked.id : (people.length ? people[0].id : "");
+    if (target === "security") target = "";
     if (target) {
       var order = el("button", "side-btn strong", "📝 " + (picked ? picked.name + "에게 지시" : "이 층에 업무 지시"));
       order.type = "button";
@@ -1791,11 +2319,27 @@
     actions.appendChild(dele);
     box.appendChild(actions);
 
+    if (picked && picked.id === "security") {
+      var sec = el("div", "side-sec");
+      sec.appendChild(el("b", null, "🛡️ 보안 상태 · 계정·자료 보안 감시 중 · 이상 무"));
+      var ul = el("ul", "sec-list");
+      SEC_ROWS.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+      sec.appendChild(ul);
+      var sb = el("button", "side-btn strong", "🛡️ 보안 점검 지시");
+      sb.type = "button";
+      sb.setAttribute("data-sec-order", "1");
+      sec.appendChild(sb);
+      box.appendChild(sec);
+    }
+
+    box.appendChild(directForm(n, picked));
+
     var hint = el("p", "side-hint", "층을 누르면 엘리베이터가 그 층으로 이동합니다 · 사람을 누르면 지시 창구가 바뀝니다");
     box.appendChild(hint);
   }
 
   function focusAgent(id) {
+    if (id === "security") { startDelegation(); $("order-input").value = SEC_TASK; return; }
     var agent = agentOf(id);
     state.target = agent.id;
     state.delegate = false;
@@ -1905,6 +2449,24 @@
     });
 
     $("office-building").addEventListener("click", function (event) {
+      if (event.target.closest && event.target.closest("[data-direct-send]")) { sendDirect(); return; }
+      if (event.target.closest && event.target.closest("[data-direct-login]")) {
+        if (state.session) { toast("이미 로그인되어 있습니다."); return; }
+        toast("구글 로그인으로 이동합니다.");
+        logout();
+        return;
+      }
+      if (event.target.closest && event.target.closest("[data-sec-order]")) {
+        state.directTarget = "delegate";
+        state.directDraft = SEC_TASK;
+        var di = $("direct-input");
+        if (di) di.value = SEC_TASK;
+        var ds = $("direct-target");
+        if (ds) ds.value = "delegate";
+        toast("보안 점검 지시를 채웠습니다. 🚀 전송을 누르세요.");
+        if (di) di.focus();
+        return;
+      }
       var pickEl = event.target.closest ? event.target.closest("[data-pick]") : null;
       if (pickEl) {
         var pid = pickEl.getAttribute("data-pick");
@@ -1973,7 +2535,9 @@
     if (state.booted) return;
     state.booted = true;
     bind();
+    renderSceneBar();
     setAgents(FALLBACK_AGENTS, FALLBACK_DEFAULTS);  // 로그인 전에도 칩·사옥 골격을 그린다
+    fetchWeather();
     var session = loadSession();
     if (session) {
       state.session = session;
