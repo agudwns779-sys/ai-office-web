@@ -1759,3 +1759,13 @@ body.office-mode .of-dock .side-meet-sum {
 body.office-mode .of-dock .side-meet-sum b { font-size: 10.5px; font-weight: 900; color: #ffe1a0; }
 body.office-mode .of-dock .side-meet-sum p { margin: 0; font-size: 10.5px; line-height: 1.5; color: #dbe9fb; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
 body.office-mode .of-dock .side-meet-sum .sms-n { color: #9fd8ff; }
+
+body.office-mode .of-dock .side-direct.compact { gap: 5px; padding-top: 7px; }
+body.office-mode .of-dock .side-direct.compact .sd-head { flex-direction: row; align-items: baseline; gap: 6px; }
+body.office-mode .of-dock .side-direct.compact .sd-head span { font-size: 9.5px; }
+.sd-row { display: flex; gap: 6px; align-items: stretch; }
+body.office-mode .of-dock .sd-line {
+  flex: 1 1 auto; min-width: 0; height: 40px; border-radius: 10px; padding: 0 10px;
+  background: #0a1626; border: 1px solid #263a54; color: #e7f1ff; font-size: 12px; font-family: inherit;
+}
+body.office-mode .of-dock .sd-send.inline { flex: 0 0 auto; min-width: 64px; min-height: 40px; font-size: 12.5px; }

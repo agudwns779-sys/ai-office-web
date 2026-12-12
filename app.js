@@ -2778,8 +2778,9 @@ function hairSVG(o, hair, c2) {
     feed.scrollTop = feed.scrollHeight;
   }
 
-  function directForm(n, picked) {
-    var wrap = el("div", "side-direct");
+  function directForm(n, picked, opts) {
+    opts = opts || {};
+    var wrap = el("div", "side-direct" + (opts.compact ? " compact" : ""));
     var head = el("div", "sd-head");
     head.appendChild(el("b", null, "🚀 바로 지시"));
     head.appendChild(el("span", null, picked
@@ -2811,20 +2812,37 @@ function hairSVG(o, hair, c2) {
     });
     if (quick.childNodes.length) wrap.appendChild(quick);
 
-    var ta = el("textarea", "sd-input");
-    ta.id = "direct-input";
-    ta.rows = 3;
-    ta.maxLength = 600;
-    ta.placeholder = picked ? picked.name + "에게 지시할 내용을 적어 주세요. (예: 이번 주 창고 입고 일정 정리해 줘)" : "이 층에 지시할 내용을 적어 주세요";
-    ta.value = state.directDraft || "";
-    ta.addEventListener("input", function () { state.directDraft = ta.value; });
-    wrap.appendChild(ta);
-
     var btn = el("button", "sd-send", "🚀 바로 지시 전송");
     btn.type = "button";
     btn.setAttribute("data-direct-send", "1");
     if (!state.session) btn.disabled = true;
-    wrap.appendChild(btn);
+
+    if (opts.compact) {
+      var row = el("div", "sd-row");
+      var inp = el("input", "sd-line");
+      inp.id = "direct-input";
+      inp.type = "text";
+      inp.maxLength = 600;
+      inp.placeholder = picked ? picked.name + "에게 한 줄로 지시" : "이 층에 한 줄로 지시";
+      inp.value = state.directDraft || "";
+      inp.addEventListener("input", function () { state.directDraft = inp.value; });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); sendDirect(); } });
+      row.appendChild(inp);
+      btn.textContent = "전송";
+      btn.classList.add("inline");
+      row.appendChild(btn);
+      wrap.appendChild(row);
+    } else {
+      var ta = el("textarea", "sd-input");
+      ta.id = "direct-input";
+      ta.rows = 3;
+      ta.maxLength = 600;
+      ta.placeholder = picked ? picked.name + "에게 지시할 내용을 적어 주세요. (예: 이번 주 창고 입고 일정 정리해 줘)" : "이 층에 지시할 내용을 적어 주세요";
+      ta.value = state.directDraft || "";
+      ta.addEventListener("input", function () { state.directDraft = ta.value; });
+      wrap.appendChild(ta);
+      wrap.appendChild(btn);
+    }
     var fallback = ofPeople(n)[0] ? ofPeople(n)[0].id : state.cooId;
     var target = picked ? picked.id : fallback;
     wrap.appendChild(el("p", "sd-hint", state.session
@@ -2938,7 +2956,7 @@ function hairSVG(o, hair, c2) {
     scroll.appendChild(dockFeedCard(picked, n));
 
     /* 7. 바로 지시 (도킹 하단 고정) */
-    box.appendChild(directForm(n, picked));
+    box.appendChild(directForm(n, picked, { compact: !!chKey }));
 
     /* 8. 안내 */
     box.appendChild(el("p", "side-hint", "왼쪽 사옥에서 층이나 직원을 누르면 이 패널이 그 층·직원으로 바뀝니다 · 답변은 3초마다 새로 그립니다"));
