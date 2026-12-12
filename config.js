@@ -11,6 +11,6 @@
    ※ 여기에는 비밀값(공유 키)을 절대 넣지 않습니다. 클라이언트 ID 는 공개 값입니다.
 */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
-  RELAY_URL: "https://YOUR-RELAY.onrender.com",
+  GOOGLE_CLIENT_ID: "697996721911-kijng628uu4419t3vdoh9fcspoi25nvr.apps.googleusercontent.com",
+  RELAY_URL: "https://ai-office-relay-kulk.onrender.com",
 };
