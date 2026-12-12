@@ -275,6 +275,9 @@
     position:absolute; left:50%; bottom:1px; width:30px; height:7px; margin-left:-15px; border-radius:50%;
     background:radial-gradient(ellipse at center, rgba(0,0,0,.6), transparent 72%);
   }
+  .char.mini{ transform:translateX(-50%) scale(calc(var(--cu, 1) * .5)); }
+  .char.mini .name em, .char.mini .name b{ display:none; }
+  .char.mini .name{ font-size:calc(8.2px*var(--s)); padding:0 4px; max-width:66px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .char .name{
     position:absolute; left:50%; top:100%; margin-top:3px; transform:translateX(-50%) scale(calc(1 / var(--cu,1))); transform-origin:top center;
     font-size:calc(10.4px*var(--s)); color:#cfe2ff; background:rgba(6,10,18,.86);
@@ -740,6 +743,8 @@
   .kfig{ cursor:pointer; }
   .kfig:hover .k-torso{ filter:brightness(1.18); }
   .k-sh{ fill:#000; opacity:.34; }
+  .cutsvg .kfig[data-state="work"] .k-sh{ fill:#57e0a6; opacity:.62; }
+  .cutsvg .kfig[data-state="meet"] .k-sh{ fill:#ffb648; opacity:.62; }
   html[data-theme="light"] .k-sh{ opacity:.14; }
   .k-sky{ fill:url(#gSky); }
   .k-aura{ fill:url(#gAura); }
@@ -1376,6 +1381,182 @@
   .sec-status b{ font-size:calc(11px*var(--s)); color:#57e0a6; }
   .sec-status span{ font-size:calc(10px*var(--s)); color:var(--muted); line-height:1.4; }
 
+
+  /* ═══════════════════════════════════════════════════════════════
+     직원 상태 (일하는 중 / 회의실 대기) · 카톡형 회의실
+     ═══════════════════════════════════════════════════════════════ */
+  .stchip{
+    display:inline-flex; align-items:center; gap:5px; cursor:pointer;
+    border:1px solid var(--line2); background:var(--card2); color:var(--ink);
+    font-weight:800; font-size:calc(10.5px*var(--s)); font-family:inherit;
+    padding:3px 9px; border-radius:999px; line-height:1.5;
+  }
+  .stchip:active{ transform:translateY(1px); }
+  .stchip b{ font-family:'JetBrains Mono',monospace; font-size:calc(10.5px*var(--s)); }
+  .stchip .dotw{ width:7px;height:7px;border-radius:50%;background:var(--green); box-shadow:0 0 7px var(--green); animation:stpulse 1.9s ease-in-out infinite; }
+  .stchip .dotm{ width:7px;height:7px;border-radius:50%;background:var(--amber); box-shadow:0 0 7px rgba(255,182,72,.8); }
+  @keyframes stpulse{ 0%,100%{ opacity:1 } 50%{ opacity:.3 } }
+
+  .char .stbadge{
+    position:absolute; left:50%; bottom:calc(100% - 15px); z-index:5;
+    transform:translateX(-50%) scale(calc(1 / var(--cu,1))); transform-origin:bottom center;
+    font-size:calc(7.6px*var(--s)); font-weight:900; letter-spacing:.01em; white-space:nowrap;
+    padding:1px 6px; border-radius:999px; background:rgba(6,12,20,.92); border:1px solid var(--line2);
+    color:var(--muted); box-shadow:0 3px 9px rgba(0,0,0,.6);
+  }
+  .char.st-work .stbadge{ color:#c3ffe9; border-color:rgba(87,224,166,.6); background:rgba(5,32,24,.92); }
+  .char.st-meet .stbadge{ color:#ffe7b8; border-color:rgba(255,182,72,.62); background:rgba(38,26,6,.92); }
+  .char .string{
+    position:absolute; left:50%; bottom:-3px; width:38px; height:12px; margin-left:-19px; z-index:4;
+    border-radius:50%; border:2px solid rgba(87,224,166,.8); box-shadow:0 0 12px rgba(87,224,166,.5);
+    opacity:0; pointer-events:none;
+  }
+  .char.st-work .string{ animation:string 2s ease-out infinite; }
+  .char.st-meet .string{ border-color:rgba(255,182,72,.85); box-shadow:0 0 12px rgba(255,182,72,.5); animation:string 2.6s ease-out infinite; }
+  @keyframes string{ 0%{ transform:scale(.6); opacity:.95 } 100%{ transform:scale(1.3); opacity:0 } }
+  html[data-theme="light"] .char .stbadge{ background:rgba(255,255,255,.94); color:#33506c; }
+  html[data-theme="light"] .char.st-work .stbadge{ color:#08633f; background:#e8fbf2; border-color:#9fe3c6; }
+  html[data-theme="light"] .char.st-meet .stbadge{ color:#7a4d00; background:#fff5dd; border-color:#f0cf88; }
+
+  /* 회의실 안내 띠 */
+  .meetnote{
+    position:relative; z-index:6; margin:36px 10px 8px;
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+    font-size:calc(10px*var(--s)); font-weight:800; color:var(--muted);
+    background:linear-gradient(90deg,rgba(255,182,72,.14),rgba(255,182,72,0));
+    border:1px solid rgba(255,182,72,.28); border-left:3px solid var(--amber);
+    border-radius:10px; padding:5px 9px;
+  }
+  .meetnote b{ color:var(--amber2); }
+  .meetnote .who{ color:var(--ink); }
+  .meetnote button{
+    margin-left:auto; border:1px solid var(--line2); background:var(--card2); color:var(--ink);
+    font:800 calc(10px*var(--s))/1.4 inherit; border-radius:999px; padding:3px 9px; cursor:pointer;
+  }
+
+  /* ── 카톡형 회의실 시트 ── */
+  .modal.meetsheet{ padding:0; place-items:stretch; }
+  .modal.meetsheet.on{ display:grid; }
+  .msheet{
+    width:100%; max-width:720px; margin:auto; height:min(88vh,820px); max-height:calc(100vh - 16px);
+    display:flex; flex-direction:column; overflow:hidden;
+    background:var(--card); border:1px solid var(--line2); border-radius:16px;
+    box-shadow:0 30px 80px rgba(0,0,0,.72);
+  }
+  .mhead{ flex:0 0 auto; display:flex; align-items:flex-start; gap:8px; padding:11px 13px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,var(--card2),var(--card)); }
+  .mhead .mtxt{ min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:2px; }
+  .mhead b{ font-size:var(--fs-sm); font-weight:900; }
+  .mhead span{ font-size:calc(10px*var(--s)); color:var(--muted); font-weight:700; }
+  /* 회의 내용 요약 카드 (접기/펼치기) */
+  .msum{ flex:0 0 auto; border-bottom:1px solid var(--line); background:linear-gradient(180deg,rgba(255,182,72,.10),rgba(255,182,72,.02)); }
+  .msum-head{ display:flex; align-items:center; gap:6px; width:100%; border:0; background:transparent; color:var(--ink); padding:8px 12px; cursor:pointer; font:inherit; text-align:left; }
+  .msum-t{ font-size:calc(11px*var(--s)); font-weight:900; }
+  .msum-auto{ font-size:calc(8.4px*var(--s)); font-weight:900; color:var(--amber2); border:1px solid rgba(255,182,72,.5); border-radius:999px; padding:0 6px; }
+  .msum-head b{ margin-left:auto; font-size:calc(9.2px*var(--s)); font-weight:800; color:var(--muted); }
+  .msum-body{ display:flex; flex-direction:column; gap:6px; padding:0 12px 10px; max-height:40vh; overflow-y:auto; overscroll-behavior:contain; }
+  .msum.collapsed .msum-body{ display:none; }
+  .msum-sec{ display:flex; flex-direction:column; gap:2px; background:rgba(8,13,22,.5); border:1px solid var(--line); border-radius:9px; padding:6px 8px; }
+  html[data-theme="light"] .msum-sec{ background:#fff; }
+  .msum-sec h5{ font-size:calc(9.4px*var(--s)); font-weight:900; color:var(--amber2); letter-spacing:.01em; }
+  .msum-sec p{ font-size:calc(10.4px*var(--s)); color:var(--ink); line-height:1.5; font-weight:700; }
+  .msum-sec ul{ display:flex; flex-direction:column; gap:3px; }
+  .msum-sec li{ font-size:calc(10px*var(--s)); color:var(--ink); line-height:1.5; display:flex; gap:5px; }
+  .msum-sec li em{ font-style:normal; font-weight:900; color:var(--cyan); flex:0 0 auto; }
+  .msum-sec li span{ min-width:0; overflow-wrap:anywhere; }
+  .msum-sec .empty-line{ color:var(--muted); font-weight:700; }
+
+  .mtopics{ flex:0 0 auto; display:flex; gap:5px; overflow-x:auto; padding:8px 11px; border-bottom:1px solid var(--line); scrollbar-width:none; }
+  .mtopics::-webkit-scrollbar{ display:none; }
+  .mtopics button{
+    flex:0 0 auto; border:1px solid var(--line2); background:var(--card2); color:var(--muted);
+    font:800 calc(10px*var(--s))/1.4 inherit; padding:4px 10px; border-radius:999px; cursor:pointer; white-space:nowrap;
+  }
+  .mtopics button.on{ background:rgba(255,182,72,.16); border-color:rgba(255,182,72,.6); color:var(--amber2); }
+  .kkfeed{
+    flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    display:flex; flex-direction:column; gap:11px; padding:12px 12px 16px;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(90,140,220,.10), transparent 70%),
+      linear-gradient(180deg,#080e18,#0a121f);
+  }
+  html[data-theme="light"] .kkfeed{ background:linear-gradient(180deg,#eef3fa,#e7eef8); }
+  .kkday{ align-self:center; font-size:calc(9px*var(--s)); font-weight:800; color:var(--muted);
+    background:rgba(20,32,50,.92); border:1px solid var(--line); border-radius:999px; padding:3px 11px; }
+  html[data-theme="light"] .kkday{ background:#fff; }
+  .kksys{ align-self:center; max-width:92%; text-align:center; font-size:calc(9.5px*var(--s)); font-weight:800;
+    color:var(--muted); background:rgba(20,32,50,.8); border:1px solid var(--line); border-radius:12px; padding:5px 11px; line-height:1.45; }
+  html[data-theme="light"] .kksys{ background:#fff; }
+  .kksys b{ color:var(--amber2); }
+  .kkrow{ display:flex; gap:7px; align-items:flex-start; max-width:100%; }
+  .kkrow.me{ justify-content:flex-end; }
+  .kkav{
+    flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
+    font-size:calc(13px*var(--s)); font-weight:900; border:2px solid; line-height:1;
+    box-shadow:0 4px 10px rgba(0,0,0,.45);
+  }
+  .kkcol{ min-width:0; max-width:calc(100% - 46px); display:flex; flex-direction:column; gap:3px; }
+  .kkrow.me .kkcol{ align-items:flex-end; max-width:80%; }
+  .kkwho{ display:flex; align-items:center; gap:5px; font-size:calc(9.5px*var(--s)); font-weight:900; color:var(--ink); }
+  .kkwho em{ font-style:normal; font-weight:700; color:var(--muted); font-size:calc(8.6px*var(--s)); }
+  .kkline{ display:flex; align-items:flex-end; gap:5px; max-width:100%; }
+  .kkb{
+    min-width:0; padding:8px 11px; border-radius:14px; border-bottom-left-radius:5px;
+    font-size:calc(12.6px*var(--s)); line-height:1.55; color:#eef5ff; white-space:pre-wrap;
+    overflow-wrap:anywhere; word-break:break-word; border:1px solid rgba(255,255,255,.10);
+    background:rgba(255,255,255,.07);
+  }
+  .kkrow.me .kkb{ border-bottom-left-radius:14px; border-bottom-right-radius:5px; background:var(--amber); border-color:#e39a29; color:#231803; font-weight:600; }
+  .kkrow.coo .kkb{ border-bottom-left-radius:14px; border-bottom-right-radius:5px; background:linear-gradient(160deg,#1f9e74,#127a58); border-color:#2ec394; color:#eafff7; font-weight:600; }
+  .kkrow.pending .kkb{ background:transparent; border:1px dashed var(--line2); color:var(--muted); font-weight:700; }
+  .kkmeta{ display:flex; align-items:center; gap:4px; font-size:calc(8.4px*var(--s)); color:var(--faint); font-weight:700; white-space:nowrap; }
+  .kkmeta .turn{
+    font-family:'JetBrains Mono',monospace; font-size:calc(8px*var(--s)); font-weight:800;
+    border:1px solid var(--line2); border-radius:999px; padding:0 5px; color:var(--amber2);
+  }
+  .kkrow.me .kkmeta .turn{ color:#5a3d00; border-color:rgba(0,0,0,.2); }
+  html[data-theme="light"] .kkb{ background:#fff; color:#16283c; border-color:#dbe6f3; }
+  html[data-theme="light"] .kkrow.me .kkb{ background:#fee500; border-color:#e8d000; color:#241d00; }
+  html[data-theme="light"] .kkrow.coo .kkb{ color:#eafff7; }
+  .mfoot{ flex:0 0 auto; display:flex; gap:6px; align-items:center; padding:9px 11px calc(9px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--card2); }
+  .mfoot .hint{ font-size:calc(9.5px*var(--s)); color:var(--muted); font-weight:700; flex:1 1 auto; min-width:0; }
+  .mfoot a{ flex:0 0 auto; text-decoration:none; font-size:calc(10.5px*var(--s)); font-weight:900; color:#241703;
+    background:linear-gradient(180deg,#ffc766,#f0a12c); border:1px solid #e39a29; border-radius:999px; padding:7px 12px; }
+
+  /* 바로 지시 시트 : 채널 지표 카드 */
+  .modal .box.direct{ max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; }
+  .modal .chstat{ display:flex; flex-direction:column; gap:6px; background:var(--card3); border:1px solid var(--line2); border-radius:12px; padding:9px 10px; }
+  .modal .chstat .ch-h{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .modal .chstat .ch-h b{ font-size:calc(11px*var(--s)); font-weight:900; color:var(--ink); }
+  .modal .chstat .ch-h span{ margin-left:auto; font-size:calc(8.6px*var(--s)); font-weight:800; color:var(--green); border:1px solid rgba(87,224,166,.45); border-radius:999px; padding:1px 7px; }
+  .modal .chstat .ch-row{ display:flex; flex-direction:column; gap:2px; align-items:flex-start; border-top:1px dashed var(--line); padding-top:5px; }
+  .modal .chstat .ch-row:first-of-type{ border-top:0; padding-top:0; }
+  .modal .chstat .ch-k{ font-size:calc(9.6px*var(--s)); font-weight:700; color:var(--muted); min-width:0; line-height:1.45; }
+  .modal .chstat .ch-v{ font-size:calc(10.2px*var(--s)); font-weight:900; color:var(--ink); text-align:left; white-space:pre-line; overflow-wrap:anywhere; line-height:1.5; }
+  .modal .chstat .ch-role{ font-size:calc(9.6px*var(--s)); font-weight:900; color:var(--amber2); background:rgba(255,182,72,.12); border:1px solid rgba(255,182,72,.42); border-radius:8px; padding:5px 7px; line-height:1.5; }
+  .modal .chstat .ch-owner{ display:block; font-size:calc(9.4px*var(--s)); font-weight:800; color:#0a7a58; background:rgba(87,224,166,.12); border:1px solid rgba(87,224,166,.4); border-radius:8px; padding:5px 7px; line-height:1.5; }
+  .modal .chstat .ch-owner b{ color:#0a7a58; margin-right:4px; }
+  html[data-theme="dark"] .modal .chstat .ch-owner{ color:#b8ffe4; }
+  html[data-theme="dark"] .modal .chstat .ch-owner b{ color:#8ff0c8; }
+  .modal .chstat .ch-note{ font-size:calc(9px*var(--s)); color:var(--faint); line-height:1.5; }
+  .modal .chstat a{ color:var(--cyan); font-weight:800; text-decoration:underline; }
+  html[data-theme="light"] .modal .chstat .ch-v{ color:#111e2c; }
+
+  /* 바로 지시 시트 : 상태 · 최근 답변 */
+  .modal .mystate{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; background:var(--card2); border:1px solid var(--line2); border-radius:10px; padding:6px 9px; }
+  .modal .mystate .st{ font-size:calc(10px*var(--s)); font-weight:900; padding:2px 8px; border-radius:999px; border:1px solid var(--line2); color:var(--muted); }
+  .modal .mystate .st.work{ color:#0a7a55; background:#e6fbf1; border-color:#9fe3c6; }
+  .modal .mystate .st.meet{ color:#8a5b00; background:#fff4da; border-color:#f0cf88; }
+  html[data-theme="dark"] .modal .mystate .st.work{ color:#b8ffe4; background:rgba(87,224,166,.12); border-color:rgba(87,224,166,.5); }
+  html[data-theme="dark"] .modal .mystate .st.meet{ color:#ffe1a0; background:rgba(255,182,72,.12); border-color:rgba(255,182,72,.45); }
+  .modal .mystate span.sm{ font-size:calc(9.5px*var(--s)); color:var(--muted); font-weight:700; }
+  .modal .recent{ display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto; background:var(--card3); border:1px solid var(--line); border-radius:10px; padding:8px; }
+  .modal .recent .rr{ display:flex; gap:6px; align-items:flex-start; }
+  .modal .recent .rr.me{ justify-content:flex-end; }
+  .modal .recent .rb{ max-width:82%; font-size:calc(10.5px*var(--s)); line-height:1.5; padding:5px 9px; border-radius:10px; border:1px solid var(--line2); background:var(--card2); color:var(--ink); overflow-wrap:anywhere; white-space:pre-wrap; }
+  .modal .recent .rr.me .rb{ background:#fee500; border-color:#e8d000; color:#241d00; font-weight:700; }
+  .modal .recent .rt{ font-size:calc(8.5px*var(--s)); color:var(--faint); font-weight:700; align-self:flex-end; }
+  .modal .recent .rh{ font-size:calc(9px*var(--s)); font-weight:900; color:var(--faint); letter-spacing:.05em; }
+
 </style>
 </head>
 <body>
@@ -1413,6 +1594,8 @@
     <span class="tag">크몽 <b id="stripKmong">6건 심사 대기</b></span>
     <span class="tag">판매 <b id="stripSales">0건 · 0원</b></span>
     <span class="tag" id="sceneNow">🌙 밤 · ❄️ 겨울 · 맑음 · 시흥</span>
+    <button type="button" class="tag stchip" id="stChip" title="일하는 직원과 6층 회의실에 모인 직원"><span class="dotw" aria-hidden="true"></span>일 <b id="stWorkN">5</b><span class="dotm" aria-hidden="true" style="margin-left:5px"></span>회의 <b id="stMeetN">4</b></button>
+    <button type="button" class="tag stchip" id="meetBtn" title="6층 전략회의실 회의록">💬 회의록</button>
     <span class="grow"></span>
     <span class="tag mono">SYNC <b>12-12 16:21</b></span>
   </div>
@@ -1475,6 +1658,7 @@
           </div>
         </div>
         <div id="paneFloor" hidden>
+          <div class="meetnote" id="meetNote" hidden></div>
           <div class="planbox" id="planbox">
             <div class="planinner" id="planinner">
               <svg class="plan" id="plan" viewBox="0 0 1600 596" preserveAspectRatio="xMidYMid meet" role="img" aria-label="층 도면"></svg>
@@ -1553,6 +1737,27 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="modal meetsheet" id="meetsheet" role="dialog" aria-modal="true" aria-labelledby="meetTitle">
+  <div class="msheet">
+    <div class="mhead">
+      <div class="mtxt"><b id="meetTitle">6층 전략회의실 · 회의록</b><span id="meetSub">올핸즈 회의 · 참석 8명</span></div>
+      <button type="button" class="dclose" id="meetClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="msum" id="meetSum">
+      <button type="button" class="msum-head" id="meetSumBtn" aria-expanded="true">
+        <span class="msum-t">📌 회의 내용 요약</span><span class="msum-auto">자동</span><b id="meetSumToggle">접기</b>
+      </button>
+      <div class="msum-body" id="meetSumBody"></div>
+    </div>
+    <div class="mtopics" id="meetTopics" role="group" aria-label="회의 주제"></div>
+    <div class="kkfeed" id="meetFeed"></div>
+    <div class="mfoot">
+      <span class="hint" id="meetHint">회의실에 지시하면 6층에서 바로 답합니다</span>
+      <a id="meetSend" href="prompt:6층 전략회의실 회의 열어서 오늘 할 일 배분해 줘">🚀 회의실에 지시</a>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="box direct">
     <div class="dhead">
@@ -1560,6 +1765,9 @@
       <button type="button" class="dclose" id="modalClose" aria-label="닫기">✕</button>
     </div>
     <div class="who" id="modalWho" hidden></div>
+    <div class="mystate" id="modalState" hidden></div>
+    <div class="chstat" id="modalStats" hidden></div>
+    <div class="recent" id="modalRecent" hidden></div>
     <div class="sec-status" id="secStatus" hidden></div>
     <div class="dsec">빠른 지시 · 누르면 바로 전송</div>
     <div class="presets" id="modalPresets"></div>
@@ -1810,6 +2018,102 @@ var FLOORS = [
 ];
 var F = {};
 FLOORS.forEach(function(f){ F[f.n] = f; });
+
+/* ================= 직원 상태 : 일하는 중(work) / 6층 회의실 대기(meet) ================= */
+var WORK_DEFAULT = { ceo:1, pickle:1, muse:1, claude:1, hunter:1, security:1 };
+var STORE = { meet:{} };
+function stLoad(){
+  var o = null;
+  try{ o = JSON.parse(lsGet('office_st','{}')); }catch(e){ o = null; }
+  STORE.meet = (o && typeof o === 'object') ? o : {};
+}
+function stOf(id){
+  if(id === 'ceo') return 'work';
+  if(STORE.meet[id] !== undefined){
+    if(STORE.meet[id] === 'work' || STORE.meet[id] === 'meet') return STORE.meet[id];
+    return STORE.meet[id] ? 'meet' : 'work';
+  }
+  return WORK_DEFAULT[id] ? 'work' : 'meet';
+}
+function stSet(id, mode){
+  if(id === 'ceo') return;
+  STORE.meet[id] = (mode === 'meet') ? 'meet' : 'work';
+  lsSet('office_st', JSON.stringify(STORE.meet));
+  applyStatus();
+}
+function stFlip(id){ stSet(id, stOf(id) === 'work' ? 'meet' : 'work'); }
+function stList(mode){
+  var out = [];
+  AG_ORDER.forEach(function(id){ if(id !== 'ceo' && stOf(id) === mode) out.push(id); });
+  return out;
+}
+function stCounts(){ return { work: stList('work').length + 1, meet: stList('meet').length }; }
+function stLabel(id){ return stOf(id) === 'work' ? '🔥 작업중' : '💬 회의실 대기'; }
+
+/* ================= 6층 전략회의실 회의록 ================= */
+var MEETS = [
+  {
+    id:'m1', day:'12-12', at:'16:30', title:'4대 채널 올핸즈 · 오늘 할 일 배분',
+    who:['pickle','gemini','muse','viral','shorts','claude','hunter','quant'],
+    msgs:[
+      {who:'ceo', me:1, t:'16:30', text:'오늘 올핸즈 시작합니다. 크몽 심사 6건, 리틀리 5종, 인스타·스레드 반응까지 한 번에 정리해 주세요.'},
+      {who:'pickle', t:'16:31', text:'네 대표님. 4개 팀 배분부터 말씀드리겠습니다. 크몽 심사는 4층 클로드, 리틀리 자동 발송은 3층, 인스타·스레드는 5층, 정산은 2층 퀀트입니다.'},
+      {who:'pickle', dir:1, t:'16:32', text:'뮤즈는 카드뉴스 3장 기획, 바이럴은 릴스 첫 줄 훅 5개, 영상PD는 3편 컷편집 마무리 부탁해요.'},
+      {who:'muse', t:'16:33', text:'카드뉴스 3장 기획은 오늘 19시까지 초안 올릴게요. 하트토끼 스티커 신규 12종 시안은 내일 오전에 붙이겠습니다.'},
+      {who:'viral', t:'16:33', text:'릴스 훅 5개는 이미 뽑았습니다. 첫 줄에 “3만원대로 끝내는 차박 평탄화” 넣은 게 제일 반응 좋았어요.'},
+      {who:'gemini', t:'16:34', text:'시장 쪽은 크몽 전자책 경쟁 12곳 가격을 다시 확인했습니다. 요약집 25,000원 구간은 아직 경쟁이 적습니다.'},
+      {who:'claude', t:'16:35', text:'심사 제출 6건은 문구·이미지 오타 재검수까지 끝냈습니다. #910295 스티커 팩만 이미지 한 장 재제출이 필요합니다.'},
+      {who:'quant', t:'16:36', text:'현재 판매 0건, 수수료 차감 후 실수령 0원입니다. 연 2,000만원 구간까지 여유 있어서 건보료 추가는 없습니다.'},
+      {who:'shorts', t:'16:37', text:'릴스 3편 중 2편은 자막까지 끝났고, 1편은 오늘 밤에 마무리하겠습니다. 썸네일 A/B 2안도 같이 올릴게요.'},
+      {who:'hunter', t:'16:38', text:'경쟁사 신규 상품 3개가 올라왔습니다. 가격은 19,000원대로 낮게 잡았고, 구성은 저희보다 단순합니다.'},
+      {who:'pickle', t:'16:40', text:'정리하면 오늘 마감은 카드뉴스 초안·릴스 1편·스티커 재제출 3건입니다. 나머지는 내일 오전 보고로 넘기겠습니다.'},
+      {who:'ceo', me:1, t:'16:41', text:'좋아요. 스티커 재제출은 오늘 안에 끝내고, 내일 아침에 4채널 합산으로 보고해 주세요.'},
+      {who:'pickle', t:'16:42', text:'네 대표님. 내일 09시에 4채널 합산 보고 올리겠습니다. 회의 마치겠습니다.'}
+    ]
+  },
+  {
+    id:'m2', day:'12-12', at:'14:10', title:'크몽 심사·전환 점검 (4층 × 5층)',
+    who:['claude','muse','viral','hunter'],
+    msgs:[
+      {who:'claude', t:'14:10', text:'4층에서 크몽 6건 심사 상태 공유합니다. 전부 승인 대기이고, 영업일 7일 기준이면 12월 22일 전후입니다.'},
+      {who:'hunter', t:'14:11', text:'같은 카테고리 상위 상품은 상세페이지 첫 화면에 가격표를 바로 넣더라고요. 저희는 세 번째 장에 있습니다.'},
+      {who:'viral', t:'14:12', text:'첫 화면에 “25,000원 · 즉시 다운로드” 넣는 A안으로 바꾸면 전환율이 오를 것 같습니다.'},
+      {who:'muse', t:'14:13', text:'그럼 상세 첫 장을 가격·구성·후기 3단으로 다시 뽑아서 오늘 중으로 공유할게요.'},
+      {who:'claude', t:'14:14', text:'카피는 “시험 3주 전 요약”으로 통일하고, 후기는 실제 문의 답변에서 2개만 발췌하겠습니다.'}
+    ]
+  },
+  {
+    id:'m3', day:'12-11', at:'11:00', title:'하트토끼 굿즈 라인업 정리 (3층)',
+    who:['muse','claude','quant'],
+    msgs:[
+      {who:'muse', t:'11:00', text:'스티커 팩 12종, 2027 탁상달력, 가계부, 디지털명함까지 5종 라인업 정리했습니다. 신규 굿즈는 12종 시안 중입니다.'},
+      {who:'quant', t:'11:02', text:'가격은 9,000원~12,000원 구간이면 수수료 빼고도 건당 7,000원 이상 남습니다.'},
+      {who:'claude', t:'11:03', text:'자동 발송 문구는 주문 즉시 파일 링크가 나가도록 테스트 완료했습니다. 환불 안내 문구만 보강하겠습니다.'}
+    ]
+  }
+];
+var LIVE = { meet:null };
+var MEET_SEL = 'm1';
+
+function meetById(id){
+  for(var i=0;i<MEETS.length;i++){ if(MEETS[i].id===id) return MEETS[i]; }
+  return MEETS[0];
+}
+function meetNow(){ return LIVE.meet || meetById(MEET_SEL); }
+function agentsOfMeet(m){
+  var out = [];
+  (m.msgs||[]).forEach(function(x){
+    if(!x.who || x.who==='ceo') return;
+    var key = x.name || x.who;
+    if(out.indexOf(key)<0) out.push(key);
+  });
+  return out.length ? out : (m.who||[]);
+}
+function meetMemberName(id){
+  if(AG[id]) return AG[id].ico+' '+AG[id].short;
+  return id;
+}
+
 
 /* ================= 말풍선 ================= */
 var BUBBLES = {
@@ -2697,29 +3001,41 @@ function charSVG(k){
 function buildChars(f){
   var host=$('planinner');
   Array.prototype.forEach.call(host.querySelectorAll('.charpos,.zlabel'), function(el){ el.remove(); });
-  f.staff.forEach(function(id){
-    var a=AG[id], p=f.pos[id];
-    if(!p) return;
+  var i, id, a, p;
+  /* 일하는 직원만 자기 층 책상에 앉는다 (대표님은 항상 대표실) */
+  var working = f.staff.filter(function(x){ return x==='ceo' || stOf(x)==='work'; });
+  /* 6층에는 일이 없는 직원이 회의실로 모인다 */
+  var seated = (f.n===6) ? stList('meet') : [];
+  var seats = MEETPOS;
+  var put = function(id, pos, meetSeat){
+    var a=AG[id], p=pos;
+    if(!a || !p) return;
     var wrap=document.createElement('div');
     wrap.className='charpos'+(p[1]>=82?' front':'');
     wrap.style.left=p[0]+'%';
     wrap.style.top=p[1]+'%';
     var el=document.createElement('button');
     el.type='button';
-    el.className='char w-'+a.k+(p[1]<82?' far':'');
+    el.className='char w-'+a.k+(p[1]<82?' far':'')+' st-'+stOf(id)+(meetSeat?' seat mini':'');
     el.setAttribute('data-who', id);
-    el.setAttribute('aria-label', a.name+' · '+a.title+' · '+a.role);
-    el.style.animationDelay=(-1.7*f.staff.indexOf(id))+'s';
-    el.innerHTML='<span class="cwalk"><span class="bubble"></span>'
-      +'<span class="jobico" aria-hidden="true" style="animation-delay:-'+(f.staff.indexOf(id)*0.4)+'s">'+(JOBICO[a.k]||'')+'</span>'
+    el.setAttribute('data-state', stOf(id));
+    el.setAttribute('aria-label', a.name+' · '+a.title+' · '+stLabel(id));
+    el.style.animationDelay=(-1.7*(f.staff.indexOf(id)>=0?f.staff.indexOf(id):0))+'s';
+    el.innerHTML='<span class="cwalk"><i class="string" aria-hidden="true"></i>'
+      +'<span class="stbadge" aria-hidden="true">'+(stOf(id)==='work'?'🔥 작업중':'💬 회의실')+'</span>'
+      +'<span class="bubble"></span>'
+      +'<span class="jobico" aria-hidden="true" style="animation-delay:-'+((f.staff.indexOf(id)+1)*0.4)+'s">'+(JOBICO[a.k]||'')+'</span>'
       +'<span class="qbadge '+(a.q==='pct'?'ok':a.q==='ok'?'ok':'ext')+'" aria-hidden="true">'+esc(a.q==='pct'?'무료 100%':a.q==='ok'?'가용':'외부')+'</span>'
       +'<span class="cshadow" aria-hidden="true"></span>'
       +'<span class="cbody" aria-hidden="true">'+charSVG(a.k)+'</span>'
       +'<span class="name">'+esc(a.name)+'<b>'+esc(a.tag)+'</b><em>'+esc((f.staffRoles&&f.staffRoles[id])||a.duty||a.role)+'</em></span></span>';
-    el.addEventListener('click', function(){ openAgent(id); });
+    el.addEventListener('click', function(){ onCharClick(id, f.n); });
     wrap.appendChild(el);
     host.appendChild(wrap);
-  });
+  };
+  for(i=0;i<working.length;i++){ id=working[i]; put(id, f.pos[id], false); }
+  for(i=0;i<seated.length;i++){ put(seated[i], seats[i%seats.length], true); }
+  if(f.n===6) updateMeetNote(seated);
   f.labels.forEach(function(l){
     var lab=document.createElement('span');
     lab.className='zlabel';
@@ -2730,6 +3046,26 @@ function buildChars(f){
     host.appendChild(lab);
   });
   sizeChars();
+}
+
+/* 6층 회의실 자리 (% 좌표) — 회의 테이블 둘레 */
+var MEETPOS = [[28,86],[37,86],[46,86],[55,86],[64,86],[73,86],[50,92],[60,92]];
+
+function onCharClick(id, floor){
+  if(EMBED){ postSel(floor, id); return; }
+  openAgent(id);
+}
+
+function updateMeetNote(seated){
+  var box=$('meetNote');
+  if(!box) return;
+  if(curView!==6 || !seated.length){ box.hidden=true; return; }
+  box.hidden=false;
+  box.innerHTML='<b>💬 6층 전략회의실</b> <span class="who">'+seated.map(function(id){ return AG[id].ico+' '+AG[id].short; }).join(' · ')+'</span>'
+    +'<span>— 지금 일이 없는 직원이 모여 회의 중</span>'
+    +'<button type="button" id="meetNoteBtn">회의록 보기 ▶</button>';
+  var b=$('meetNoteBtn');
+  if(b) b.addEventListener('click', openMeetSheet);
 }
 
 function sizeChars(){
@@ -2930,7 +3266,7 @@ function personSVG(x, by, o){
   var CX  = 7.5;                  /* 가슴 */
   var WX  = 6.6;                  /* 허리 */
   var HX  = 7.2;                  /* 골반 */
-  var g = '<g class="kfig kperson ' + (o.cls || '') + '"' + (o.id ? ' data-agent="' + o.id + '"' : '') + (o.d !== undefined ? ' style="animation-delay:' + o.d + 's"' : '') + ' transform="translate(' + x + ',' + by + ')">';
+  var g = '<g class="kfig kperson ' + (o.cls || '') + '"' + (o.id ? ' data-agent="' + o.id + '" data-state="' + stOf(o.id) + '"' : "") + (o.d !== undefined ? ' style="animation-delay:' + o.d + 's"' : '') + ' transform="translate(' + x + ',' + by + ')">';
 
   g += ke('k-sh', 0, 0, 10, 2.2);
   if (sit) { g += kr('k-fur2', -8.2, hip - 7, 16.4, 24, 4); }
@@ -3365,8 +3701,9 @@ function cutHeader(n, f, y0){
   s += kt(230, y0+22, 18, pad(n), 'k-lb-n', 'fill:'+f.acc);
   s += kt(249, y0+21.5, 10, 'F', 'k-lb-n', 'fill:'+f.acc+';opacity:.75');
   s += kt(262, y0+21, 17, f.name, 'k-lb-t');
-  var st=f.st, sw=st.length*8.8+18;
-  for(i=0;i<Math.min(f.staff.length,7);i++) dots += kc('k-dot', 878-sw-9-i*10, y0+17, 3.2, 'fill:'+AG[f.staff[i]].c);
+  var st = (n===6) ? ('회의실 '+stList('meet').length+'명 · 작업 '+stList('work').length+'명') : f.st;
+  var sw=st.length*8.8+18;
+  for(i=0;i<Math.min(f.staff.length,7);i++) dots += kc('k-dot', 878-sw-9-i*10, y0+17, 3.2, 'fill:'+(stOf(f.staff[i])==='work'?AG[f.staff[i]].c:'#4a5f7d'));
   s += dots;
   s += kr('k-lbl', 886-sw, y0+5, sw, 24, 7);
   s += kt(878, y0+21, 12.5, st, 'k-lb-s', '', 'text-anchor="end"');
@@ -3375,6 +3712,17 @@ function cutHeader(n, f, y0){
 
 /* ================= 층 내부 ================= */
 var CUTROOM = {};
+
+/* 6층 회의 테이블에 앉는 '대기 직원' (일이 없는 사람) */
+function meetSeats(){
+  var ids = stList('meet'), s = '', i, x;
+  for(i=0;i<ids.length;i++){
+    x = 250 + i*58;
+    s += kfigSit(x, 112, {id:ids[i], cls:'m-type', d:0.3+i*0.22, job:(JOBICO[AG[ids[i]].k]||'💬')});
+  }
+  return s;
+}
+function cutFigIf(id, fn){ return stOf(id)==='work' ? fn() : ''; }
 
 CUTROOM[7] = function(acc){
   var s='', i;
@@ -3414,9 +3762,9 @@ CUTROOM[6] = function(acc){
   s += kp('k-chartline', 'M20 82 L44 62 L62 72 L84 50 L106 58 L124 44', 'stroke:'+acc);
   for(i=0;i<4;i++) s += kr('k-note', 18+i*12, 44+i*3, 7, 7, 1, 'fill:'+['#ffd166','#57e0a6','#ff9ec9','#7fb2ff'][i]);
   s += kt(18, 90, 9, 'WEEKLY PLAN', 'k-lb-s', '', 'letter-spacing="1"');
-  s += kfig(180, 112, {id:'pickle', c:'#e2503f', cls:'m-point', d:0.1, job:'💬', hand:'<rect class="k-pen" x="-0.8" y="14" width="1.8" height="8" rx="0.9"/>'});
-  s += kfig(596, 112, {id:'gemini', c:'#8f86e8', cls:'m-point', d:0.6, job:'✨', hand:'<rect class="k-paper" x="-4" y="12" width="9" height="12" rx="1"/>'});
-  for(i=0;i<xs.length;i++) s += kfigSit(xs[i], 112, {c:['#a99bff','#ffd166','#eaa07c','#5fdec4','#9ec1ff','#f06ea5'][i], d:0.3+i*0.25, cls:'m-type'});
+  s += cutFigIf('pickle', function(){ return kfig(180, 112, {id:'pickle', c:'#e2503f', cls:'m-point', d:0.1, job:'💬', hand:'<rect class="k-pen" x="-0.8" y="14" width="1.8" height="8" rx="0.9"/>'}); });
+  s += cutFigIf('gemini', function(){ return kfig(596, 112, {id:'gemini', c:'#8f86e8', cls:'m-point', d:0.6, job:'✨', hand:'<rect class="k-paper" x="-4" y="12" width="9" height="12" rx="1"/>'}); });
+  s += meetSeats();
   s += ke('k-table', 374, 96, 176, 13);
   s += kr('k-tablebody', 198, 96, 352, 18, 3);
   s += ke('k-tablesheen', 374, 92, 170, 9);
@@ -3448,7 +3796,7 @@ CUTROOM[5] = function(acc){
   for(i=0;i<7;i++) s += kr('k-tlbar', 198+i*10, 58+((i*3)%6), 7, 20-((i*3)%6), 1.5, 'fill:'+['#ff9ec9','#7ee3ff','#ffd166','#b49cff'][i%4]);
   s += kr('k-scr', 286, 52, 74, 34, 2) + kr('k-scrb', 290, 56, 66, 26, 2);
   for(i=0;i<3;i++) s += kr('k-feedcell', 294+i*22, 60, 18, 18, 2, 'fill:'+acc+';opacity:'+(0.2+i*0.12));
-  s += kfig(214, 112, {id:'muse', c:'#ffbf35', cls:'m-paint', d:0.2, job:'🎬', hand:'<rect class="k-pen" x="-0.9" y="13" width="1.9" height="12" rx="0.9" transform="rotate(-24)"/>', head:'<path class="k-hair" d="M-8.6 -2.4 Q-8.4 -11.4 0 -11.6 Q8.4 -11.4 8.6 -2.4 Z" style="fill:#e8b32e"/>'});
+  s += cutFigIf('muse', function(){ return kfig(214, 112, {id:'muse', c:'#ffbf35', cls:'m-paint', d:0.2, job:'🎬', hand:'<rect class="k-pen" x="-0.9" y="13" width="1.9" height="12" rx="0.9" transform="rotate(-24)"/>', head:'<path class="k-hair" d="M-8.6 -2.4 Q-8.4 -11.4 0 -11.6 Q8.4 -11.4 8.6 -2.4 Z" style="fill:#e8b32e"/>'}); });
   s += kr('k-wood', 176, 88, 200, 8, 2);
   s += kr('k-fur2', 180, 96, 5, 14, 2) + kr('k-fur2', 366, 96, 5, 14, 2);
   /* 카드뉴스 · 썸네일 월 */
@@ -3458,7 +3806,7 @@ CUTROOM[5] = function(acc){
   /* 스레드 작성 데스크 — 폰(뒤) → 사람 → 책상·노트북(앞) */
   s += kr('k-phoneb', 526, 66, 22, 26, 3) + kr('k-phonescr', 529, 69, 16, 20, 2);
   for(i=0;i<4;i++) s += kr('k-thread', 532, 72+i*4.5, 10-(i%2)*3, 2, 1);
-  s += kfigSit(600, 112, {id:'viral', c:'#f06ea5', cls:'m-type', d:0.5, job:'🧵'});
+  s += cutFigIf('viral', function(){ return kfigSit(600, 112, {id:'viral', c:'#f06ea5', cls:'m-type', d:0.5, job:'🧵'}); });
   s += kr('k-wood', 512, 90, 156, 6, 2);
   s += kr('k-fur2', 516, 96, 4, 14, 2) + kr('k-fur2', 660, 96, 4, 14, 2);
   s += kr('k-laptop', 574, 80, 26, 9, 2) + kr('k-laptopsrn', 576, 82, 22, 6, 1);
@@ -3467,7 +3815,7 @@ CUTROOM[5] = function(acc){
   s += kr('k-scr', 430, 60, 70, 30, 2) + kr('k-scrb', 433, 63, 64, 24, 2);
   for(i=0;i<6;i++) s += kr('k-tlbar', 437+i*10, 66+((i*3)%5), 7, 16-((i*3)%5), 1.5, 'fill:'+['#8ce1ff','#ffd166','#ff9ec9'][i%3]);
   s += kr('k-cursor', 470, 86, 10, 2, 1);
-  s += kfig(386, 112, {id:'shorts', c:'#8ce1ff', cls:'m-type', d:0.8, job:'🎬'});
+  s += cutFigIf('shorts', function(){ return kfig(386, 112, {id:'shorts', c:'#8ce1ff', cls:'m-type', d:0.8, job:'🎬'}); });
   s += kt(430, 56, 8, 'CAPCUT · VREW', 'k-lb-s', '', 'letter-spacing=".6"');
   s += kc('k-tree', 156, 84, 8) + kr('k-planter', 146, 92, 20, 7, 2);
   return s;
@@ -3493,7 +3841,7 @@ CUTROOM[4] = function(acc){
   s += kr('k-cursor', 292, 66, 9, 2, 1);
   s += kr('k-scr', 388, 50, 62, 38, 2) + kr('k-scrb', 392, 54, 54, 30, 2);
   s += kp('k-chartline', 'M396 78 L408 68 L420 72 L432 58 L442 62', 'stroke:'+acc);
-  s += kfigSit(368, 112, {id:'claude', c:'#d97b45', cls:'m-type', d:0.4, job:'⌨️'});
+  s += cutFigIf('claude', function(){ return kfigSit(368, 112, {id:'claude', c:'#d97b45', cls:'m-type', d:0.4, job:'⌨️'}); });
   s += kr('k-wood', 258, 88, 196, 8, 2);
   s += kr('k-fur2', 262, 96, 5, 14, 2) + kr('k-fur2', 446, 96, 5, 14, 2);
   s += kr('k-laptop', 440, 78, 26, 10, 2) + kr('k-laptopsrn', 442, 80, 22, 6, 1);
@@ -3524,8 +3872,8 @@ CUTROOM[3] = function(acc){
   s += kt(160, 48, 7, '2027', 'k-lb-s');
   for(i=0;i<9;i++) s += kr('k-calcell', 160+(i%3)*8, 52+Math.floor(i/3)*4.5, 6, 3, 0.6, 'fill:#7f96b2;opacity:.6');
   s += kr('k-planner', 196, 62, 26, 34, 2) + kr('k-planner2', 200, 66, 18, 8, 1);
-  s += kfig(250, 112, {id:'muse', c:'#ffbf35', cls:'m-paint', d:0.2, job:'🎨', hand:'<rect class="k-pen" x="-0.9" y="13" width="1.9" height="12" rx="0.9" transform="rotate(-24)"/>', head:'<path class="k-hair" d="M-8.6 -2.4 Q-8.4 -11.4 0 -11.6 Q8.4 -11.4 8.6 -2.4 Z" style="fill:#e8b32e"/>'});
-  s += kfig(302, 112, {id:'claude', c:'#d97b45', cls:'m-type', d:0.6, job:'⌨️'});
+  s += cutFigIf('muse', function(){ return kfig(250, 112, {id:'muse', c:'#ffbf35', cls:'m-paint', d:0.2, job:'🎨', hand:'<rect class="k-pen" x="-0.9" y="13" width="1.9" height="12" rx="0.9" transform="rotate(-24)"/>', head:'<path class="k-hair" d="M-8.6 -2.4 Q-8.4 -11.4 0 -11.6 Q8.4 -11.4 8.6 -2.4 Z" style="fill:#e8b32e"/>'}); });
+  s += cutFigIf('claude', function(){ return kfig(302, 112, {id:'claude', c:'#d97b45', cls:'m-type', d:0.6, job:'⌨️'}); });
   /* 드로잉 데스크 */
   s += kr('k-wood', 196, 88, 110, 7, 2);
   s += kr('k-fur2', 200, 95, 4, 14, 2) + kr('k-fur2', 298, 95, 4, 14, 2);
@@ -3576,8 +3924,8 @@ CUTROOM[2] = function(acc){
     s += kr('k-scr', dx+6, 52, 34, 26, 2) + kr('k-scrb', dx+9, 55, 28, 20, 2);
     s += kr('k-scr', dx+46, 52, 34, 26, 2) + kr('k-scrb', dx+49, 55, 28, 20, 2);
   }
-  s += kfigSit(300, 112, {id:'hunter', c:'#39bfa6', cls:'m-type', d:0.2, job:'🔍'});
-  s += kfigSit(452, 112, {id:'quant', c:'#6f97d8', cls:'m-type', d:0.45, job:'📊'});
+  s += cutFigIf('hunter', function(){ return kfigSit(300, 112, {id:'hunter', c:'#39bfa6', cls:'m-type', d:0.2, job:'🔍'}); });
+  s += cutFigIf('quant', function(){ return kfigSit(452, 112, {id:'quant', c:'#6f97d8', cls:'m-type', d:0.45, job:'📊'}); });
   for(i=0;i<2;i++){
     var dx2=282+i*152;
     s += kr('k-wood', dx2, 84, 88, 6, 2);
@@ -3635,7 +3983,7 @@ CUTROOM[1] = function(acc){
   s += kfig(452, 112, {c:'#ff9ec9', cls:'m-wave', d:1.1, job:'🐰'});
   /* 1층 정문 보안 경비 (출입 통제) */
   s += kr('k-metal', 40, 96, 2, 16, 1) + kr('k-fur2', 30, 104, 22, 8, 3) + kc('k-led', 52, 100, 1.8, 'fill:#57e0a6');
-  s += kfig(58, 112, {id:'security', cls:'m-sign', d:0.3, job:'🛡️'});
+  s += cutFigIf('security', function(){ return kfig(58, 112, {id:'security', cls:'m-sign', d:0.3, job:'🛡️'}); });
   s += kt(24, 88, 8, 'SECURITY', 'k-lb-s', '', 'letter-spacing="1"');
   return s;
 };
@@ -3644,15 +3992,22 @@ CUTROOM[1] = function(acc){
 /* 방 내부 좌표 + 214 = 건물 절대 좌표 */
 var CUTFIG={ ceo:{7:726}, pickle:{6:394}, gemini:{6:810}, muse:{5:428,3:464}, viral:{5:814}, shorts:{5:600}, claude:{4:582,3:516}, hunter:{2:514}, quant:{2:666}, security:{1:272} };
 function cutHits(){
-  var s='', n, f, y0, i, id, pt;
+  var s='', n, f, y0, i, id, pt, ids;
   for(n=7;n>=1;n--){
     y0=cfy(n); f=F[n];
     for(i=0;i<f.staff.length;i++){
       id=f.staff[i];
+      if(stOf(id)!=='work') continue;
       if(!CUTFIG[id] || CUTFIG[id][n]===undefined) continue;
       pt=CUTFIG[id][n];
-      s += '<rect class="k-hit" data-agent="'+id+'" x="'+(pt-19)+'" y="'+(y0+110-66)+'" width="38" height="68" rx="9"><title>'+esc(AG[id].name+' · '+AG[id].title)+'</title></rect>';
+      s += '<rect class="k-hit" data-agent="'+id+'" data-floor="'+n+'" x="'+(pt-19)+'" y="'+(y0+110-66)+'" width="38" height="68" rx="9"><title>'+esc(AG[id].name+' · '+AG[id].title+' · 작업중')+'</title></rect>';
     }
+  }
+  /* 6층 회의실에 모인 대기 직원 */
+  ids = stList('meet'); y0 = cfy(6);
+  for(i=0;i<ids.length;i++){
+    pt = 214 + 250 + i*58;
+    s += '<rect class="k-hit" data-agent="'+ids[i]+'" data-floor="6" x="'+(pt-17)+'" y="'+(y0+112-58)+'" width="34" height="60" rx="9"><title>'+esc(AG[ids[i]].name+' · '+AG[ids[i]].title+' · 회의실 대기')+'</title></rect>';
   }
   return s;
 }
@@ -3862,9 +4217,18 @@ function renderTower(){
     if(CUT.dragMoved) return;
     var t=e.target;
     var ag=t.closest?t.closest('.k-hit[data-agent],.kfig[data-agent]'):null;
-    if(ag && ag.getAttribute('data-agent')){ e.preventDefault(); openAgent(ag.getAttribute('data-agent')); return; }
+    if(ag && ag.getAttribute('data-agent')){
+      e.preventDefault();
+      var aid=ag.getAttribute('data-agent');
+      if(EMBED){ postSel(Number(ag.getAttribute('data-floor')||floorOfAgent(aid)[0]||6), aid); markSel(6, aid); return; }
+      openAgent(aid); return;
+    }
     var fl=t.closest?t.closest('.cutfloor'):null;
-    if(fl){ goFloor(Number(fl.getAttribute('data-floor'))); }
+    if(fl){
+      var fn=Number(fl.getAttribute('data-floor'));
+      if(EMBED){ postSel(fn, null); markSel(fn, null); return; }
+      goFloor(fn);
+    }
   });
   host.addEventListener('keydown', function(e){
     if(e.key!=='Enter' && e.key!==' ') return;
@@ -4004,9 +4368,11 @@ function renderDept(){
 
 function goView(v){
   if(v !== 'all'){ v=Number(v); if(!F[v]) v='all'; }
+  var was=curView;
   curView=v;
   ssSet('office_view', String(v));
   var isAll=(v==='all'), f=isAll?null:F[v];
+  var arrive6 = (!isAll && v===6 && was!==6 && !EMBED && BOOTED);
   $('paneAll').hidden=!isAll;
   $('paneFloor').hidden=isAll;
   $('backAll').hidden=isAll;
@@ -4052,6 +4418,9 @@ function goView(v){
       checkPan();
     }, 30);
   }
+  if(f) updateMeetNote(f.n===6 ? stList('meet') : []);
+  if(arrive6) setTimeout(function(){ openMeetSheet(); }, 260);
+  else{ var mn=$('meetNote'); if(mn) mn.hidden=true; }
   renderDept();
   $('liftAll').classList.toggle('on', isAll);
   Array.prototype.forEach.call($('liftNums').querySelectorAll('.lbtn'), function(b){
@@ -4077,6 +4446,131 @@ var DIRECT={ key:'build', name:'사옥', presets:[] };
 
 function closeModal(){ modal.classList.remove('on'); }
 function openSheet(){ modal.classList.add('on'); setTimeout(function(){ try{ if(directInput) directInput.focus(); }catch(e){} }, 140); }
+
+/* ── 채널 지표 (12-12 실측) : 담당자·층을 누르면 바로 보인다 ── */
+var CH_STATS = {
+  viral: {
+    title: '📣 바이럴 채널 지표',
+    stamp: '12/12 실측',
+    rows: [
+      ['인스타 @hyeonjangpaeseulaeb', '팔로워 4 · 팔로잉 50 · 게시물 7'],
+      ['만다라트 릴스', '게시 완료 · 첫 댓글 게시 완료'],
+      ['릴스 링크', '<a href="https://www.instagram.com/reel/Dg2bYtQMhtF/" target="_blank" rel="noopener">instagram.com/reel/Dg2bYtQMhtF</a>'],
+      ['스레드 @hyeonjangpaeseulaeb', '폰 앱 프로필 생성 대기 중'],
+      ['리틀리 유입 · 오늘', '인스타 10회(클릭 2 · 22%) · 페북 6회 · 스레드 1회']
+    ],
+    note: '릴스 첫 댓글에 리틀리 링크를 남겨 인스타 → 리틀리 유입을 만들고 있습니다.'
+  },
+  traffic: {
+    title: '📊 4대 플랫폼 트래픽 통합 집계',
+    stamp: '1시간 자동 갱신',
+    role: '4대 플랫폼 트래픽·매출 총괄 책임 (주담당)',
+    owner: '바이럴 마케터(CMO) × 퀀트 CFO 공동 전담 · 피클(COO) 총괄'
+  },
+  littly: {
+    title: '🛍️ 리틀리 · 크몽 지표',
+    stamp: '12/12 실측',
+    rows: [
+      ['리틀리 litt.ly/agudwns779_', '페이지뷰 64회 · 클릭 9회(14%) · 매출 0원'],
+      ['상품 클릭', '스티커 2 · 텍티컬달력 2 · 디지털명함 2'],
+      ['', '가계부 1 · 하트달력 1 · 만다라트 1'],
+      ['크몽', '6건 승인 대기 · 12/22 전후 예상']
+    ],
+    note: '방문은 있지만 결제가 아직 0건 — 상세 첫 화면에 가격·구성을 올리는 A안을 4층·5층이 진행 중입니다.'
+  }
+};
+function channelKeyFor(id, floor){
+  if(id === 'viral' || id === 'quant') return 'traffic';
+  if(id === 'claude' || id === 'pickle') return 'littly';
+  if(!id){
+    if(floor === 5 || floor === 2) return 'traffic';
+    if(floor === 3 || floor === 6) return 'littly';
+  }
+  return '';
+}
+/* 1시간 자동 집계가 mini-app state(traffic_summary)만 갱신해도 바로 반영된다 */
+function trafficSummary(){
+  var raw = lsGet('traffic_summary', '');
+  if(!raw) return null;
+  try {
+    var o = JSON.parse(raw);
+    return (o && typeof o === 'object') ? o : null;
+  } catch(e){ return null; }
+}
+function num(v, d){ var n = Number(v); return isNaN(n) ? d : n; }
+function trafficRows(){
+  var s = trafficSummary() || {};
+  var L = s.littly || {}, I = s.insta || s.instagram || {}, T = s.threads || s.thread || {}, K = s.kmong || {}, P = s.peak || {};
+  var today = num(L.today, 64), total = num(L.total, 64), clicks = num(L.clicks, 9);
+  var rate = L.rate !== undefined ? num(L.rate, 14) : (today ? Math.round(clicks / today * 100) : 0);
+  var sales = num(L.sales, 0);
+  var followers = num(I.followers, 4), posts = num(I.posts, 7), reels = num(I.reels, 1);
+  var pending = num(K.pending, 6), ksales = num(K.sales, 0);
+  return [
+    ['리틀리 · litt.ly/agudwns779_', '오늘 누적 ' + today + '회 · 총 누적 ' + total + '회 · 클릭 ' + clicks + '회(' + rate + '%) · 매출 ' + (sales ? sales.toLocaleString() + '원' : '0원') + '\n1시간마다 자동 갱신 · 상품 클릭 스티커 2 · 텍티컬달력 2 · 디지털명함 2 · 가계부/하트달력/만다라트 각 1'],
+    ['인스타 · @hyeonjangpaeseulaeb', '팔로워 ' + followers + '명 · 게시물 ' + posts + '개 · 릴스 ' + reels + '편 게시 완료\n<a href="https://www.instagram.com/reel/Dg2bYtQMhtF/" target="_blank" rel="noopener">만다라트 릴스 · 첫 댓글 게시 완료</a>'],
+    ['스레드 · @hyeonjangpaeseulaeb', (T.profile || '프로필 개설 완료') + ' · ' + (T.reels || '릴스 업로드 진행 중')],
+    ['크몽 · 현장패스랩', '심사 대기 ' + pending + '건 · 판매 ' + (ksales ? ksales + '건' : '0건')],
+    ['피크 시간대', P.note || '첫 1시간 자동 집계(00:01)부터 시간대별 증가량 자동 산출']
+  ];
+}
+function channelCardHtml(key){
+  var d = CH_STATS[key];
+  if(!d) return '';
+  var rows = d.rows || trafficRows();
+  var h = '<div class="ch-h"><b>'+esc(d.title)+'</b><span>'+esc(d.stamp)+'</span></div>';
+  if(d.role) h += '<div class="ch-role">담당 역할 — '+esc(d.role)+'</div>';
+  rows.forEach(function(r){
+    h += '<div class="ch-row"><span class="ch-k">'+esc(r[0])+'</span><span class="ch-v">'+r[1]+'</span></div>';
+  });
+  if(d.owner) h += '<div class="ch-owner"><b>관리 주체</b> '+esc(d.owner)+'</div>';
+  if(d.note) h += '<div class="ch-note">'+esc(d.note)+'</div>';
+  return h;
+}
+
+/* ── 최근 답변 피드 (이 기기 localStorage · mini-app state 로도 읽힌다) ── */
+var SEED_FEED = {
+  ceo:     [{r:'a',t:'오늘 16:30',x:'4대 채널 승인 대기 6건 · 리틀리 5종 공개 완료로 보고드립니다.'}],
+  pickle:  [{r:'a',t:'오늘 16:42',x:'정리하면 오늘 마감은 카드뉴스 초안·릴스 1편·스티커 재제출 3건입니다.'},
+            {r:'a',t:'오늘 16:31',x:'4개 팀 배분 끝났습니다. 크몽 심사는 4층 클로드가 맡습니다.'}],
+  muse:    [{r:'a',t:'오늘 16:33',x:'카드뉴스 3장 기획 초안 오늘 19시까지 올리겠습니다.'},
+            {r:'a',t:'오늘 15:33',x:'인스타 캐러셀 5장 업로드 완료했습니다.'}],
+  gemini:  [{r:'a',t:'오늘 16:34',x:'크몽 전자책 경쟁 12곳 가격 확인 · 25,000원 구간 경쟁이 적습니다.'}],
+  claude:  [{r:'a',t:'오늘 16:35',x:'심사 6건 문구·이미지 오타 재검수 끝. #910295만 이미지 재제출 필요합니다.'}],
+  hunter:  [{r:'a',t:'오늘 16:38',x:'경쟁사 신규 상품 3개 확인 · 19,000원대, 구성은 저희보다 단순합니다.'}],
+  quant:   [{r:'a',t:'오늘 16:36',x:'판매 0건 · 실수령 0원, 연 2,000만원 구간까지 여유 있습니다.'}],
+  viral:   [{r:'a',t:'오늘 16:33',x:'릴스 첫 줄 훅 5개 뽑았습니다. “3만원대 차박 평탄화”가 제일 좋습니다.'}],
+  shorts:  [{r:'a',t:'오늘 16:37',x:'릴스 3편 중 2편 자막 완료, 1편은 오늘 밤 마무리합니다.'}],
+  security:[{r:'a',t:'오늘 12:00',x:'정문·엘리베이터 출입 통제 정상 · 계정 2단계 인증 4개 채널 ON.'}]
+};
+function feedGet(id){
+  var arr = [];
+  try { arr = JSON.parse(lsGet('feed:'+id,'[]')) || []; } catch(e){ arr = []; }
+  return Array.isArray(arr) ? arr : [];
+}
+function feedAdd(id, role, text){
+  if(!id || !text) return;
+  var arr = feedGet(id);
+  var d = new Date();
+  arr.push({ r: role, t: pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()), x: text });
+  if(arr.length > 14) arr = arr.slice(-14);
+  lsSet('feed:'+id, JSON.stringify(arr));
+}
+function renderRecent(id){
+  var box = $('modalRecent');
+  if(!box) return;
+  var list = feedGet(id);
+  if(!list.length) list = (SEED_FEED[id] || []).slice();
+  if(!list.length){ box.hidden = true; box.innerHTML=''; return; }
+  box.hidden = false;
+  var h = '<span class="rh">최근 답변</span>';
+  list.slice(-6).forEach(function(m){
+    if(m.r === 'me') h += '<div class="rr me"><span class="rt">'+esc(m.t||'')+'</span><span class="rb">'+esc(m.x)+'</span></div>';
+    else h += '<div class="rr"><span class="rb">'+esc(m.x)+'</span><span class="rt">'+esc(m.t||'')+'</span></div>';
+  });
+  box.innerHTML = h;
+  box.scrollTop = box.scrollHeight;
+}
 
 function shortTxt(t,n){ t=String(t||''); return t.length>n ? t.slice(0,n-1)+'…' : t; }
 function promptFor(text){
@@ -4146,6 +4640,33 @@ function openDirect(opt){
       + SEC_ROWS.map(function(r){ return '<span>'+esc(r)+'</span>'; }).join('');
   } else { secBox.innerHTML=''; }
   if(DIRECT.presets.length<2 && a && a.task) DIRECT.presets.push(a.task);
+
+  /* 상태 · 최근 답변 */
+  var stBox = $('modalState');
+  if(a){
+    var st = stOf(key), fl2 = floorOfAgent(key);
+    stBox.hidden = false;
+    stBox.innerHTML = '<span class="st '+(st==='work'?'work':'meet')+'">'+(st==='work'?'🔥 작업중':'💬 회의실 대기')+'</span>'
+      + '<span class="sm">' + (st==='work'
+          ? esc((fl2.length? fl2.map(function(n){ return n+'F'; }).join(' · '):'전 층')+' 책상에서 작업 중')
+          : '6층 전략회의실에서 회의 중 · 지시하면 바로 복귀합니다') + '</span>';
+    renderRecent(key);
+    var chBox = $('modalStats');
+    var chKey = channelKeyFor(key, fl.length ? fl[0] : 0);
+    if(chKey){ chBox.hidden = false; chBox.innerHTML = channelCardHtml(chKey); }
+    else { chBox.hidden = true; chBox.innerHTML = ''; }
+  } else {
+    stBox.hidden = false;
+    var chBox2 = $('modalStats');
+    var chKey2 = channelKeyFor('', f ? f.n : 0);
+    if(chKey2){ chBox2.hidden = false; chBox2.innerHTML = channelCardHtml(chKey2); }
+    else { chBox2.hidden = true; chBox2.innerHTML = ''; }
+    var cm = stCounts();
+    stBox.innerHTML = '<span class="st work">🔥 작업중 '+cm.work+'</span><span class="st meet">💬 회의실 '+cm.meet+'</span>'
+      + '<span class="sm">' + (f ? esc(f.n+'F '+f.st) : '7개 층 전체') + '</span>';
+    var rb = $('modalRecent'); if(rb) rb.hidden = true;
+  }
+
   renderPresets();
   var cb=$('copyBox'); if(cb) cb.hidden=true;
   directInput.value='';
@@ -4183,6 +4704,10 @@ function copyText(txt, title, who){
 $('modalClose').addEventListener('click', closeModal);
 modal.addEventListener('click', function(e){ if(e.target===modal) closeModal(); });
 directInput.addEventListener('input', updateSend);
+sendLink.addEventListener('click', function(){
+  var txt = (directInput.value || '').trim();
+  if(txt && DIRECT.key && AG[DIRECT.key]) feedAdd(DIRECT.key, 'me', txt);
+});
 $('modalCopy').addEventListener('click', function(){ copyText(directDirective(), DIRECT.name+' 지시 문구'); });
 $('modalAdd').addEventListener('click', function(){
   var t=(directInput.value||'').trim();
@@ -4418,7 +4943,278 @@ if(!ssGet('scene','')){
   try{ ssSet('scene', JSON.stringify(SCENE)); }catch(e){}
 }
 
+/* ================= PC 임베드 연동 (postMessage) ================= */
+var EMBED = (function(){
+  /* PC 웹(office.html?embed=1)에서만 임베드 모드 — 앱 WebView 는 그대로 폰 모드 */
+  try { return location.search.indexOf('embed') >= 0; } catch(e){ return false; }
+})();
+
+function postSel(floor, agent){
+  if(!EMBED) return;
+  try{ window.parent.postMessage({ type:'office:select', floor: floor||null, agent: agent||null }, '*'); }catch(e){}
+}
+function markSel(floor, agent){
+  var svg=$('cutsvg');
+  if(svg){
+    Array.prototype.forEach.call(svg.querySelectorAll('.k-hit.sel'), function(e){ e.classList.remove('sel'); });
+    Array.prototype.forEach.call(svg.querySelectorAll('.cutfloor.sel'), function(e){ e.classList.remove('sel'); });
+    if(agent){
+      var hit=svg.querySelector('.k-hit[data-agent="'+agent+'"]');
+      if(hit) hit.classList.add('sel');
+    }
+    if(floor){
+      var fl=svg.querySelector('.cutfloor[data-floor="'+floor+'"]');
+      if(fl) fl.classList.add('sel');
+    }
+  }
+}
+
+function applyStatus(){
+  renderStatusChip();
+  if(curView==='all'){
+    renderTower();
+    sendStatusUp();
+  } else {
+    var f=F[curView];
+    if(f){ buildChars(f); startTalk(); }
+  }
+  renderLift();
+  renderDept();
+}
+
+function sendStatusUp(){
+  if(!EMBED) return;
+  var st={}, i;
+  AG_ORDER.forEach(function(id){ st[id]=stOf(id); });
+  try{ window.parent.postMessage({ type:'office:status', statuses: st, counts: stCounts() }, '*'); }catch(e){}
+}
+
+function renderStatusChip(){
+  var c=stCounts();
+  var w=$('stWorkN'), m=$('stMeetN');
+  if(w) w.textContent=String(c.work);
+  if(m) m.textContent=String(c.meet);
+}
+
+/* ================= 카톡형 말풍선 ================= */
+function hexA(hex, a){
+  var h=String(hex||'#888').replace('#','');
+  if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var r=parseInt(h.substr(0,2),16), g=parseInt(h.substr(2,2),16), b=parseInt(h.substr(4,2),16);
+  if(isNaN(r)||isNaN(g)||isNaN(b)) return 'rgba(140,160,190,'+a+')';
+  return 'rgba('+r+','+g+','+b+','+a+')';
+}
+function kkAgent(who, m){
+  if(m && m.name) return {name:m.name, short:m.title||'', title:m.title||'', ico:m.ico||'🤖', c:m.c||'#8fa1ba'};
+  if(who==='ceo') return {name:'손형준 대표님', short:'대표님', title:'대표이사', ico:'👑', c:'#7fb2ff'};
+  var a=AG[who];
+  if(!a) return {name:'AI 직원', short:'AI', title:'', ico:'🤖', c:'#8fa1ba'};
+  return {name:a.name, short:a.short, title:a.title, ico:a.ico, c:a.c};
+}
+function kkRowHtml(m){
+  var a=kkAgent(m.who, m);
+  var right = !!m.me || !!m.dir;
+  var cls = m.me ? ' me' : (m.dir ? ' coo' : '');
+  var style = right ? '' : ' style="background:'+hexA(a.c,.20)+';border-color:'+hexA(a.c,.55)+'"';
+  var meta = '<span class="t">'+esc(m.t||'')+'</span>'
+    + (m.turn ? '<span class="turn">'+esc(m.turn)+(m.total?('/'+esc(m.total)):'')+'</span>' : '');
+  var av = '<span class="kkav" style="background:'+hexA(a.c,.26)+';border-color:'+a.c+';color:#eef5ff" aria-hidden="true">'+a.ico+'</span>';
+  var body='<div class="kkb"'+style+'>'+esc(m.text)+'</div>';
+  var who = right ? '' : '<div class="kkwho">'+esc(a.name)+' <em>'+esc(a.title)+'</em></div>';
+  if(right){
+    return '<div class="kkrow'+cls+'"><div class="kkcol">'+who
+      +'<div class="kkline">'+body+'<span class="kkmeta">'+meta+'</span></div></div>'
+      +(m.dir? av:'')+'</div>';
+  }
+  return '<div class="kkrow'+cls+'">'+av+'<div class="kkcol">'+who
+    +'<div class="kkline">'+body+'<span class="kkmeta">'+meta+'</span></div></div></div>';
+}
+
+/* ================= 6층 회의실 회의록 시트 ================= */
+var meetSheet=$('meetsheet'), meetFeed=$('meetFeed');
+
+function renderMeetTopics(){
+  var box=$('meetTopics');
+  if(!box) return;
+  if(LIVE.meet){
+    box.innerHTML='<button type="button" class="on" data-meet="live">● 실시간 회의</button>';
+    return;
+  }
+  box.innerHTML=MEETS.map(function(m){
+    return '<button type="button" data-meet="'+m.id+'"'+(m.id===MEET_SEL?' class="on"':'')+'>'+esc(m.day+' '+m.at+' · '+m.title)+'</button>';
+  }).join('');
+}
+function renderMeet(){
+  if(!meetFeed) return;
+  var m=meetNow();
+  var who=agentsOfMeet(m);
+  $('meetTitle').textContent = '6층 전략회의실 · ' + ((m.title)||'회의록');
+  $('meetSub').textContent = '참석 ' + who.length + '명 · ' + (m.day||'') + ' ' + (m.at||'') + (LIVE.meet?' · 실시간':'');
+  var h='<div class="kkday">'+(m.day||'12-12')+'</div>';
+  h+='<div class="kksys">🤝 <b>'+esc(m.title||'회의')+'</b> · 참석 '+who.length+'명<br>'+esc(who.map(function(id){ return AG[id]? AG[id].short : id; }).join(' · '))+'</div>';
+  (m.msgs||[]).forEach(function(x){ h+=kkRowHtml(x); });
+  if(!(m.msgs||[]).length) h+='<div class="kksys">아직 회의 메시지가 없습니다.</div>';
+  meetFeed.innerHTML=h;
+  meetFeed.scrollTop=meetFeed.scrollHeight;
+  renderMeetSum();
+  var send=$('meetSend');
+  if(send) send.setAttribute('href','prompt:6층 전략회의실에서 "'+String((m.title||'회의')).replace(/"/g,'')+'" 주제로 회의 열어서 지금 결정할 것만 정리해 줘');
+  renderMeetTopics();
+}
+/* ── 회의 내용 자동 요약 : 핵심 결론 · 담당자별 배분 · 다음 할 일 ── */
+function mSentences(t){
+  return String(t||'').split(/[.!?。]\s*|\n+/).map(function(s){ return s.trim(); }).filter(Boolean);
+}
+function mTrim(t, n){
+  var s = mSentences(t)[0] || String(t||'');
+  return s.length > n ? s.slice(0, n-1) + '…' : s;
+}
+function mBest(t){
+  var ss = mSentences(t);
+  if(!ss.length) return '';
+  var best = ss[0];
+  for(var i=1;i<ss.length;i++){ if(ss[i].length > best.length) best = ss[i]; }
+  return best;
+}
+var M_FUT = /(까지|마감|예정|부탁|올리|제출|공유|준비|진행|하겠|할게요|겁니다|필요|점검|세워|정리해|확인해)/;
+var M_PAST = /(았습니다|었습니다|였습니다|했습니다|됐습니다|봤습니다)/;
+function meetSummary(m){
+  var out = {conclusion:'', assign:[], next:[]};
+  var list = (m.msgs||[]).filter(function(x){ return x.text && !x.me; });
+  if(!list.length) return out;
+  var coo = list.filter(function(x){ return x.dir || x.who === 'pickle' || (x.name && x.name.indexOf('피클') >= 0); });
+  var last = coo.length ? coo[coo.length-1] : list[list.length-1];
+  out.conclusion = mTrim(mBest(last.text), 120);
+  var seen = {}, order = [];
+  for(var i=list.length-1; i>=0 && order.length<5; i--){
+    var x = list[i];
+    var who = x.name ? x.name.split(' ')[0] : (AG[x.who] ? AG[x.who].short : 'AI');
+    if(seen[who]) continue;
+    seen[who] = 1;
+    var line = mTrim(mBest(x.text), 46);
+    if(line) order.unshift([who, line]);
+  }
+  out.assign = order;
+  var picked = {};
+  for(var j=list.length-1; j>=0 && out.next.length<3; j--){
+    var ss = mSentences(list[j].text);
+    for(var k=0;k<ss.length;k++){
+      var sent = ss[k];
+      if(!M_FUT.test(sent) || M_PAST.test(sent)) continue;
+      if(picked[sent]) continue;
+      picked[sent] = 1;
+      out.next.push(mTrim(sent, 64));
+      if(out.next.length>=3) break;
+    }
+  }
+  return out;
+}
+function renderMeetSum(){
+  var box = $('meetSumBody');
+  if(!box) return;
+  var m = meetNow();
+  var s = meetSummary(m);
+  var h = '<div class="msum-sec"><h5>① 핵심 결론</h5><p>' + (s.conclusion ? esc(s.conclusion) : '<span class="empty-line">회의가 시작되면 자동으로 채워집니다.</span>') + '</p></div>';
+  h += '<div class="msum-sec"><h5>② 담당자별 배분</h5>';
+  if(s.assign.length) h += '<ul>' + s.assign.map(function(a){ return '<li><em>'+esc(a[0])+'</em><span>'+esc(a[1])+'</span></li>'; }).join('') + '</ul>';
+  else h += '<p class="empty-line">아직 배분된 담당이 없습니다.</p>';
+  h += '</div>';
+  h += '<div class="msum-sec"><h5>③ 다음 할 일 (Next Action)</h5>';
+  if(s.next.length) h += '<ul>' + s.next.map(function(t){ return '<li><em>•</em><span>'+esc(t)+'</span></li>'; }).join('') + '</ul>';
+  else h += '<p class="empty-line">정해진 다음 할 일이 없습니다.</p>';
+  h += '</div>';
+  box.innerHTML = h;
+}
+if($('meetSumBtn')) $('meetSumBtn').addEventListener('click', function(){
+  var card = $('meetSum');
+  card.classList.toggle('collapsed');
+  var on = !card.classList.contains('collapsed');
+  this.setAttribute('aria-expanded', on ? 'true' : 'false');
+  $('meetSumToggle').textContent = on ? '접기' : '펼치기';
+});
+
+function openMeetSheet(){
+  renderMeet();
+  meetSheet.classList.add('on');
+  setTimeout(function(){ if(meetFeed) meetFeed.scrollTop=meetFeed.scrollHeight; }, 60);
+}
+function closeMeetSheet(){ meetSheet.classList.remove('on'); }
+
+if(meetSheet){
+  $('meetClose').addEventListener('click', closeMeetSheet);
+  meetSheet.addEventListener('click', function(e){ if(e.target===meetSheet) closeMeetSheet(); });
+}
+if($('meetBtn')) $('meetBtn').addEventListener('click', openMeetSheet);
+$('meetTopics').addEventListener('click', function(e){
+  var b=e.target.closest('button[data-meet]');
+  if(!b) return;
+  MEET_SEL=b.getAttribute('data-meet');
+  renderMeet();
+});
+
+/* ================= 직원 상태 시트 ================= */
+var stSheet=null;
+function buildStSheet(){
+  if(stSheet) return stSheet;
+  var el=document.createElement('div');
+  el.className='modal';
+  el.id='stsheet';
+  el.innerHTML='<div class="box"><div class="dhead"><div class="dtxt"><b>직원 상태 · 일 / 회의실</b>'
+    +'<span>일하는 직원은 자기 층 책상, 일이 없는 직원은 6층 전략회의실에 모입니다</span></div>'
+    +'<button type="button" class="dclose" id="stClose" aria-label="닫기">✕</button></div>'
+    +'<div class="stafflist" id="stList"></div>'
+    +'<p class="dhint">직원을 누르면 이 기기에서 자리(책상 ↔ 회의실)를 바꿉니다.</p></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click', function(e){ if(e.target===el) el.classList.remove('on'); });
+  el.querySelector('#stClose').addEventListener('click', function(){ el.classList.remove('on'); });
+  el.querySelector('#stList').addEventListener('click', function(e){
+    var b=e.target.closest('[data-stflip]');
+    if(!b) return;
+    stFlip(b.getAttribute('data-stflip'));
+    renderStSheet();
+  });
+  stSheet=el;
+  return el;
+}
+function renderStSheet(){
+  var box=buildStSheet(), list=box.querySelector('#stList');
+  var c=stCounts();
+  var h='<div class="kksys" style="margin-bottom:2px">🔥 작업중 <b>'+c.work+'명</b> · 💬 6층 회의실 <b>'+c.meet+'명</b></div>';
+  AG_ORDER.forEach(function(id){
+    var a=AG[id], st=stOf(id);
+    h+='<button type="button" class="arow" data-stflip="'+id+'" style="width:100%;text-align:left;border:0;background:transparent;cursor:pointer">'
+      +'<span class="ad" style="background:'+a.c+';box-shadow:0 0 7px '+a.c+'"></span>'
+      +'<span class="an"><b>'+a.ico+' '+esc(a.name)+'</b><em>'+esc(a.title)+'</em><small>'+esc(a.duty||a.role)+'</small></span>'
+      +'<span class="ag"><span class="st '+(st==='work'?'work':'meet')+'">'+(st==='work'?'🔥 작업중':'💬 회의실')+'</span></span></button>';
+  });
+  list.innerHTML=h;
+}
+if($('stChip')) $('stChip').addEventListener('click', function(){ renderStSheet(); buildStSheet().classList.add('on'); });
+
+/* ================= PC ↔ 임베드 메시지 ================= */
+window.addEventListener('message', function(e){
+  var d=e.data;
+  if(!d || typeof d!=='object' || !d.type) return;
+  if(d.type==='office:state'){
+    var changed=false, i;
+    if(d.statuses){
+      for(i in d.statuses){ if(!Object.prototype.hasOwnProperty.call(d.statuses,i)) continue;
+        if(STORE.meet[i]!==d.statuses[i]){ STORE.meet[i]=d.statuses[i]; changed=true; } }
+    }
+    if(d.meeting){ LIVE.meet=d.meeting; changed=true; }
+    if(changed) applyStatus();
+    renderMeet();
+  } else if(d.type==='office:focus'){
+    if(d.agent){ markSel(d.floor, d.agent); }
+    else if(d.floor){ markSel(d.floor, null); }
+    if(d.open===6){ goView(6); }
+  }
+});
+
 /* ================= 시작 ================= */
+var BOOTED=false;
+stLoad();
+renderStatusChip();
 renderTower();
 renderLift();
 renderCams();
@@ -4439,6 +5235,7 @@ document.addEventListener('keydown', function(e){
 });
 
 goView(ssGet('office_view','all'));
+BOOTED=true;
 })();
 </script>
 
@@ -4453,6 +5250,8 @@ goView(ssGet('office_view','all'));
   html.embed .main{ gap:10px; }
   html.embed .phint{ display:none; }
   html.embed .modal{ z-index:60; }
+  html.embed .meetnote{ display:none !important; }
+  html.embed .stflow{ display:none !important; }
 </style>
 <script>
   (function(){

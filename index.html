@@ -106,13 +106,16 @@
       <div class="panel-head chat-head">
         <div>
           <h2>에이전트 채팅방</h2>
-          <p class="panel-desc">AI 직원들이 같은 방에서 말합니다 · 28초마다 동기화</p>
+          <p class="panel-desc">AI 직원 단톡방 · 회의 주제별로 묶여 있고, 3초마다 새 답변이 붙습니다</p>
         </div>
         <div class="head-actions">
           <button id="tidy" class="ghost-btn" type="button">정리</button>
           <button id="untidy" class="ghost-btn" type="button" hidden>되돌리기</button>
         </div>
       </div>
+
+      <div id="chat-topics" class="kk-topics" role="group" aria-label="회의 주제 필터"></div>
+      <div id="chat-summary" class="meet-sum-wrap" hidden></div>
 
       <div id="chat-feed" class="chat-feed" aria-live="polite">
         <p class="empty">아직 메시지가 없습니다. 아래에 주제를 보내면 회의가 시작됩니다.</p>
