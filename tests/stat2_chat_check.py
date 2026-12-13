@@ -418,6 +418,18 @@ def dashboard_checks(pw, base_url: str) -> None:
         check(expect in got and relay.sends[-1].get("operator") is not None,
               f"[대시보드] ?operator={op} 전달", json.dumps(relay.sends[-1], ensure_ascii=False)[:200])
 
+    # 사옥 탭(iframe) → 릴레이 : PC에서 가장 많이 쓰는 지시 경로
+    page.click("#tab-btn-office")
+    page.wait_for_timeout(1500)
+    frame = page.frame_locator("#office-frame")
+    frame.locator("#cmdInput").fill("사옥에서 지시 테스트")
+    frame.locator("#cmdSend").click()
+    page.wait_for_timeout(800)
+    last = relay.sends[-1]
+    check(last.get("message") == "사옥에서 지시 테스트" and last.get("source") == "pickle",
+          "[대시보드] 사옥 지시창 → 릴레이", json.dumps(last, ensure_ascii=False)[:200])
+    check(frame.locator("#cmdInput").input_value() == "", "[대시보드] 사옥 입력창 비움")
+
     check(overflow_px(page) <= 0, "[대시보드] 가로 넘침 없음", f"{overflow_px(page)}px")
     check(not errors, "[대시보드] pageerror/console.error 0건", " | ".join(errors[:3]))
     check(len(net_errors) <= 2, "[대시보드] 의도한 429/500 외 네트워크 오류 없음", " | ".join(net_errors[:4]))
