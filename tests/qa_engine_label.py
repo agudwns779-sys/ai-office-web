@@ -101,9 +101,10 @@ def main():
     ap.add_argument("--width", type=int, default=1440)
     ap.add_argument("--height", type=int, default=1100)
     ap.add_argument("--floors", default="1,2,4,5,6,8")
+    ap.add_argument("--url", default="", help="배포된 페이지 주소(주면 로컬 서버 대신 사용)")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    srv, base = serve(ROOT)
+    srv, base = (None, args.url) if args.url else serve(ROOT)
     errs = []
     report = {}
     with sync_playwright() as p:
@@ -111,7 +112,7 @@ def main():
         pg = b.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=2)
         pg.on("console", lambda m: errs.append(f"console[{m.type}] {m.text}") if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append(f"pageerror {e}"))
-        pg.goto(base + "office.html", wait_until="load")
+        pg.goto((base if args.url else base + "office.html"), wait_until="load")
         pg.wait_for_timeout(1600)
         # 전체 빌딩(타워) 뷰
         pg.screenshot(path=str(OUT / f"{args.tag}-tower.png"))
@@ -159,7 +160,7 @@ def main():
         except Exception as e:
             report["chat_err"] = str(e)
         b.close()
-    srv.shutdown()
+    if srv: srv.shutdown()
     outp = OUT / f"{args.tag}-report.json"
     outp.write_text(json.dumps({"report": report, "errors": errs}, ensure_ascii=False, indent=1))
     print("report:", outp, "errors:", len(errs))
