@@ -1721,7 +1721,7 @@ var STAFF = {
       ['🛡 보안 점검','보안 점검해서 이상 유무 보고해 줘'],
       ['🔐 2단계 인증','크몽·리틀리·인스타·카카오 계정 2단계 인증 켜져 있는지 점검해 줘'],
       ['🚪 출입 기록','오늘 1층 방문자 출입 기록이랑 정문 잠금 상태 확인해 줘']] },
-  tax:{ name:'세무 담당', short:'세무', title:'세무·정산 매니저', tag:'TAX', floor:2,
+  tax:{ name:'세무·정산 매니저', short:'세무', title:'세무·정산 매니저', tag:'TAX', floor:2,
     color:'#6b7f99', look:{ hair:'short', hairColor:'#2a2f3a', acc:'glasses' },
     duty:'부가세·종합소득세·정산 검산 · 플랫폼 수수료 대조', work:'3분기 부가세·정산 검산', prog:68, state:'work',
     kpis:[['정산','0원'],['세무','0% 안전'],['수수료','대조 중']],
@@ -1918,7 +1918,7 @@ ORDER.forEach(function(k){ STAFF[k].id = k; });
 STAFF.bang.id = 'bang'; STAFF.grace.id = 'grace';
 var RELAY = { ceo:'pickle', secretary:'secretary', deputy:'deputy', briefing:'briefing', pickle:'pickle', muse:'agent-room', gemini:'gemini', claude:'claude',
   hunter:'trend-hunter', quant:'quant-cfo', viral:'viral-marketer', shorts:'shorts-pd',
-  security:'pickle', cs:'cs-desk', 'qa-ops':'qa-ops', deliver:'deliver', emoticon:'emoticon-pd', tax:'tax-mgr', idea:'idea-lead', legal:'legal-mgr',
+  security:'security', cs:'cs-desk', 'qa-ops':'qa-ops', deliver:'deliver', emoticon:'emoticon-pd', tax:'tax-mgr', idea:'idea-lead', legal:'legal-mgr',
   kpi:'kpi', community:'community', excel:'excel', ebook:'ebook', kmong:'kmong', goods:'goods', littly:'littly', motion:'motion',
   planning:'planning-lead', review:'data-reviewer', trenddev:'trend-dev', blog:'blog', youtube:'youtube' };
 
