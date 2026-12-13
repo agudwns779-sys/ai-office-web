@@ -488,6 +488,22 @@ html[data-motion="0"] .road .moto{ left:42%; }
 
 .plats{ display:flex; flex-direction:column; gap:4px; }
 .pl{ display:flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--line); border-radius:9px; padding:4px 7px; font-size:calc(11.4px*var(--s)); }
+/* 엔진 현황판 — 둘째 줄에 "얼마나 쓰는지 · 언제 초기화되는지"를 붙인다 */
+.pl.eng{ flex-wrap:wrap; row-gap:1px; align-items:center; }
+.pl.eng .pl-u{ flex:1 0 100%; min-width:0; display:flex; flex-wrap:wrap; gap:1px 8px; margin:1px 0; padding-left:24px;
+  font-size:calc(10.8px*var(--s)); font-weight:700; line-height:1.4; color:var(--muted); }
+.pl.eng .pl-u .u-use{ color:#3b4d68; min-width:0; overflow-wrap:anywhere; }
+.pl.eng .pl-u .u-res{ color:#0b6f8a; white-space:normal; overflow-wrap:anywhere; }
+.pl.eng .pl-u .u-res.warn{ color:#a35a05; }
+.pl.eng .pl-u .u-res.bad{ color:#b91c1c; }
+/* 상세 카드의 사용·초기화 블록 */
+.enguse{ display:flex; flex-direction:column; gap:2px; margin-top:5px; padding:5px 7px; border-radius:8px;
+  background:#f4f8fd; border:1.2px solid #e2ebf6; font-size:calc(11.6px*var(--s)); font-weight:700; line-height:1.45; }
+.enguse .u-use{ color:#24374f; overflow-wrap:anywhere; }
+.enguse .u-res{ color:#0b6f8a; }
+.enguse .u-res.warn{ color:#a35a05; }
+.enguse .u-res.bad{ color:#b91c1c; }
+.enguse .u-basis{ font-size:calc(10.6px*var(--s)); color:var(--faint); font-weight:600; overflow-wrap:anywhere; }
 .pl.on{ border-color:var(--acc); box-shadow:0 0 0 2px #ffffff, 0 0 0 4px var(--acc3,#c9d8ec); }
 .pl .pe{ width:18px; text-align:center; }
 .pl b{ min-width:0; flex:1; font-size:calc(11.6px*var(--s)); }
@@ -2176,12 +2192,12 @@ STAFF.bang.id = 'bang'; STAFF.grace.id = 'grace';
    1-2. 엔진 · 토큰 한도 — 누가 어느 AI 로 답하고, 오늘 얼마나 남았나
    ============================================================ */
 var ENGINE_DEF = {
-  /* ownQuota:true = 이 엔진은 릴레이가 세는 '제미나이 공용 한도'와 무관하다(전용 크레딧).
-     전용 키가 등록되기 전까지는 잔여 % 대신 엔진 코드 + '별도' 로 표시한다. */
-  groq:    { key:'groq',    label:'Groq',         model:'gpt-oss-20b',        prov:'groq',         auto:true, ownQuota:true },
+  /* 엔진별 한도·초기화는 아래 ENG_POLICY 와 릴레이 `/health` 의 engines_usage 가 정한다.
+     실제 사용량(오늘 호출·오류)과 초기화 시각은 engUsage() 가 두 줄로 만들어 준다. */
+  groq:    { key:'groq',    label:'Groq',         model:'openai/gpt-oss-20b', prov:'groq',         auto:true },
   gemini:  { key:'gemini',  label:'Gemini',       model:'gemini-flash-lite-latest', prov:'gemini_rest', auto:true },
-  github:  { key:'github',  label:'GitHub Models', model:'gpt-4o-mini',        prov:'github_models', auto:true, ownQuota:true },
-  openrouter:{ key:'openrouter', label:'OpenRouter', model:'llama-3.3-70b:free', prov:'openrouter', auto:true, ownQuota:true },
+  github:  { key:'github',  label:'GitHub Models', model:'gpt-4o-mini',        prov:'github_models', auto:true },
+  openrouter:{ key:'openrouter', label:'OpenRouter', model:'llama-3.3-70b:free', prov:'openrouter', auto:true },
   claude:  { key:'claude',  label:'Claude',       model:'claude-sonnet-4-5',   prov:'anthropic',   auto:true, fallback:'gemini' },
   polling: { key:'polling', label:'폴링',          model:'사람·스크립트가 답',   prov:'polling',     auto:false },
   human:   { key:'human',   label:'사람',          model:'직접 운영',           prov:'human',       auto:false }
@@ -2199,45 +2215,190 @@ function engineOf(id){
   if (STAFF[id] && STAFF[id].human) return ENGINE_DEF.human;
   return ENGINE_DEF.gemini;
 }
-/* 릴레이 /health 를 못 읽는 곳(폰 미니앱)에서는 이 값이 그대로 보인다. 2026-12-13 23:56 KST 실측. */
+/* 릴레이 /health 를 못 읽는 곳(폰 미니앱)에서는 이 값이 그대로 보인다. 2026-12-14 08:25 KST 실측. */
 var QUOTA = {
   relay:'https://ai-office-relay-kulk.onrender.com',
-  ok:false, live:false, at:'12-13 23:56 기준',
-  provider:'gemini_rest', date:'2026-12-13', daily_calls:2, daily_limit:1500,
+  ok:false, live:false, at:'12-14 08:27 기준',
+  provider:'gemini_rest', date:'2026-12-14', daily_calls:0, daily_limit:1500,
   remaining_pct:100, throttled:false, warning:'',
-  models:{ gemini:'gemini-flash-latest' },
-  llm_status:{ last_call_at:'2026-12-13T14:55:15Z', last_ok_at:null,
-    last_error:{ agent:'gemini', provider:'gemini_rest', model:'gemini-flash-latest',
-      error:'HTTP 503 (UNAVAILABLE) — 모델 과부하 / 45초 응답 시간 초과', at:'2026-12-13T14:56:00Z' } },
-  note:'429(한도 초과)는 아님 · gemini-flash-latest 가 503·시간초과로 응답 못 함'
+  models:{ gemini:'gemini-flash-lite-latest' },
+  /* 릴레이 /health 의 engines_usage — 엔진별 오늘 호출·오류·한도·초기화 시각. 못 읽으면 ENG_SNAP 이 대신한다. */
+  engines:null,
+  llm_keys:{ gemini:true, anthropic:false },
+  llm_status:{ last_call_at:'2026-12-14T08:22:29+09:00', last_ok_at:'2026-12-14T08:22:31+09:00', last_error:null },  note:'릴레이 /health 를 못 읽어 마지막 스냅샷을 보여 줍니다'
 };
 function quotaLeft(){ return QUOTA.throttled ? 0 : clamp(Number(QUOTA.remaining_pct) || 0, 0, 100); }
-/* 직원 한 명의 토큰 게이지 — 제미나이 공용 한도를 쓰는 엔진만 숫자가 있고,
-   별도 크레딧 엔진(그록·GitHub Models·OpenRouter)은 '별도', 폴링·사람은 한도 없음 */
+
+/* ============================================================
+   엔진별 한도·초기화 정책 — 릴레이 app/quota.py 의 ENGINE_POLICY 와 같은 값
+   reset: 'pt' = 태평양 자정(겨울 17:00 KST · 미국 서머타임 기간 16:00)
+          'utc' = UTC 자정(09:00 KST) · 'none' = 초기화 없음
+   숫자·시각은 각 사 공식 문서로 확인한 것만 적는다(지어내지 않는다).
+   ============================================================ */
+var ENG_POLICY = {
+  gemini_rest:{ label:'Gemini', reset:'pt', limit:1500, limit_label:'1,500회/일(릴레이 설정값)',
+    limit_note:'구글은 모델별 무료 한도 수치를 공개하지 않아 릴레이 설정값(GEMINI_DAILY_LIMIT)으로 계산',
+    reset_basis:'공식: 요청/일(RPD) 한도는 태평양 자정에 초기화',
+    reset_note:'미국 서머타임 기간(3월 둘째 일요일~11월 첫째 일요일)에는 16:00 KST' },
+  groq:{ label:'Groq', reset:'utc', limit:1000, limit_label:'1,000회/일(gpt-oss-20b 무료)',
+    limit_note:'공식 무료 한도 표: openai/gpt-oss-20b 30 RPM · 1,000 RPD · 8K TPM',
+    reset_basis:'일 단위 한도(UTC 자정 기준) · 공식 표에는 초기화 시각 문구가 없음',
+    reset_note:'응답 헤더 x-ratelimit-reset-requests 가 실제 남은 시간을 알려 줍니다' },
+  github_models:{ label:'GitHub Models', reset:'none', limit:null, limit_label:'서비스 종료',
+    limit_note:'GitHub Models 는 2026-07-30 전면 종료 — 토큰이 있어도 추론 API 가 닫혀 있습니다',
+    reset_basis:'공식 docs.github.com: 2026-07-30 서비스 전면 종료',
+    reset_note:'초기화 개념 없음' },
+  openrouter:{ label:'OpenRouter', reset:'utc', limit:50, limit_label:'50회/일(:free, 크레딧 10 미만)',
+    limit_note:'공식 SDK 문서 free_model_daily_requests: UTC 하루 기준 used/limit/remaining',
+    reset_basis:'공식: 무료(:free) 모델 일일 요청 수는 UTC 자정에 초기화',
+    reset_note:'크레딧 10 이상 사면 1,000회/일' },
+  anthropic:{ label:'Claude', reset:'none', limit:null, limit_label:'종량제(무료 한도 없음)',
+    limit_note:'산 크레딧만큼만 쓰는 과금',
+    reset_basis:'Anthropic API 는 무료 티어가 없음 — 일일 초기화 없음',
+    reset_note:'Claude 키가 없으면 클로 직원은 재미(제미나이)로 답합니다' }
+};
+/* /health 를 못 읽는 폰 미니앱용 마지막 집계 스냅샷(2026-12-14 08:25 KST). */
+var ENG_SNAP = {
+  at:'12-14 08:27 기준',
+  calls:{ gemini_rest:0, groq:0, github_models:0, openrouter:0, anthropic:0 },
+  errors:{ gemini_rest:0, groq:0, github_models:0, openrouter:0, anthropic:0 },
+  configured:{ gemini_rest:true, groq:true, github_models:true, openrouter:true, anthropic:false }
+};
+
+function fmtNum(n){ return String(Math.max(0, Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+/* 미국 서머타임 여부(UTC 기준) — 3월 둘째 일요일 02:00 ~ 11월 첫째 일요일 02:00 현지 */
+function nthSundayUTC(y, m, n){
+  var first = new Date(Date.UTC(y, m - 1, 1));
+  var off = (7 - first.getUTCDay()) % 7;
+  return Date.UTC(y, m - 1, 1 + off + 7 * (n - 1));
+}
+function usDstNow(){
+  var now = Date.now(), y = new Date(now).getUTCFullYear();
+  var start = nthSundayUTC(y, 3, 2) + 10 * 3600000;   /* 02:00 PST = 10:00 UTC */
+  var end = nthSundayUTC(y, 11, 1) + 9 * 3600000;     /* 02:00 PDT = 09:00 UTC */
+  return now >= start && now < end;
+}
+/* 매일 hh:00 KST 의 다음 시각(ms) */
+function nextDailyKst(hh){
+  var k = new Date(Date.now() + 9 * 3600000);
+  var t = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), hh - 9, 0, 0);
+  while (t <= Date.now()) t += 86400000;
+  return t;
+}
+function leftText(ms){
+  if (ms == null) return '';
+  var left = ms - Date.now();
+  if (left <= 60000) return '곧 초기화';
+  var h = Math.floor(left / 3600000), m = Math.round((left % 3600000) / 60000);
+  if (m === 60){ h += 1; m = 0; }
+  return (h > 0 ? h + '시간 ' : '') + m + '분 뒤';
+}
+/* 한 엔진의 지금 상태 — /health(실시간) → 없으면 ENG_SNAP·ENG_POLICY */
+function engineRow(prov){
+  var live = QUOTA.engines && QUOTA.engines.engines ? QUOTA.engines.engines[prov] : null;
+  var pol = ENG_POLICY[prov] || {};
+  var row = {
+    calls: live ? (Number(live.calls) || 0) : (ENG_SNAP.calls[prov] || 0),
+    errors: live ? (Number(live.errors) || 0) : (ENG_SNAP.errors[prov] || 0),
+    configured: live ? !!live.configured : !!ENG_SNAP.configured[prov],
+    status: live ? (live.status || 'ok') : (pol.limit_label === '서비스 종료' ? 'retired' : 'ok'),
+    limit: (live && live.daily_limit != null) ? Number(live.daily_limit) : (pol.limit != null ? pol.limit : null),
+    limit_label: (live && live.limit_label) || pol.limit_label || '',
+    limit_note: (live && live.limit_note) || pol.limit_note || '',
+    reset_basis: (live && live.reset_basis) || pol.reset_basis || '',
+    reset_note: (live && live.reset_note) || pol.reset_note || '',
+    reset_at: live ? live.reset_at : null,
+    reset_label: (live && live.reset_label) || '',
+    remaining_pct: live ? live.remaining_pct : null
+  };
+  if (row.limit){
+    row.pct = row.remaining_pct != null ? clamp(Number(row.remaining_pct) || 0, 0, 100)
+      : clamp(Math.round((1 - row.calls / row.limit) * 100), 0, 100);
+  } else { row.pct = null; }
+  if (!row.reset_label) row.reset_label = pol.reset === 'pt' ? '매일 ' + (usDstNow() ? '16:00' : '17:00') + ' KST'
+    : pol.reset === 'utc' ? '매일 09:00 KST' : '초기화 없음';
+  row.reset_ms = null;
+  if (pol.reset === 'none'){ row.reset_ms = null; }
+  else if (row.reset_at){
+    var b = Date.parse(row.reset_at);
+    if (!isNaN(b)){ while (b <= Date.now()) b += 86400000; row.reset_ms = b; }
+  }
+  if (row.reset_ms == null && pol.reset === 'pt') row.reset_ms = nextDailyKst(usDstNow() ? 16 : 17);
+  if (row.reset_ms == null && pol.reset === 'utc') row.reset_ms = nextDailyKst(9);
+  return row;
+}
+/* 한 엔진의 "얼마나 쓰는지 · 언제 초기화되는지" — 현황판·상세카드·툴팁 공용 */
+function engUsage(e){
+  var row = engineRow(e.prov);
+  if (!e.auto){
+    var noApi = (e.key === 'human') ? '대표·이사가 직접 운영 · AI API 한도 없음' : '폴링(사람·스크립트)이 답함 · AI API 한도 없음';
+    return { use:noApi, reset:'초기화 없음', tone:'none', row:row, basis:'',
+      title:engFull(e) + ' — AI API 일일 한도가 없는 자리(사람·스크립트가 답합니다)' };
+  }
+  var head = '오늘 ' + fmtNum(row.calls) + '회' + (row.errors ? ' · 오류 ' + fmtNum(row.errors) + '회' : '');
+  var use, reset = '', tone = 'none';
+  if (row.status === 'retired'){
+    use = '서비스 종료(2026-07-30) · 호출 불가';
+    reset = '초기화 없음';
+    tone = 'warn';
+  } else if (e.key === 'claude' && !row.configured){
+    /* Claude 전용 키가 없어 재미(제미나이) 체인으로 답하는 자리 */
+    use = head + ' · Claude 키 없이 재미(제미나이)로 답함 · 재미 잔여 ' + quotaLeft() + '%';
+    reset = '초기화는 재미 기준 ' + (usDstNow() ? '16:00' : '17:00') + ' KST';
+  } else {
+    use = head + ' · ' + (row.limit ? '한도 ' + fmtNum(row.limit) + '회/일 · 잔여 ' + row.pct + '%' : (row.limit_label || '일일 한도 없음'));
+    if (!row.configured) use += ' · 미연동';
+    if (row.reset_ms != null){
+      var left = row.reset_ms - Date.now();
+      reset = '초기화 ' + row.reset_label + ' · ' + leftText(row.reset_ms);
+      tone = left <= 600000 ? 'bad' : left <= 3600000 ? 'warn' : 'ok';
+    } else { reset = row.reset_label || '초기화 없음'; }
+  }
+  var basis = (e.key === 'claude' && !row.configured) ? (ENG_POLICY.gemini_rest.reset_basis || '') : row.reset_basis;
+  var title = engFull(e) + ' · ' + e.model + ' — ' + use
+    + (reset ? ' · ' + reset : '')
+    + (basis ? ' · 근거: ' + basis : '')
+    + (row.limit_note ? ' · 한도: ' + row.limit_note : '')
+    + (row.reset_note ? ' · ' + row.reset_note : '');
+  return { use:use, reset:reset, tone:tone, row:row, basis:basis, title:title };
+}
+/* 상태줄 한 줄 — 오늘 사용량과 초기화 시각 요약 */
+function engineShortText(){
+  var g = engineRow('gemini_rest'), out = [];
+  out.push('재미(GEMINI) 잔여 ' + g.pct + '% · 오늘 ' + fmtNum(g.calls) + '/' + fmtNum(g.limit) + '회');
+  var gro = engineRow('groq'), op = engineRow('openrouter');
+  if (gro.configured && gro.limit) out.push('그로 ' + fmtNum(gro.calls) + '/' + fmtNum(gro.limit));
+  if (op.configured && op.limit) out.push('오픈 ' + fmtNum(op.calls) + '/' + fmtNum(op.limit));
+  out.push('초기화 재미 ' + (usDstNow() ? '16:00' : '17:00') + ' KST · 그로/오픈 09:00 KST');
+  return out.join(' · ');
+}
+/* 직원 한 명의 토큰 게이지 — 엔진 자기 한도(제미나이 1,500 · 그로 1,000 · 오픈 50)로 잔여 %,
+   한도가 없는 엔진(폴링·사람·Claude 종량제)은 % 대신 짧은 글자 */
 function tokOf(id){
-  var e = engineOf(id);
-  if (!e.auto) return { pct:100, auto:false, own:false, tone:'none', eng:e,
-    title:engFull(e) + ' · ' + e.model + ' — 일일 한도 없음' };
-  if (e.ownQuota) return { pct:null, auto:true, own:true, tone:'none', eng:e,
-    title:engFull(e) + ' · ' + e.model + ' — 별도 한도(전용 키 미등록) · 제미나이(재미) 잔여 %와 무관' };
-  var pct = quotaLeft(), tone = QUOTA.throttled ? 'bad' : pct <= 20 ? 'bad' : pct <= 50 ? 'warn' : 'good';
-  return { pct:pct, auto:true, own:false, tone:tone, eng:e,
-    title:engFull(e) + ' · ' + e.model + ' — 오늘 남은 한도 ' + pct + '% (' + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + '회)'
-      + (QUOTA.throttled ? ' · 429 한도 초과' : '') };
+  var e = engineOf(id), row = e.auto ? engineRow(e.prov) : null, u = engUsage(e);
+  if (!e.auto){
+    return { pct:null, showBar:false, auto:false, label:(e.key === 'human' ? '사람' : '수동'), tone:'none', eng:e, title:u.title };
+  }
+  if (row.status === 'retired'){
+    return { pct:null, showBar:false, auto:true, label:'종료', tone:'warn', eng:e, title:u.title };
+  }
+  var pct = row.limit ? row.pct : null;
+  if (pct == null && e.key === 'claude' && !row.configured) pct = quotaLeft();  /* Claude 키 없음 → 재미로 답함 */
+  if (pct == null){
+    return { pct:null, showBar:false, auto:true, label:(e.key === 'claude' ? '종량제' : '별도'), tone:'none', eng:e, title:u.title };
+  }
+  var tone = (QUOTA.throttled && e.key === 'gemini') ? 'bad' : pct <= 20 ? 'bad' : pct <= 50 ? 'warn' : 'good';
+  return { pct:pct, showBar:true, auto:true, label:pct + '%', tone:tone, eng:e, title:u.title };
 }
-/* 토큰 게이지에 적는 글자 — 별도 크레딧은 '별도', 폴링·사람은 '수동'·'사람' */
-function tokLabel(e, t){
-  if (t.own) return '별도';
-  if (t.auto) return t.pct + '%';
-  return e.key === 'human' ? '사람' : '수동';
-}
+/* 토큰 게이지에 적는 글자 */
+function tokLabel(e, t){ return t.label || (t.auto && t.showBar ? t.pct + '%' : (e.key === 'human' ? '사람' : '수동')); }
 /* 엔진·한도 한 줄 배지 (좌석 · 카드 · 상세 패널 공용) */
 function tokChip(id, big){
   var e = engineOf(id), t = tokOf(id);
   var eng = engName(e) || 'AI', lab = tokLabel(e, t);
   return '<span class="tokchip' + (big ? ' lg' : '') + ' t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
     + '<i class="en">' + esc(eng) + '</i>'
-    + (t.own ? '' : '<span class="tbar"><i data-bar style="width:' + t.pct + '%"></i></span>')
+    + (t.showBar ? '<span class="tbar"><i data-bar style="width:' + t.pct + '%"></i></span>' : '')
     + (lab === eng ? '' : '<b data-pct>' + esc(lab) + '</b>') + '</span>';
 }
 /* ============================================================
@@ -2268,7 +2429,7 @@ function tokMini(id){
   var code = engName(e) || 'AI', lab = tokLabel(e, t);
   return '<span class="tk t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
     + '<em>' + esc(code) + '</em>'
-    + (t.auto && !t.own ? '<span class="tb"><i data-bar style="width:' + t.pct + '%"></i></span><b data-pct>' + t.pct + '%</b>'
+    + (t.showBar ? '<span class="tb"><i data-bar style="width:' + t.pct + '%"></i></span><b data-pct>' + t.pct + '%</b>'
               : (lab === code ? '' : '<b data-pct style="font-size:.82em;color:#5d7191">' + esc(lab) + '</b>'))
     + '</span>';
 }
@@ -2280,6 +2441,18 @@ function paintTokens(){
     el.classList.remove('t-good', 't-warn', 't-bad', 't-none');
     el.classList.add('t-' + t.tone);
     el.setAttribute('title', t.title);
+  });
+  paintUsage();
+}
+/* 엔진 현황판·상세카드의 '오늘 사용 · 초기화' 줄을 다시 그린다(1분마다 남은 시간 갱신) */
+function paintUsage(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-use]'), function(el){
+    var u = engUsage(engineOf(el.getAttribute('data-use')));
+    var a = el.querySelector('.u-use'), b = el.querySelector('.u-res'), c = el.querySelector('.u-basis');
+    if (a) a.textContent = u.use;
+    if (b){ b.textContent = u.reset; b.className = 'u-res ' + u.tone; }
+    if (c) c.textContent = u.basis ? ('초기화 근거 · ' + u.basis) : '';
+    el.setAttribute('title', u.title);
   });
 }
 /* 릴레이 /health — 공개 엔드포인트. 페이지(깃허브)에서는 살아 있는 값, 미니앱에서는 실패해서 스냅샷 유지 */
@@ -2310,6 +2483,8 @@ function refreshHealth(after){
       }
       if (d && d.models) QUOTA.models = d.models;
       if (d && d.llm_status) QUOTA.llm_status = d.llm_status;
+      if (d && d.llm_keys) QUOTA.llm_keys = d.llm_keys;
+      if (d && d.engines_usage && d.engines_usage.engines) QUOTA.engines = d.engines_usage;
       var dd = new Date();
       QUOTA.at = pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ' 실시간';
       QUOTA.busy = 0; done(true);
@@ -4348,9 +4523,7 @@ function openChat(open){
 function chatStatusPaint(){
   var el = $('cpSt'); if (!el) return;
   var st = relayStateText(), t = tokOf(chatTarget());
-  var lim = QUOTA.live
-    ? '재미(GEMINI) 잔여 ' + quotaLeft() + '% (' + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + ')'
-    : '재미(GEMINI) 잔여 ' + QUOTA.remaining_pct + '% · ' + esc(QUOTA.at);
+  var lim = engineShortText();
   el.innerHTML = '<span class="st k-' + st.k + '"><i></i>' + esc(st.t) + '</span>'
     + '<span class="lim">' + lim + '</span>'
     + (QUOTA.throttled ? '<span class="st k-bad"><i></i>429</span>' : '<span class="st k-ok"><i></i>429 없음</span>')
@@ -4457,19 +4630,24 @@ function watchReplies(){
 }
 /* 엔진 · 토큰 카드 (상세 패널 · 모니터 공용) */
 function engineCard(id){
-  var e = engineOf(id), t = tokOf(id);
-  var tone = t.tone, gcls = t.auto ? (tone === 'bad' ? 'bad' : tone === 'warn' ? 'warn' : '') : 'none';
-  var note = t.own
-    ? ('별도 한도 — ' + e.label + ' 전용 키가 아직 없어 이 자리는 릴레이 자동 답변에서 빠져 있습니다. 제미나이 공용 한도(' + quotaLeft() + '%)와 무관합니다')
-    : t.auto
-    ? ('오늘 남은 한도 ' + t.pct + '% · ' + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + '회 · '
-      + (QUOTA.throttled ? '429 한도 초과 상태' : '429 없음') + ' · ' + (QUOTA.live ? '실시간' : QUOTA.at))
-    : '사람·스크립트가 답하는 자리라 일일 토큰 한도가 없습니다';
-  return '<section class="card"><h4>🧠 쓰는 엔진 · 토큰 소진바<span class="cnt">' + (e.auto ? (t.own ? '별도 크레딧' : '자동 답변') : '수동') + '</span></h4>'
+  var e = engineOf(id), t = tokOf(id), u = engUsage(e);
+  var tone = t.tone, gcls = t.showBar ? (tone === 'bad' ? 'bad' : tone === 'warn' ? 'warn' : '') : 'none';
+  var fallbackNote = (e.key === 'claude' && !u.row.configured)
+    ? 'Claude 키 대신 재미(제미나이) 엔진으로 답합니다'
+    : (e.fallback && !u.row.configured ? '이 엔진 키가 없으면 ' + engFull(ENGINE_DEF[e.fallback]) + '로 답합니다' : '');
+  return '<section class="card"><h4>🧠 쓰는 엔진 · 토큰 소진바<span class="cnt">'
+      + (e.auto ? (u.row.status === 'retired' ? '서비스 종료' : '자동 답변') : '수동') + '</span></h4>'
     + '<div class="engrow"><span class="badge">' + esc(engFull(e)) + '</span><span class="model">' + esc(e.model) + '</span>'
-    + (e.fallback ? '<span class="engnote">· 기본 키 없으면 ' + esc(engFull(ENGINE_DEF[e.fallback])) + '로 답함</span>' : '') + '</div>'
-    + (t.own ? '' : '<div class="gauge ' + gcls + '"><i data-bar style="width:' + t.pct + '%"></i></div>')
-    + '<p class="engnote ' + (tone === 'bad' ? 'bad' : tone === 'warn' ? 'warn' : '') + '">' + esc(note) + '</p>'
+    + '</div>'
+    + (fallbackNote ? '<p class="engnote" style="margin:2px 0 0">' + esc(fallbackNote) + '</p>' : '')
+    + (t.showBar ? '<div class="gauge ' + gcls + '"><i data-bar style="width:' + t.pct + '%"></i></div>' : '')
+    + '<div class="enguse" data-use="' + esc(id) + '">'
+      + '<span class="u-use">' + esc(u.use) + '</span>'
+      + '<span class="u-res ' + u.tone + '">' + esc(u.reset) + '</span>'
+      + '<span class="u-basis">' + esc(u.basis ? ('초기화 근거 · ' + u.basis) : '') + '</span>'
+    + '</div>'
+    + ((u.row.limit_note || u.row.reset_note)
+      ? '<p class="engnote" style="margin-top:2px">' + esc([u.row.limit_note, (u.row.status === 'retired' || (e.key === 'claude' && !u.row.configured)) ? '' : u.row.reset_note].filter(Boolean).join(' · ')) + '</p>' : '')
     + (QUOTA.llm_status && QUOTA.llm_status.last_error
       ? '<p class="engnote ' + (/429|503|시간|timeout/i.test(String(QUOTA.llm_status.last_error.error)) ? 'bad' : '') + '" style="margin-top:4px">최근 오류 · '
         + esc(String(QUOTA.llm_status.last_error.error).slice(0, 90)) + ' (' + esc(String(QUOTA.llm_status.last_error.at || '').replace('T', ' ').slice(5, 16)) + ')</p>'
@@ -4480,16 +4658,25 @@ function engineCard(id){
 function engineBoard(){
   var groups = {};
   ORDER.forEach(function(id){ var e = engineOf(id); (groups[e.key] = groups[e.key] || []).push(id); });
+  var icon = { gemini:'✨', claude:'✍️', polling:'🔁', groq:'⚡', github:'🐙', openrouter:'🔀', human:'👤' };
   var rows = Object.keys(groups).map(function(k){
-    var e = ENGINE_DEF[k], ids = groups[k], t = tokOf(ids[0]);
-    return '<div class="pl"><span class="pe">' + (k === 'gemini' ? '✨' : k === 'claude' ? '✍️' : k === 'polling' ? '🔁' : k === 'groq' ? '⚡' : k === 'github' ? '🐙' : k === 'openrouter' ? '🔀' : '👤') + '</span>'
+    var e = ENGINE_DEF[k], ids = groups[k], u = engUsage(e);
+    return '<div class="pl eng" data-use="' + esc(ids[0]) + '" title="' + esc(u.title) + '">'
+      + '<span class="pe">' + (icon[k] || '👤') + '</span>'
       + '<b>' + esc(engFull(e)) + '</b><span class="pv1">' + esc(e.model) + '</span>'
-      + '<span class="pv2">' + ids.length + '명</span>' + tokChip(ids[0]) + '</div>';
+      + '<span class="pv2">' + ids.length + '명</span>' + tokChip(ids[0])
+      + '<span class="pl-u"><span class="u-use">' + esc(u.use) + '</span>'
+      + '<span class="u-res ' + u.tone + '">' + esc(u.reset) + '</span></span></div>';
   }).join('');
-  return '<section class="card"><h4>🧠 엔진 · 토큰 현황<span class="cnt">' + esc(QUOTA.live ? '릴레이 실시간' : QUOTA.at) + '</span></h4>'
+  var total = 0, errs = 0;
+  Object.keys(groups).forEach(function(k){ var r = engineRow(ENGINE_DEF[k].prov); total += r.calls; errs += r.errors; });
+  return '<section class="card"><h4>🧠 엔진 · 토큰 현황<span class="cnt">' + esc(QUOTA.live ? '릴레이 실시간' : (QUOTA.engines ? QUOTA.at : ENG_SNAP.at))
+    + '</span></h4>'
     + '<div class="plats">' + rows + '</div>'
-    + '<p class="engnote" style="margin-top:6px">' + esc(relayStateText().t) + ' · 제미나이 공용 한도 ' + quotaLeft() + '% ('
-    + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + '회) · 직원별 호출 수는 릴레이가 따로 세지 않아 엔진별 공용 한도로 표시합니다. 그록·GitHub Models·OpenRouter 직원은 전용 키 등록 전이라 제미나이 %를 붙이지 않고 “별도”로 표시합니다.</p>'
+    + '<p class="engnote" style="margin-top:6px">' + esc(QUOTA.live ? relayStateText().t : '릴레이 직접 연결 없음(폰 미니앱) · ' + (QUOTA.engines ? QUOTA.at : ENG_SNAP.at) + ' 집계 기준') + ' · 오늘 전체 ' + fmtNum(total) + '회'
+    + (errs ? ' · 오류 ' + fmtNum(errs) + '회' : ' · 오류 0회')
+    + ' · 초기화는 엔진마다 다릅니다 — 재미(제미나이) ' + (usDstNow() ? '16:00' : '17:00') + ' KST(태평양 자정), 그로·오픈 09:00 KST(UTC 자정).'
+    + ' 숫자는 릴레이가 오늘 센 호출 수이고, 초기화 시각은 각 사 공식 정책 기준입니다.</p>'
     + '<button class="qbtn" type="button" data-rehealth="1" style="margin-top:6px">↻ 상태 새로고침</button></section>';
 }
 
@@ -5117,6 +5304,8 @@ function boot(){
   refreshHealth();
   watchReplies();
   setInterval(function(){ if (!QUOTA.busy) refreshHealth(); }, 90000);
+  /* 엔진 사용량·초기화까지 남은 시간을 1분마다 다시 그린다 */
+  setInterval(function(){ try { paintUsage(); chatStatusPaint(); } catch(e){} }, 60000);
   window.scrollTo(0, 0);
   setTimeout(function(){ window.scrollTo(0, 0); }, 120);
   if (EMBED) { try { parent.postMessage({ type:'office:hello' }, '*'); } catch(e){} }
