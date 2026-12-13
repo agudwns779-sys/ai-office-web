@@ -21,7 +21,7 @@
         <h1>데일리킷 AI 비서실</h1>
       </div>
     </div>
-    <p class="login-lead">7층 사옥에 AI 직원 10명을 세우고,<br />지시하면 회의해서 답을 가져옵니다</p>
+    <p class="login-lead">7층 사옥에 AI 직원 25명을 세우고,<br />지시하면 회의해서 답을 가져옵니다</p>
     <div id="login-chips" class="chips"></div>
     <div id="gsi-wrap" class="gsi-wrap">
       <button id="google-fallback" class="google-btn" type="button" hidden>
@@ -42,7 +42,7 @@
       <span class="logo-mark small" aria-hidden="true"></span>
       <div>
         <strong>데일리킷 AI 비서실</strong>
-        <span class="topbar-sub">대표 × 총괄관리자 × 팀장 9인</span>
+        <span class="topbar-sub">대표 × 총괄관리자 × 부비서 × 팀장 23인</span>
       </div>
     </div>
     <div class="topbar-user">
@@ -85,7 +85,7 @@
         <span class="delegate-box" aria-hidden="true">✓</span>
         <span class="delegate-text">
           <strong>👔 총괄관리자(피클)에게 위임</strong>
-          <small>지시를 팀장 7인에게 쪼개 배분하고, 회의를 열어 결과를 취합합니다</small>
+          <small>지시를 24명 팀장·부비서에게 쪼개 배분하고, 회의를 열어 결과를 취합합니다</small>
         </span>
       </label>
 
@@ -101,44 +101,98 @@
       <div id="order-log" class="order-log" aria-live="polite"></div>
     </section>
 
-    <!-- ② 에이전트 채팅방 -->
+    <!-- ② 에이전트 채팅방 — 메신저형 3분할 (직원 명부 · 대화 · 회의 요약) -->
     <section id="tab-chat" class="panel panel-chat" hidden>
-      <div class="panel-head chat-head">
-        <div>
-          <h2>에이전트 채팅방</h2>
-          <p class="panel-desc">AI 직원 단톡방 · 회의 주제별로 묶여 있고, 3초마다 새 답변이 붙습니다</p>
+      <div class="chat-shell">
+
+        <!-- 좌: AI 직원 명부 (PC 고정 · 모바일/태블릿은 드로어) -->
+        <aside id="chat-rail" class="chat-rail" aria-label="AI 직원 명부">
+          <div class="rail-head">
+            <strong class="rail-t">AI 직원</strong>
+            <span id="rail-count" class="rail-count">0</span>
+            <button id="rail-close" class="rail-close only-drawer" type="button" aria-label="명부 닫기">✕</button>
+          </div>
+          <div class="rail-search">
+            <span aria-hidden="true">🔎</span>
+            <input id="rail-filter" type="search" placeholder="이름·직책 검색" autocomplete="off" aria-label="직원 검색" />
+          </div>
+          <div id="rail-list" class="rail-list"></div>
+          <div class="rail-foot">
+            <button id="rail-delegate" class="rail-cta" type="button">👔 피클에게 위임</button>
+            <button id="rail-meeting" class="rail-cta ghost" type="button">🤝 회의 열기</button>
+          </div>
+        </aside>
+
+        <!-- 가운데: 대화 -->
+        <div class="chat-main">
+          <div class="panel-head chat-head">
+            <div class="chat-title">
+              <h2>에이전트 채팅방</h2>
+              <p id="chat-sub" class="panel-desc">AI 직원 25명 · 새 답변이 오면 바로 붙습니다</p>
+            </div>
+            <div class="head-actions">
+              <button id="open-rail" class="icon-btn only-drawer" type="button" aria-label="AI 직원 명부 열기"><span aria-hidden="true">👥</span><span class="ib-lbl">직원</span></button>
+              <button id="open-summary" class="icon-btn only-drawer" type="button" aria-label="회의 요약 열기"><span aria-hidden="true">📌</span><span class="ib-lbl">요약</span></button>
+              <button id="tidy" class="ghost-btn" type="button">정리</button>
+              <button id="untidy" class="ghost-btn" type="button" hidden>되돌리기</button>
+            </div>
+          </div>
+
+          <div id="chat-topics" class="kk-topics" role="group" aria-label="회의 주제 필터"></div>
+
+          <div class="feed-wrap">
+            <div id="chat-feed" class="chat-feed" aria-live="polite">
+              <p class="empty">아직 메시지가 없습니다. 아래에 주제를 보내면 회의가 시작됩니다.</p>
+            </div>
+            <button id="jump-latest" class="jump-latest" type="button" hidden>
+              <span class="jl-ico" aria-hidden="true">↓</span>새 메시지 <b id="jump-count">0</b>
+            </button>
+          </div>
+
+          <form id="chat-form" class="chat-composer" autocomplete="off">
+            <div id="quick-chips" class="quick-chips" role="group" aria-label="빠른 지시"></div>
+            <div class="composer-bar">
+              <div class="mode-row" role="group" aria-label="보내기 모드">
+                <button class="mode active" type="button" data-mode="single">💬 1회 질문</button>
+                <button class="mode" type="button" data-mode="meeting">🤝 자동 회의</button>
+                <button class="mode" type="button" data-mode="delegate">👔 위임 회의</button>
+              </div>
+              <label id="target-pick" class="target-pick" for="chat-target">
+                <span id="target-pick-emoji" class="tp-ico" aria-hidden="true">🎭</span>
+                <span class="tp-txt"><small>받는 사람</small><b id="target-pick-name">메타 뮤즈</b></span>
+                <select id="chat-target" aria-label="받는 사람 선택"></select>
+                <span class="tp-caret" aria-hidden="true">▾</span>
+              </label>
+            </div>
+            <div id="participant-row" class="participant-row" hidden>
+              <span class="field-label">참석</span>
+              <div id="participant-pills" class="pill-row participant-scroll" role="group" aria-label="회의 참석자"></div>
+              <div id="turn-pills" class="pill-row turn-pills" hidden></div>
+            </div>
+            <div id="mode-hint" class="hint mode-hint"></div>
+            <div class="input-row">
+              <label class="sr-only" for="chat-input">메시지</label>
+              <textarea id="chat-input" rows="1" maxlength="2000" placeholder="한 번만 묻습니다. 답이 오면 알려드릴게요."></textarea>
+              <button class="primary-btn send" type="submit">보내기</button>
+            </div>
+            <div class="composer-foot">
+              <span class="kbd">Enter 전송 · Shift+Enter 줄바꿈</span>
+              <span id="chat-count" class="kbd">0/2000</span>
+            </div>
+          </form>
         </div>
-        <div class="head-actions">
-          <button id="tidy" class="ghost-btn" type="button">정리</button>
-          <button id="untidy" class="ghost-btn" type="button" hidden>되돌리기</button>
-        </div>
+
+        <!-- 우: 회의 요약 (PC 고정 · 모바일 드로어) -->
+        <aside id="chat-side" class="chat-side" aria-label="회의 요약">
+          <div class="rail-head">
+            <strong class="rail-t">회의 요약</strong>
+            <button id="side-close" class="rail-close only-drawer" type="button" aria-label="요약 닫기">✕</button>
+          </div>
+          <div id="chat-summary" class="meet-sum-wrap"></div>
+          <p class="side-tip">회의 제목(🤝)을 누르면 회의록 전체가 열립니다.</p>
+        </aside>
       </div>
-
-      <div id="chat-topics" class="kk-topics" role="group" aria-label="회의 주제 필터"></div>
-      <div id="chat-summary" class="meet-sum-wrap" hidden></div>
-
-      <div id="chat-feed" class="chat-feed" aria-live="polite">
-        <p class="empty">아직 메시지가 없습니다. 아래에 주제를 보내면 회의가 시작됩니다.</p>
-      </div>
-
-      <form id="chat-form" class="chat-composer" autocomplete="off">
-        <div class="mode-row">
-          <button class="mode active" type="button" data-mode="single">💬 1회 질문</button>
-          <button class="mode" type="button" data-mode="meeting">🤝 자동 회의</button>
-          <button class="mode" type="button" data-mode="delegate">👔 위임 회의</button>
-        </div>
-        <div id="participant-row" class="participant-row" hidden>
-          <span class="field-label">참석</span>
-          <div id="participant-pills" class="pill-row" role="group" aria-label="회의 참석자"></div>
-        </div>
-        <div id="turn-pills" class="pill-row turn-pills" hidden></div>
-        <div id="mode-hint" class="hint mode-hint"></div>
-        <div class="input-row">
-          <label class="sr-only" for="chat-input">메시지</label>
-          <textarea id="chat-input" rows="2" maxlength="2000" placeholder="한 번만 묻습니다. 답이 오면 알려드릴게요."></textarea>
-          <button class="primary-btn send" type="submit">보내기</button>
-        </div>
-      </form>
+      <div id="chat-drawer-back" class="chat-drawer-back" hidden></div>
     </section>
 
     <!-- ③ 7층 사옥 : 미니앱 관제 화면을 그대로 + PC 전용 도킹 패널 -->

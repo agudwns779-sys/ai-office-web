@@ -19,30 +19,48 @@
 
   /* ── /api/agents 를 못 받아도 화면이 서도록 두는 사본 ── */
   var FALLBACK_AGENTS = [
-    { id: "agent-room", name: "메타 뮤즈", emoji: "🎭", role: "상품 기획·디자인·콘텐츠", title: "크리에이티브 디렉터 (CD)", rank: "lead", rank_label: "팀장", duty: "인스타 캐러셀·하트토끼 디자인", color: "#e6e0fb", ink: "#453a86", border: "#d3c9f6", order: 10, mode: "polling", meeting: true, aliases: ["web"] },
-    { id: "pickle", name: "피클", emoji: "🥒", role: "업무 배분·조율·취합", title: "총괄 관리자 (COO)", rank: "coo", rank_label: "총괄관리자", duty: "부서 배분·일정·크몽/리틀리 총괄", color: "#d5f3e4", ink: "#0f5c41", border: "#b9e6d1", order: 20, mode: "polling", meeting: true, aliases: [] },
-    { id: "gemini", name: "제미나이", emoji: "✨", role: "시장분석·데이터 검증", title: "전략기획실장 (CSO)", rank: "lead", rank_label: "팀장", duty: "사업 전략·시장 데이터 검증", color: "#dbe9fd", ink: "#23407d", border: "#bcd4f5", order: 30, mode: "auto", meeting: true, aliases: [] },
-    { id: "claude", name: "클로드", emoji: "✍️", role: "카피·문서·코드 검수", title: "수석 카피·품질팀장 (QA)", rank: "lead", rank_label: "팀장", duty: "전자책·엑셀 QA 검수·CS 응대 매뉴얼", color: "#fdebc8", ink: "#7a4a06", border: "#f6d79b", order: 40, mode: "auto", meeting: true, aliases: [] },
-    { id: "trend-hunter", name: "트렌드 헌터", emoji: "🔍", role: "실시간 이슈·공모전", title: "리서치 팀장", rank: "lead", rank_label: "팀장", duty: "경쟁가·숏츠/스레드 트렌드 조사", color: "#cdf3fa", ink: "#05505f", border: "#a5e7f2", order: 50, mode: "auto", meeting: true, aliases: [] },
-    { id: "quant-cfo", name: "퀀트 재무이사", emoji: "📈", role: "정산·세무 검산", title: "재무·정산 본부장 (CFO)", rank: "lead", rank_label: "팀장", duty: "수수료·실수령액·세무·월 100만 목표 검산", color: "#cdefe0", ink: "#065f46", border: "#6ee7b7", order: 60, mode: "auto", meeting: true, aliases: [] },
-    { id: "viral-marketer", name: "바이럴 마케터", emoji: "📣", role: "훅·전환율", title: "그로스 마케팅 팀장 (CMO)", rank: "lead", rank_label: "팀장", duty: "숏츠·릴스 대본·첫 줄 훅 제작", color: "#fbdceb", ink: "#8a1352", border: "#f6bcd8", order: 70, mode: "auto", meeting: true, aliases: [] }
+    { id: "agent-room", name: "메타 뮤즈", emoji: "🎭", role: "상품 기획·디자인·콘텐츠", title: "크리에이티브 디렉터 (CD)", rank: "lead", rank_label: "팀장", duty: "시각 디자인 총괄 — 인스타 캐러셀·릴스 썸네일·상세페이지 시안 (상품 기획은 아이디어 팀장, 카피는 바이럴 마케터, 인쇄·PDF 조판은 편집 디자이너)", floor: 5, color: "#e6e0fb", ink: "#453a86", border: "#d3c9f6", order: 10, mode: "polling", meeting: true, aliases: ["web"] },
+    { id: "pickle", name: "피클", emoji: "🥒", role: "업무 배분·조율·취합", title: "총괄 관리자 (COO)", rank: "coo", rank_label: "총괄관리자", duty: "대표 직속 관리자 — 업무 배분·조율·취합, 팀장 보고 정리", floor: 6, color: "#d5f3e4", ink: "#0f5c41", border: "#b9e6d1", order: 20, mode: "polling", meeting: true, aliases: [] },
+    { id: "deputy", name: "한결", emoji: "🛡️", role: "부재중 직무대행·총괄 부비서", title: "부재중 직무대행 · 총괄 부비서", rank: "lead", rank_label: "부비서", duty: "대표님·피클(COO) 부재중에 지시를 접수·배분하고, 긴급 보고·일정·승인 대기 건을 정리해 복귀 후 한 번에 보고한다", floor: 7, color: "#e3efe9", ink: "#0d5545", border: "#c0dfd2", order: 22, mode: "auto", meeting: true, aliases: ["대행", "부비서"] },
+    { id: "secretary", name: "서연", emoji: "📋", role: "대표실 일정·결재 브리핑", title: "대표실 전담 비서 (EA)", rank: "lead", rank_label: "팀장", duty: "대표님 일정·결재 안건 브리핑, 보고서 사전 요약 및 회의 조율", floor: 7, color: "#e9eef7", ink: "#263a5c", border: "#c8d4e8", order: 25, mode: "auto", meeting: true, aliases: [] },
+    { id: "gemini", name: "제미나이", emoji: "✨", role: "시장분석·데이터 검증", title: "전략기획실장 (CSO)", rank: "lead", rank_label: "팀장", duty: "전략 판정 — 시장 규모·경쟁 구도·가격대로 제안이 되는지 숫자 검증 (원자료 수집은 트렌드 헌터, 손익 계산은 퀀트 재무이사)", floor: 6, color: "#dbe9fd", ink: "#23407d", border: "#bcd4f5", order: 30, mode: "auto", meeting: true, aliases: [] },
+    { id: "claude", name: "클로드", emoji: "✍️", role: "카피·문서·코드 검수", title: "수석 카피·품질팀장 (QA)", rank: "lead", rank_label: "팀장", duty: "최종 품질(QA) 단일 창구 — 상세페이지 카피·공식 문서(경위서)·코드 검수, 통과한 것만 출고", floor: 4, color: "#fdebc8", ink: "#7a4a06", border: "#f6d79b", order: 40, mode: "auto", meeting: true, aliases: [] },
+    { id: "trend-hunter", name: "트렌드 헌터", emoji: "🔍", role: "실시간 이슈·공모전 발굴", title: "리서치 팀장", rank: "lead", rank_label: "팀장", duty: "수집 담당 — 경쟁사 가격·스레드 키워드·공모전·체험단·실시간 이슈를 출처까지 모아 전달 (해석·전략 판정은 제미나이)", floor: 2, color: "#cdf3fa", ink: "#05505f", border: "#a5e7f2", order: 50, mode: "auto", meeting: true, aliases: [] },
+    { id: "quant-cfo", name: "퀀트 재무이사", emoji: "📈", role: "매출·트래픽·전환율·가격 최적화", title: "재무·투자 본부장 (CFO)", rank: "lead", rank_label: "팀장", duty: "수익 검산 담당 — 플랫폼 수수료·실수령액·순이익 계산, 가격·묶음·할인 최적화 (세무·신고 기준은 세무·정산 매니저 담당)", floor: 2, color: "#cdefe0", ink: "#065f46", border: "#6ee7b7", order: 60, mode: "auto", meeting: true, aliases: [] },
+    { id: "viral-marketer", name: "바이럴 마케터", emoji: "📣", role: "훅·전환율", title: "그로스 마케팅 팀장 (CMO)", rank: "lead", rank_label: "팀장", duty: "릴스·스레드 첫 줄 훅과 본문 카피 작성, 크몽·리틀리 상세 문구 (전환율 수치 분석은 성과 매니저, 고객 응대는 소통 매니저·안내데스크)", floor: 5, color: "#fbdceb", ink: "#8a1352", border: "#f6bcd8", order: 70, mode: "auto", meeting: true, aliases: [] },
+    { id: "shorts-pd", name: "숏츠 영상PD", emoji: "🎬", role: "숏츠·릴스 영상 제작", title: "영상제작 PD", rank: "lead", rank_label: "팀장", duty: "15초 컷 편집 담당 — 컷리스트·자막·CapCut/Vrew 편집 설계 (대사·훅 카피는 바이럴 마케터, 썸네일 디자인은 메타 뮤즈)", floor: 5, color: "#ffe1d2", ink: "#8a3b16", border: "#f9c6ab", order: 80, mode: "auto", meeting: true, aliases: [] },
+    { id: "cs-desk", name: "하나", emoji: "🙋‍♀️", role: "구매 문의·파일 재발송·방문자 안내", title: "안내데스크 매니저 (CS)", rank: "lead", rank_label: "팀장", duty: "구매 문의·환불·파일 재발송 단일 창구(리틀리·크몽·인스타·스레드) (SNS 댓글·DM 소통은 소통 매니저, 결제·배송 확정은 대표님 확인 후)", floor: 1, color: "#d3f6e8", ink: "#04624b", border: "#9fe4cd", order: 90, mode: "auto", meeting: true, aliases: [] },
+    { id: "security", name: "보안팀장", emoji: "🛡️", role: "출입·계정·자료 보안", title: "사옥·계정 보안팀장 (SEC)", rank: "lead", rank_label: "팀장", duty: "계정 2단계 인증·출입·자료 권한 점검, 의심 메일·피싱·사칭 링크 판별(사고 징후는 즉시 보고)", floor: 1, color: "#dde7f6", ink: "#1f3a63", border: "#c1d3ea", order: 95, mode: "auto", meeting: true, aliases: [] },
+    { id: "qa-ops", name: "태준", emoji: "🔧", role: "시스템 유지관리 · QA 관리자", title: "시스템 유지관리 · QA 관리자", rank: "lead", rank_label: "팀장", duty: "대시보드·릴레이·사옥 화면의 오류 점검과 배포 후 검수, 직원·계정·데이터 정합성 확인을 맡는다(보안 점검은 보안팀장)", floor: 1, color: "#dfe9f2", ink: "#1b4a66", border: "#c0d5e6", order: 97, mode: "auto", meeting: true, aliases: ["QA", "태준"] },
+    { id: "emoticon-pd", name: "디자인 수석", emoji: "🎨", role: "브랜드·템플릿·캐릭터 디자인 총괄", title: "수석 디자이너 · 브랜드·템플릿·캐릭터 총괄", rank: "lead", rank_label: "팀장", duty: "디자인 총괄 — 브랜드 아이덴티티·상품 템플릿·캐릭터(하트토끼 포함) 시안을 잡고, 굿즈·모션·PDF 작업의 기준을 세운다", floor: 3, color: "#ded8f9", ink: "#3a2a86", border: "#c6bcf2", order: 100, mode: "auto", meeting: true, aliases: ["토끼PD", "디자인수석", "수석디자이너"] },
+    { id: "tax-mgr", name: "세무·정산 매니저", emoji: "🧾", role: "세무 안전선·신고 기준 관리", title: "정산·세무팀장 (TAX)", rank: "lead", rank_label: "팀장", duty: "크몽·리틀리 정산 대조, 월 목표 100만 원·연 1,900만 원 세무 안전선 트래킹, 건강보험료 소득월액·종합소득세·간이과세·원천징수 기준 전담 관리", floor: 2, color: "#e2e8f4", ink: "#2a3550", border: "#c3cee2", order: 110, mode: "auto", meeting: true, aliases: [] },
+    { id: "idea-lead", name: "아이디어 팀장", emoji: "💡", role: "니치 시장 발굴·신상품 선제 기획", title: "신사업 기획실장", rank: "lead", rank_label: "팀장", duty: "신상품 기획 — 매일 돈 되는 니치 시장·계절/제도 트렌드를 발굴하고, 상품명·가격대·구성안까지 프로토타입으로 올린다(디자인 실행은 메타 뮤즈, 등록은 크몽·리틀리 매니저)", floor: 6, color: "#fff3cd", ink: "#6b4a04", border: "#f4dd9b", order: 120, mode: "auto", meeting: true, aliases: [] },
+    { id: "legal-mgr", name: "법무·리스크 매니저", emoji: "⚖️", role: "법적 리스크 사전 검수", title: "법무·컴플라이언스 팀장", rank: "lead", rank_label: "팀장", duty: "저작권·상표권·초상권·플랫폼 약관(크몽·리틀리·인스타·카카오)·개인정보·법적 면책 고지를 상품·콘텐츠 출고 전에 사전 검수", floor: 2, color: "#e8e6f6", ink: "#332a63", border: "#cdc7ea", order: 130, mode: "auto", meeting: true, aliases: [] },
+    { id: "kpi", name: "성과 매니저", emoji: "📊", role: "KPI·매출 분석", title: "KPI·매출 분석 매니저 (DATA)", rank: "lead", rank_label: "팀장", duty: "수치 분석 담당 — 일간·주간 매출/전환율·피크 시간대 분석, PDCA 요약, 목표 달성률 추적 (원장·세무 계산은 세무·정산 매니저, 표 템플릿은 엑셀 팀장)", floor: 6, color: "#d7ecff", ink: "#0f3f66", border: "#b3d8f7", order: 140, mode: "auto", meeting: true, aliases: [] },
+    { id: "community", name: "소통 매니저", emoji: "💬", role: "커뮤니티·댓글 소통", title: "커뮤니티·댓글 소통 매니저 (COMM)", rank: "lead", rank_label: "팀장", duty: "SNS 소통 담당 — 인스타·스레드 댓글/DM 응대, 팔로우·저장 유입 관리, 자동 DM 퍼널 (구매 문의·환불 확정은 1층 안내데스크 하나, 카피 톤은 바이럴 마케터)", floor: 5, color: "#ffe4ef", ink: "#7d1040", border: "#fac3d9", order: 150, mode: "auto", meeting: true, aliases: [] },
+    { id: "excel", name: "엑셀 팀장", emoji: "🧮", role: "엑셀·자동화 설계", title: "엑셀·자동화 엔지니어 (DEV)", rank: "lead", rank_label: "팀장", duty: "템플릿 담당 — 엑셀 수식·자동화 대시보드·가계부/정산 시트 설계와 오류 검증 (수치 해석·보고는 성과 매니저, 세무 기준은 세무·정산 매니저)", floor: 4, color: "#dff5e3", ink: "#0f5730", border: "#b6e6c1", order: 160, mode: "auto", meeting: true, aliases: [] },
+    { id: "ebook", name: "편집 디자이너", emoji: "📖", role: "전자책·PDF 편집", title: "전자책·PDF 편집 디자이너 (PUB)", rank: "lead", rank_label: "팀장", duty: "PDF 조판 담당 — 전자책 PDF·인쇄팩·가이드북·상세페이지 이미지 제작 (상품 등록·심사는 크몽 매니저, 원고 최종 검수는 클로드)", floor: 4, color: "#f3e6d3", ink: "#5f3b14", border: "#e2caa9", order: 170, mode: "auto", meeting: true, aliases: [] },
+    { id: "kmong", name: "크몽 매니저", emoji: "🛒", role: "크몽 등록·심사", title: "크몽 등록·심사 매니저 (KMONG)", rank: "lead", rank_label: "팀장", duty: "크몽 등록·심사 담당 — 상품 등록, 반려 대응·문구 수정, 썸네일·키워드 SEO (썸네일 디자인은 메타 뮤즈, 문구 최종 검수는 클로드)", floor: 4, color: "#ffe8d6", ink: "#7a3a06", border: "#f8caa4", order: 180, mode: "auto", meeting: true, aliases: [] },
+    { id: "goods", name: "굿즈 디자이너", emoji: "🎀", role: "굿즈·스티커 디자인", title: "굿즈·스티커 디자이너 (GOODS)", rank: "lead", rank_label: "팀장", duty: "디자인 담당 — 굿노트 스티커·디지털 문구·탁상달력·캐릭터 굿즈 시안 제작 (파일 등록·자동발송은 리틀리 매니저, PDF 조판은 편집 디자이너)", floor: 3, color: "#ffe0f0", ink: "#80134d", border: "#f9bfd9", order: 190, mode: "auto", meeting: true, aliases: [] },
+    { id: "littly", name: "리틀리 매니저", emoji: "🛍️", role: "리틀리 스토어 운영", title: "리틀리·스토어 운영 매니저 (STORE)", rank: "lead", rank_label: "팀장", duty: "리틀리 등록·운영 담당 — 상품 등록, 자동발송·결제 모달 검수, 링크 전환 최적화 (상품 디자인은 굿즈 디자이너, 전환율 수치 분석은 성과 매니저)", floor: 3, color: "#d8f2f0", ink: "#0d5350", border: "#aee4e0", order: 200, mode: "auto", meeting: true, aliases: [] },
+    { id: "motion", name: "모션 PD", emoji: "🎞️", role: "움티콘·모션 제작", title: "움티콘·모션 애니메이터 (MOTION)", rank: "lead", rank_label: "팀장", duty: "움직이는 이모티콘(움티콘) 24종 프레임·애니메이션·투명 PNG 제작", floor: 3, color: "#e7e1ff", ink: "#3a2a86", border: "#cbc0fb", order: 210, mode: "auto", meeting: true, aliases: [] },
   ];
   var FALLBACK_DEFAULTS = {
     target: "agent-room",
     participants: ["agent-room", "pickle"],
     coo: "pickle",
-    coo_participants: ["pickle", "agent-room", "gemini", "claude", "trend-hunter", "quant-cfo", "viral-marketer"]
+    coo_participants: ["pickle", "deputy", "agent-room", "secretary", "qa-ops", "gemini", "claude", "trend-hunter", "quant-cfo", "viral-marketer", "shorts-pd", "cs-desk", "security", "emoticon-pd", "tax-mgr", "idea-lead", "legal-mgr", "kpi", "community", "excel", "ebook", "kmong", "goods", "littly", "motion"]
   };
 
   /* ── 사옥 도면 (층 → 부서 → 직원). 목록에 없는 신규 직원은 '신규 입주 데스크' 로 자동 표시 ── */
   var OFFICE_FLOORS = [
-    { floor: 7, name: "대표실 & 스카이 라운지", icon: "👑", people: [], ceo: true, role: "4대 사업 최종 의사결정" },
-    { floor: 6, name: "총괄관리본부 · 전략회의실", icon: "👔", people: ["pickle", "gemini"], role: "배분·일정·전략 검증" },
-    { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "viral-marketer", "shorts-pd"], role: "릴스·카드뉴스·컷편집" },
-    { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude"], role: "전자책·엑셀 QA" },
-    { floor: 3, name: "리틀리 굿즈 · 카카오 이모티콘 연구소", icon: "🐰", people: ["emoticon-pd", "agent-room"], role: "굿즈·이모티콘·자동발송" },
-    { floor: 2, name: "시장 리서치 & 정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo"], role: "경쟁가·CS·정산" },
-    { floor: 1, name: "웰컴 로비 & 크리에이터 라운지", icon: "🚪", people: ["cs-desk", "security"], lobby: true }
+    { floor: 7, name: "대표실 & 스카이 라운지", icon: "👑", people: ["secretary", "deputy"], ceo: true, role: "4대 사업 최종 의사결정" },
+    { floor: 6, name: "총괄관리본부 · 전략회의실", icon: "👔", people: ["pickle", "gemini", "idea-lead", "kpi"], role: "배분·일정·전략 검증" },
+    { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "viral-marketer", "shorts-pd", "community"], role: "릴스·카드뉴스·컷편집" },
+    { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude", "excel", "ebook", "kmong"], role: "전자책·엑셀 QA" },
+    { floor: 3, name: "리틀리 굿즈 · 디자인 스튜디오", icon: "🎨", people: ["emoticon-pd", "goods", "littly", "motion"], role: "브랜드·캐릭터·굿즈 디자인" },
+    { floor: 2, name: "시장 리서치 & 정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo", "tax-mgr", "legal-mgr"], role: "경쟁가·CS·정산" },
+    { floor: 1, name: "웰컴 로비 & 크리에이터 라운지", icon: "🚪", people: ["cs-desk", "security", "qa-ops"], lobby: true }
   ];
   var OF_ROLE = {
     "security": "1층 출입 통제 · 계정·자료 보안",
@@ -55,7 +73,21 @@
     "trend-hunter": "경쟁가·숏츠/스레드 트렌드 조사",
     "quant-cfo": "수수료·실수령액·세무·월 100만 검산",
     "cs-desk": "구매 문의·파일 재발송·방문자 안내 (1층 안내데스크)",
-    "emoticon-pd": "카카오 이모티콘 스튜디오 전담 — 「하트토끼의 하루」"
+    "emoticon-pd": "브랜드·템플릿·캐릭터 디자인 총괄",
+    "secretary": "대표실 일정·결재 브리핑",
+    "deputy": "부재중 직무대행 — 지시 접수·배분·긴급 보고",
+    "qa-ops": "시스템 유지관리·배포 검수·오류 점검",
+    "idea-lead": "니치 시장 발굴·신상품 기획",
+    "kpi": "KPI·매출 분석·PDCA",
+    "community": "SNS 댓글·DM 소통",
+    "excel": "엑셀 수식·자동화 대시보드",
+    "ebook": "전자책 PDF·인쇄팩 조판",
+    "kmong": "크몽 등록·심사·SEO",
+    "goods": "굿노트 스티커·굿즈 시안",
+    "littly": "리틀리 등록·자동발송 검수",
+    "motion": "움티콘 프레임·애니메이션",
+    "tax-mgr": "정산 대조·세무 안전선 트래킹",
+    "legal-mgr": "저작권·약관·개인정보 검수"
   };
   var RANK_WEIGHT = { coo: 1, lead: 2, ceo: 0 };
 
@@ -92,9 +124,15 @@
     orderTimer: null,
     feedTimer: null,
     tidy: false,
+    feedCount: 0,
     sending: false,
     booted: false,
-    agentsLoaded: false
+    agentsLoaded: false,
+    unseen: 0,
+    atBottom: true,
+    railFilter: "",
+    summaryCollapsed: false,
+    drawer: ""
   };
 
   function $(id) { return document.getElementById(id); }
@@ -144,7 +182,12 @@
 
   function shortTitle(agent) {
     var title = String((agent && agent.title) || "");
-    return title.split("(")[0].trim() || (agent && agent.role) || "";
+    var head = title.split("(")[0].trim();
+    if (head.indexOf(" · ") !== -1) {
+      var first = head.split(" · ")[0].trim();
+      if (first.length >= 2) head = first;
+    }
+    return head || (agent && agent.role) || "";
   }
 
   /* ────────────────────────────── 직원(에이전트) ────────────────────────────── */
@@ -163,6 +206,7 @@
       color: String(agent.color || "#e6e0fb"),
       ink: String(agent.ink || "#453a86"),
       border: String(agent.border || "#d3c9f6"),
+      floor: Number(agent.floor || 0),
       order: Number(agent.order || 100),
       mode: String(agent.mode || "polling"),
       meeting: agent.meeting !== false,
@@ -209,9 +253,14 @@
 
     renderLoginChips();
     renderTargets();
+    renderTargetSelect();
+    renderRail();
+    renderQuickChips();
     renderParticipants();
     renderTurns();
     renderOffice();
+    var sub = $("chat-sub");
+    if (sub) sub.textContent = "AI 직원 " + state.agents.length + "명 · 새 답변이 오면 바로 붙습니다";
   }
 
   function loadAgents() {
@@ -465,13 +514,16 @@
     var box = $("login-chips");
     if (!box) return;
     box.innerHTML = "";
-    state.agents.slice(0, 7).forEach(function (agent) {
+    var shown = state.agents.slice(0, 8);
+    var rest = state.agents.length - shown.length;
+    shown.forEach(function (agent) {
       var chip = el("span", "chip chip-agent", agent.emoji + " " + agent.name);
       chip.style.background = agent.color;
       chip.style.color = agent.ink;
       chip.style.borderColor = agent.border;
       box.appendChild(chip);
     });
+    if (rest > 0) box.appendChild(el("span", "chip chip-more", "+" + rest + "명 더"));
   }
 
   /* ────────────────────────────── 앱 진입 ────────────────────────────── */
@@ -530,9 +582,19 @@
       refreshOrderLog();
       state.orderTimer = setInterval(refreshOrderLog, ORDER_POLL_MS);
     } else {
-      syncFeed();
-      state.feedTimer = setInterval(syncFeed, FEED_SYNC_MS);
+      syncFeed().then(scheduleFeedSync);
     }
+    if (tab !== "chat") closeDrawer();
+  }
+
+  /* 채팅방은 답변 대기 중이면 4초, 아니면 18초 간격으로 새 답변을 확인한다 */
+  function scheduleFeedSync() {
+    if (state.feedTimer) { clearTimeout(state.feedTimer); state.feedTimer = null; }
+    if (!state.session || state.tab !== "chat") return;
+    var pending = state.feed.some(function (item) { return item.status !== "done"; });
+    state.feedTimer = setTimeout(function () {
+      syncFeed().then(scheduleFeedSync);
+    }, pending ? 4000 : 18000);
   }
 
   function stopTimers() {
@@ -578,6 +640,13 @@
         ? "피클(총괄관리자)이 팀별 업무로 쪼개 배분하고, 회의 결과를 취합합니다."
         : agent.name + "(" + shortTitle(agent) + ")에게 한 번 묻습니다. 답이 오면 알려드릴게요.";
     }
+    var sel = $("chat-target");
+    if (sel && state.agentById[state.target] && sel.value !== state.target) sel.value = state.target;
+    var ico = $("target-pick-emoji");
+    var nm = $("target-pick-name");
+    if (ico) { ico.textContent = agent.emoji; ico.style.background = agent.color; ico.style.color = agent.ink; }
+    if (nm) nm.textContent = agent.name;
+    if (state.agents.length) renderRail();
   }
 
   function setOrderStatus(text, kind) {
@@ -653,7 +722,8 @@
       var parsed = messageOf(item);
       card.appendChild(el("div", "q", parsed.text));
       if (item.status === "done" && item.reply) {
-        var answer = el("div", "a", item.reply);
+        var answer = el("div", "a mdbox");
+        answer.innerHTML = mdBlocks(item.reply);
         answer.style.background = agent.color;
         answer.style.color = agent.ink;
         answer.style.borderColor = agent.border;
@@ -671,6 +741,7 @@
     setDot("busy");
     return api("/api/agent-chat/feed?limit=100").then(function (data) {
       state.feed = (data && data.items) || [];
+      state.feedCount = state.feed.length;
       var sig = feedSignature();
       if (sig !== state.orderSig) {
         state.orderSig = sig;
@@ -735,7 +806,24 @@
   }
 
   function defaultTurns(count) {
-    return count <= 2 ? 4 : count;
+    return count <= 2 ? 4 : Math.min(MAX_TURN, count);
+  }
+
+  function toggleParticipant(id) {
+    if (!state.agentById[id]) return false;
+    var index = state.participants.indexOf(id);
+    if (index === -1) {
+      state.participants.push(id);
+    } else if (state.participants.length > 2) {
+      state.participants.splice(index, 1);
+    } else {
+      toast("회의는 참석자가 2명 이상이어야 합니다.", true);
+      return false;
+    }
+    state.turns = defaultTurns(participantCount());
+    applyMode();
+    savePrefs();
+    return true;
   }
 
   function renderParticipants() {
@@ -781,25 +869,29 @@
     var multi = state.mode !== "single";
     $("participant-row").hidden = !multi;
     $("turn-pills").hidden = !multi;
+    var pick = $("target-pick");
+    if (pick) pick.hidden = multi;
     renderParticipants();
     renderTurns();
 
     var count = participantCount();
     var hint = $("mode-hint");
     if (state.mode === "single") {
-      hint.textContent = "고른 대상 한 명에게 한 번 묻습니다.";
+      hint.textContent = "고른 직원에게 한 번 묻습니다 · @이름 으로 받는 사람을 바꿀 수 있어요.";
     } else if (state.mode === "delegate") {
       hint.textContent = "총괄관리자(피클)가 먼저 열고, 고른 팀장들이 이어서 답합니다 · " + count + "명";
     } else {
       hint.textContent = "고른 순서대로 돌아가며 답합니다 · " + count + "명";
     }
     $("chat-input").placeholder = state.mode === "single"
-      ? "한 번만 묻습니다. 답이 오면 알려드릴게요."
-      : "주제를 던지면 " + state.turns + "턴 동안 " + count + "명이 이어서 답합니다.";
+      ? "지시할 내용을 쓰세요…"
+      : "회의 주제를 쓰세요 · " + state.turns + "턴 · " + count + "명";
     applyTarget();
   }
 
   /* ── 카톡형 말풍선 (채팅방 · 사옥 도킹 · 회의록 창이 함께 쓴다) ── */
+  var ME_AGENT = { id: "me", name: "손형준 대표", emoji: "👑", rank: "ceo", rankLabel: "대표", title: "대표 (CEO)", color: "#fee500", ink: "#191919", border: "#e6d000" };
+
   function hexA(hex, a) {
     var h = String(hex || "#8fa1ba").replace("#", "");
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
@@ -819,54 +911,254 @@
     if (date === y + "-" + mo + "-" + d) return "오늘 " + date;
     return date;
   }
-  function kkAvatar(agent) {
-    var s = el("span", "kkav");
-    s.textContent = agent.emoji || "🤖";
-    s.style.background = agent.color;
-    s.style.color = agent.ink;
-    s.style.borderColor = agent.border;
+
+  /* ── 말풍선 속 마크다운 ──────────────────────────────────────
+     AI 답변은 마크다운을 섞어 보낸다. 먼저 전부 escape 하고, 코드·링크는
+     자리표시자로 빼 둔 뒤 볼드·기울임만 적용해 안전하게 되돌린다. */
+  var MD_HOLD = "\u0001";
+  function mdInline(raw) {
+    var hold = [];
+    function keep(html) { hold.push(html); return MD_HOLD + (hold.length - 1) + MD_HOLD; }
+    var s = esc(raw);
+    s = s.replace(/`([^`\n]+)`/g, function (all, code) { return keep('<code class="md-code">' + code + '</code>'); });
+    s = s.replace(/\[([^\]\n]{1,140})\]\((https?:[^\s)]+)\)/g, function (all, label, url) {
+      return keep('<a class="md-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>');
+    });
+    s = s.replace(/(^|[\s>])(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])/g, function (all, pre, url) {
+      return pre + keep('<a class="md-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>');
+    });
+    s = s.replace(/\*\*([^*\n]{1,600})\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[\s(])\*([^*\n]{1,90})\*(?=[\s).,!?:]|$)/g, "$1<em>$2</em>");
+    s = s.replace(/(^|[\s(])_([^_\n]{1,90})_(?=[\s).,!?:]|$)/g, "$1<em>$2</em>");
+    return s.replace(/\u0001(\d+)\u0001/g, function (all, i) { return hold[Number(i)]; });
+  }
+
+  function mdSplitRow(line) {
+    var t = String(line).trim().replace(/^\|/, "").replace(/\|$/, "");
+    return t.split("|").map(function (c) { return c.trim(); });
+  }
+  function mdIsTableSep(line) {
+    return /\|/.test(line) && /^[\s|:\-]+$/.test(line) && /-{2,}/.test(line);
+  }
+  function mdListMatch(line) {
+    var m = String(line).match(/^(\s*)([-*•]|\d+[.)])\s+(.*)$/);
+    if (!m) return null;
+    return { ordered: /\d/.test(m[2]), text: m[3] };
+  }
+  function mdStartsBlock(line) {
+    if (/^\s*```/.test(line)) return true;
+    if (/^#{1,4}\s+/.test(line)) return true;
+    if (/^\s*>\s?/.test(line)) return true;
+    if (/^\s*([-*_])\1{2,}\s*$/.test(line)) return true;
+    if (mdListMatch(line)) return true;
+    if (String(line).trim().charAt(0) === "|") return true;
+    return false;
+  }
+  function mdTable(head, rows) {
+    var labels = head.map(function (c) { return esc(mdPlain(c)); });
+    var h = head.map(function (c) { return "<th>" + mdInline(c) + "</th>"; }).join("");
+    var body = rows.map(function (r) {
+      var cells = [];
+      for (var k = 0; k < head.length; k += 1) {
+        cells.push('<td data-h="' + labels[k] + '">' + mdInline(r[k] === undefined ? "" : r[k]) + "</td>");
+      }
+      return "<tr>" + cells.join("") + "</tr>";
+    }).join("");
+    return '<div class="md-table-wrap"><table class="md-table"><thead><tr>' + h + "</tr></thead><tbody>" + body + "</tbody></table></div>";
+  }
+  function mdBlocks(raw) {
+    var lines = String(raw == null ? "" : raw).replace(/\r\n?/g, "\n").split("\n");
+    var out = [], i = 0;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (!line.trim()) { i += 1; continue; }
+      var fence = line.match(/^\s*```+\s*([\w+#.-]*)\s*$/);
+      if (fence) {
+        var lang = fence[1] || "";
+        var code = [];
+        i += 1;
+        while (i < lines.length && !/^\s*```+\s*$/.test(lines[i])) { code.push(lines[i]); i += 1; }
+        i += 1;
+        out.push('<div class="md-codeblock">' + (lang ? '<span class="md-lang">' + esc(lang) + "</span>" : "") +
+          '<pre class="md-pre"><code>' + esc(code.join("\n")) + "</code></pre></div>");
+        continue;
+      }
+      if (line.trim().charAt(0) === "|" && i + 1 < lines.length && mdIsTableSep(lines[i + 1])) {
+        var head = mdSplitRow(line);
+        i += 2;
+        var rows = [];
+        while (i < lines.length && lines[i].trim() && /\|/.test(lines[i])) { rows.push(mdSplitRow(lines[i])); i += 1; }
+        out.push(mdTable(head, rows));
+        continue;
+      }
+      var heading = line.match(/^(#{1,4})\s+(.*)$/);
+      if (heading) {
+        out.push('<p class="md-h l' + heading[1].length + '">' + mdInline(heading[2]) + "</p>");
+        i += 1;
+        continue;
+      }
+      if (/^\s*([-*_])\1{2,}\s*$/.test(line)) { out.push('<hr class="md-hr" />'); i += 1; continue; }
+      if (/^\s*>\s?/.test(line)) {
+        var quote = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) { quote.push(lines[i].replace(/^\s*>\s?/, "")); i += 1; }
+        out.push('<blockquote class="md-quote">' + quote.map(mdInline).join("<br />") + "</blockquote>");
+        continue;
+      }
+      var item = mdListMatch(line);
+      if (item) {
+        var ordered = item.ordered, items = [];
+        while (i < lines.length) {
+          var cur = mdListMatch(lines[i]);
+          if (!cur || cur.ordered !== ordered) break;
+          var check = cur.text.match(/^\[( |x|X)\]\s*(.*)$/);
+          if (check) items.push({ check: check[1].toLowerCase() === "x", text: check[2] });
+          else items.push({ text: cur.text });
+          i += 1;
+        }
+        var lis = items.map(function (it) {
+          if (it.check === undefined) return "<li>" + mdInline(it.text) + "</li>";
+          return '<li class="md-check' + (it.check ? " on" : "") + '"><span class="md-box"></span>' + mdInline(it.text) + "</li>";
+        }).join("");
+        out.push(ordered ? '<ol class="md-ol">' + lis + "</ol>" : '<ul class="md-ul">' + lis + "</ul>");
+        continue;
+      }
+      var para = [];
+      while (i < lines.length && lines[i].trim() && !mdStartsBlock(lines[i])) { para.push(lines[i]); i += 1; }
+      if (!para.length) { para.push(lines[i]); i += 1; }
+      out.push('<p class="md-p">' + para.map(mdInline).join("\n") + "</p>");
+    }
+    return out.join("");
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) { return false; }
+  }
+  function copyText(text, btn) {
+    function done(ok) {
+      if (btn) {
+        btn.textContent = ok ? "복사됨" : "복사 실패";
+        btn.classList.toggle("ok", ok);
+        setTimeout(function () { btn.textContent = "복사"; btn.classList.remove("ok"); }, 1600);
+      }
+      toast(ok ? "복사했습니다." : "복사하지 못했습니다. 길게 눌러 선택해 주세요.", !ok);
+    }
+    var value = String(text == null ? "" : text);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(function () { done(true); }).catch(function () { done(fallbackCopy(value)); });
+    } else {
+      done(fallbackCopy(value));
+    }
+  }
+
+  function autoGrow(ta) {
+    if (!ta) return;
+    var max = Math.max(120, Math.round(window.innerHeight * 0.32));
+    ta.style.height = "auto";
+    var next = ta.scrollHeight + 2;
+    ta.style.height = Math.min(next, max) + "px";
+    ta.style.overflowY = next > max ? "auto" : "hidden";
+  }
+
+  function kkAvatar(agent, cls) {
+    var s = el("span", "kkav" + (cls ? " " + cls : ""));
+    s.textContent = (agent && agent.emoji) || "🤖";
+    if (agent && agent.color) s.style.background = agent.color;
+    if (agent && agent.ink) s.style.color = agent.ink;
+    if (agent && agent.border) s.style.borderColor = agent.border;
     s.setAttribute("aria-hidden", "true");
+    if (agent && agent.id && agent.id !== "me") s.setAttribute("data-pick-agent", agent.id);
     return s;
   }
-  function kkMeta(at, read, turn, total) {
+  function kkMeta(at, read) {
     var m = el("span", "kkmeta");
     if (at) m.appendChild(el("span", "t", at));
     if (read) m.appendChild(el("span", "rd", read));
-    if (turn) m.appendChild(el("span", "turn", turn + (total ? "/" + total : "")));
     return m;
   }
-  /* agent = 발신 AI (null 이면 나) / opts { me, coo, pending, at, read, turn, total } */
+  /* agent = 발신 AI (opts.me 면 나) / opts { me, coo, pending, at, read, turn, total, badge, noCopy } */
   function kkMsg(agent, text, opts) {
     opts = opts || {};
     var right = !!(opts.me || opts.coo);
     var row = el("div", "kkrow" + (opts.me ? " me" : opts.coo ? " coo" : "") + (opts.pending ? " pending" : ""));
+    if (agent && agent.id) row.setAttribute("data-msg-agent", agent.id);
     if (!right && agent) row.appendChild(kkAvatar(agent));
     var col = el("div", "kkcol");
     if (!right && agent) {
       var who = el("div", "kkwho");
       who.appendChild(el("span", "nm", agent.name));
-      who.appendChild(el("em", null, shortTitle(agent)));
+      var badgeText = opts.badge || shortTitle(agent);
+      if (badgeText) {
+        var bdg = el("span", "kkbadge" + (agent.rank === "coo" ? " coo" : agent.rank === "ceo" ? " ceo" : ""), badgeText);
+        if (agent.ink) bdg.style.color = agent.ink;
+        if (agent.border) bdg.style.borderColor = agent.border;
+        who.appendChild(bdg);
+      }
+      if (opts.turn) who.appendChild(el("span", "kkturn", "턴 " + opts.turn + (opts.total ? "/" + opts.total : "")));
       col.appendChild(who);
-    } else if (opts.coo && agent) {
+    } else if (right && agent) {
       var who2 = el("div", "kkwho");
-      who2.appendChild(el("span", "nm", agent.name + " 지시"));
-      who2.appendChild(el("em", null, shortTitle(agent)));
+      who2.appendChild(el("span", "nm", agent.name));
+      var tag = opts.coo ? "지시" : (agent.rankLabel || "");
+      if (tag) {
+        var bdg2 = el("span", "kkbadge" + (agent.rank === "ceo" ? " ceo" : ""), tag);
+        if (agent.ink) bdg2.style.color = agent.ink;
+        if (agent.border) bdg2.style.borderColor = agent.border;
+        who2.appendChild(bdg2);
+      }
       col.appendChild(who2);
     }
     var line = el("div", "kkline");
-    var body = el("div", "kkb", text);
-    if (!right && agent) {
-      body.style.background = agent.color;
-      body.style.color = agent.ink;
-      body.style.borderColor = agent.border;
+    var body = el("div", "kkb md mdbox");
+    var plain = String(text == null ? "" : text);
+    if (opts.pending) {
+      body.classList.add("waiting");
+      body.innerHTML = esc(plain || "답변을 작성하고 있어요…") + '<span class="kk-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+    } else {
+      body.innerHTML = mdBlocks(plain);
+      if (!right && agent && agent.color) {
+        body.style.background = agent.color;
+        body.style.color = agent.ink;
+        body.style.borderColor = agent.border;
+      }
     }
-    if (opts.pending) body.classList.add("waiting");
+    var clampable = !opts.pending && plain.length > 1500;
+    if (clampable) body.classList.add("clamped");
     line.appendChild(body);
-    var meta = kkMeta(opts.at, opts.read, opts.turn, opts.total);
-    if (right) line.appendChild(meta); else line.appendChild(meta);
+    line.appendChild(kkMeta(opts.at, opts.read));
     col.appendChild(line);
+    var acts = el("div", "kkacts");
+    if (!opts.noCopy) {
+      var copy = el("button", "kkact", "복사");
+      copy.type = "button";
+      copy.setAttribute("aria-label", (agent && agent.name ? agent.name : "메시지") + " 내용 복사");
+      copy.addEventListener("click", function () { copyText(plain, copy); });
+      acts.appendChild(copy);
+    }
+    if (clampable) {
+      var more = el("button", "kkact", "전체 보기");
+      more.type = "button";
+      more.addEventListener("click", function () {
+        var off = body.classList.toggle("clamped");
+        more.textContent = off ? "전체 보기" : "접기";
+      });
+      acts.appendChild(more);
+    }
+    if (acts.children.length) col.appendChild(acts);
     row.appendChild(col);
-    if (right && opts.coo && agent) row.appendChild(kkAvatar(agent));
+    if (right && agent) row.appendChild(kkAvatar(agent, opts.me ? "me" : ""));
     return row;
   }
   function kkSys(text, icon) {
@@ -879,6 +1171,152 @@
     var row = el("div", "kkday");
     row.appendChild(el("span", null, label));
     return row;
+  }
+
+  /* ── 직원 명부 · 빠른 지시 · 드로어 ── */
+  var QUICK_PRESETS = [
+    { icon: "📊", label: "오늘 매출 브리핑", text: "오늘 매출과 전환율 브리핑해줘. 숫자는 표로 정리해줘." },
+    { icon: "📦", label: "광명 창고 입출고", text: "이번 주 광명 창고 입출고 일정 정리해줘." },
+    { icon: "🛒", label: "크몽 상품 문구", text: "크몽 상품 상세페이지 문구를 다시 다듬어줘." },
+    { icon: "💡", label: "신상품 아이디어", text: "이번 주에 팔 만한 신상품 아이디어 3개 제안해줘." },
+    { icon: "📅", label: "이번 주 일정", text: "이번 주 일정과 할 일 정리해줘." },
+    { icon: "🧾", label: "세무 안전선 점검", text: "올해 매출이 세무 안전선을 넘는지 점검해줘." }
+  ];
+
+  function agentByName(key) {
+    var k = String(key || "").replace(/^@/, "").trim();
+    if (!k) return null;
+    var hit = null;
+    state.agents.forEach(function (a) {
+      if (hit) return;
+      if (a.name === k || (a.aliases || []).indexOf(k) !== -1) hit = a;
+    });
+    if (hit) return hit;
+    var lower = k.toLowerCase();
+    state.agents.forEach(function (a) {
+      if (hit) return;
+      if (a.name.toLowerCase().indexOf(lower) === 0) hit = a;
+    });
+    return hit;
+  }
+
+  function renderRail() {
+    var box = $("rail-list");
+    if (!box) return;
+    var count = $("rail-count");
+    if (count) count.textContent = String(state.agents.length);
+    var q = String(state.railFilter || "").trim().toLowerCase();
+    var list = state.agents.filter(function (a) {
+      if (!q) return true;
+      return (a.name + " " + a.title + " " + a.role + " " + a.rankLabel).toLowerCase().indexOf(q) !== -1;
+    });
+    box.innerHTML = "";
+    if (!list.length) {
+      box.appendChild(el("p", "rail-empty", "검색 결과가 없습니다."));
+      return;
+    }
+    var group = "";
+    list.forEach(function (agent) {
+      var g = agent.rank === "coo" ? "총괄관리자"
+        : (agent.rankLabel && agent.rankLabel !== "팀장" ? agent.rankLabel : "팀장");
+      if (g !== group) {
+        box.appendChild(el("p", "rail-group", g));
+        group = g;
+      }
+      var picked = state.participants.indexOf(agent.id);
+      var act = agentActivity(agent.id);
+      var btn = el("button", "rail-item" + (agent.id === state.target ? " active" : ""));
+      btn.type = "button";
+      btn.setAttribute("data-rail", agent.id);
+      btn.title = agent.title + (agent.duty ? " · " + agent.duty : "") + (state.mode === "single" ? " — 1회 질문 대상" : " — 회의 참석 넣기/빼기");
+      var av = el("span", "rail-av", agent.emoji);
+      av.style.background = agent.color;
+      av.style.color = agent.ink;
+      av.style.borderColor = agent.border;
+      btn.appendChild(av);
+      var txt = el("span", "rail-txt");
+      txt.appendChild(el("span", "rail-name", agent.name));
+      txt.appendChild(el("span", "rail-role", shortTitle(agent)));
+      btn.appendChild(txt);
+      if (state.mode !== "single" && picked !== -1) btn.appendChild(el("span", "rail-no", String(picked + 1)));
+      var dot = el("span", "rail-dot " + act.cls);
+      dot.title = act.label;
+      btn.appendChild(dot);
+      box.appendChild(btn);
+    });
+  }
+
+  function renderTargetSelect() {
+    var sel = $("chat-target");
+    if (!sel) return;
+    sel.innerHTML = "";
+    state.agents.forEach(function (agent) {
+      var opt = document.createElement("option");
+      opt.value = agent.id;
+      opt.textContent = agent.emoji + " " + agent.name + " · " + shortTitle(agent);
+      sel.appendChild(opt);
+    });
+    if (state.agentById[state.target]) sel.value = state.target;
+    var ico = $("target-pick-emoji");
+    var nm = $("target-pick-name");
+    var agent = agentOf(state.target);
+    if (ico) {
+      ico.textContent = agent.emoji;
+      ico.style.background = agent.color;
+      ico.style.color = agent.ink;
+    }
+    if (nm) nm.textContent = agent.name;
+  }
+
+  function renderQuickChips() {
+    var box = $("quick-chips");
+    if (!box) return;
+    box.innerHTML = "";
+    QUICK_PRESETS.forEach(function (preset) {
+      var b = el("button", "qc");
+      b.type = "button";
+      b.setAttribute("data-quick", preset.text);
+      b.title = preset.text;
+      b.appendChild(el("span", null, preset.icon));
+      b.appendChild(el("span", null, preset.label));
+      box.appendChild(b);
+    });
+  }
+
+  function openDrawer(which) {
+    closeDrawer();
+    var node = $(which === "rail" ? "chat-rail" : "chat-side");
+    var back = $("chat-drawer-back");
+    if (!node || !back) return;
+    state.drawer = which;
+    node.classList.add("open");
+    back.hidden = false;
+    document.body.classList.add("chat-drawer-open");
+    if (which === "rail") {
+      setTimeout(function () {
+        var f = $("rail-filter");
+        if (f) { try { f.focus(); } catch (err) { /* noop */ } }
+      }, 140);
+    }
+  }
+  function closeDrawer() {
+    ["chat-rail", "chat-side"].forEach(function (id) {
+      var n = $(id);
+      if (n) n.classList.remove("open");
+    });
+    var back = $("chat-drawer-back");
+    if (back) back.hidden = true;
+    document.body.classList.remove("chat-drawer-open");
+    state.drawer = "";
+  }
+
+  function updateJump() {
+    var btn = $("jump-latest");
+    if (!btn) return;
+    var show = !state.atBottom && state.unseen > 0;
+    btn.hidden = !show;
+    var cnt = $("jump-count");
+    if (cnt) cnt.textContent = String(state.unseen);
   }
 
   /* ── 회의록 데이터 : 피드 → 회의(topic)별 묶음 ── */
@@ -939,16 +1377,19 @@
     renderChatSummary();
     var items = feedForChat();
     if (state.tidy) items = items.slice(-6);
-    var atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90;
+    var gap = feed.scrollHeight - feed.scrollTop - feed.clientHeight;
+    var atBottom = gap < 90 || !feed.childElementCount;
     feed.innerHTML = "";
     if (!items.length) {
       feed.appendChild(el("p", "empty", state.topicFilter && state.topicFilter !== "all"
         ? "이 주제의 메시지가 아직 없습니다."
         : "아직 메시지가 없습니다. 아래에 주제를 보내면 회의가 시작됩니다."));
+      state.atBottom = true;
+      state.unseen = 0;
+      updateJump();
       return;
     }
     var lastDay = "";
-    var seenMeeting = {};
     items.forEach(function (item) {
       var p = messageOf(item);
       var responder = agentOf(item.source);
@@ -960,18 +1401,17 @@
       }
       var meetKey = item.meeting_id || ("auto-" + p.topic);
       if (!p.meeting) {
-        feed.appendChild(kkMsg({ name: "나", emoji: "나" }, item.message, {
+        feed.appendChild(kkMsg(ME_AGENT, item.message, {
           me: true, at: timeOf(item.created_at), read: item.status === "done" ? "읽음" : "1"
         }));
       } else if (p.turn === 1) {
-        seenMeeting[meetKey] = true;
         var sys = kkSys(meetingLabel(count) + " · " + p.topic + " · " + count + "명 참석", meetingIcon(count));
         sys.setAttribute("data-meeting", meetKey);
         sys.style.cursor = "pointer";
         sys.title = "눌러서 회의록 전체 보기";
         feed.appendChild(sys);
         var isCoo = responder.id === state.cooId;
-        feed.appendChild(kkMsg(isCoo ? responder : { name: "나", emoji: "나" }, p.extra || p.topic, {
+        feed.appendChild(kkMsg(isCoo ? responder : ME_AGENT, p.extra || p.topic, {
           me: !isCoo, coo: isCoo, at: timeOf(item.created_at), read: item.status === "done" ? "읽음" : "1"
         }));
       } else {
@@ -992,7 +1432,14 @@
       }
     });
     if (state.tidy) feed.appendChild(el("p", "empty small", "화면만 정리했습니다. 서버 기록은 그대로입니다."));
-    if (atBottom) feed.scrollTop = feed.scrollHeight;
+    if (atBottom) {
+      feed.scrollTop = feed.scrollHeight;
+      state.unseen = 0;
+    } else {
+      feed.scrollTop = Math.max(0, feed.scrollHeight - feed.clientHeight - gap);
+    }
+    state.atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90;
+    updateJump();
   }
 
   /* ── 회의록 전체 창 (내용이 잘리지 않게 스크롤) ── */
@@ -1020,8 +1467,19 @@
   }
 
   /* ── 회의 내용 요약 : 핵심 결론 · 담당자별 배분 · 다음 할 일 ── */
+  function mdPlain(t) {
+    return String(t || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/^\s*#{1,4}\s*/gm, "")
+      .replace(/^\s*[-*•]\s+/gm, "")
+      .replace(/\*\*|__|[*_|>#]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
   function mSentences(t) {
-    return String(t || "").split(/[.!?。]\s*|\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    return mdPlain(t).split(/[.!?。]\s*|\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
   }
   function mBest(t) {
     var ss = mSentences(t);
@@ -1038,7 +1496,9 @@
   var M_PAST = /(았습니다|었습니다|였습니다|했습니다|됐습니다|봤습니다)/;
   function summarizeMeeting(payload) {
     var out = { conclusion: "", assign: [], next: [] };
-    var list = (payload && payload.msgs ? payload.msgs : []).filter(function (m) { return m.text && !m.me; });
+    var list = (payload && payload.msgs ? payload.msgs : []).filter(function (m) {
+      return m.text && !m.me && !m.pending && !/작성하고 있어요/.test(m.text);
+    });
     if (!list.length) return out;
     var coo = list.filter(function (m) { return m.name && m.name.indexOf("피클") >= 0; });
     var last = coo.length ? coo[coo.length - 1] : list[list.length - 1];
@@ -1136,8 +1596,11 @@
     if (!box) return;
     var payload = currentMeetingPayload();
     box.innerHTML = "";
-    if (!payload) { box.hidden = true; return; }
     box.hidden = false;
+    if (!payload) {
+      box.appendChild(el("p", "side-empty", "진행 중인 회의가 없습니다. 자동 회의를 열면 핵심 결론·담당 배분·다음 할 일이 여기에 정리됩니다."));
+      return;
+    }
     box.appendChild(summaryCard(payload, { collapsed: !!state.summaryCollapsed }));
   }
 
@@ -1160,7 +1623,7 @@
     var sumBox = $("meet-modal-sum");
     if (sumBox) {
       sumBox.innerHTML = "";
-      sumBox.appendChild(summaryCard(payload, {}));
+      sumBox.appendChild(summaryCard(payload, { collapsed: window.innerWidth < 900 }));
     }
     var feed = $("meet-modal-feed");
     feed.innerHTML = "";
@@ -1177,8 +1640,8 @@
     if (back) back.classList.remove("on");
   }
   function pcMeetRow(m, rec) {
-    var a = m.name ? { name: m.name, emoji: m.ico, title: m.title, color: m.c, ink: "#ffffff", border: m.c } : null;
-    if (m.me) return kkMsg({ name: "나", emoji: "나" }, m.text, { me: true, at: m.t, turn: m.turn, total: m.total });
+    var a = m.name ? { name: m.name, emoji: m.ico, title: m.title, color: m.c, ink: "#1f2530", border: m.c } : null;
+    if (m.me) return kkMsg(ME_AGENT, m.text, { me: true, at: m.t, turn: m.turn, total: m.total });
     return kkMsg(a, m.text, { at: m.t, turn: m.turn, total: m.total, pending: !!m.pending });
   }
 
@@ -1209,10 +1672,15 @@
     setDot("busy");
     return api("/api/agent-chat/feed?limit=100").then(function (data) {
       state.feed = (data && data.items) || [];
+      var added = state.feed.length - (state.feedCount || 0);
+      state.feedCount = state.feed.length;
       var sig = feedSignature();
       if (sig !== state.feedSig) {
         state.feedSig = sig;
-        if (state.tab === "chat") renderChat();
+        if (state.tab === "chat") {
+          if (!state.atBottom && added > 0) state.unseen += added;
+          renderChat();
+        }
       }
       setDot("on");
       autoAck(state.feed);
@@ -1233,18 +1701,39 @@
       toast("회의는 참석자가 2명 이상이어야 합니다.", true);
       return;
     }
+    /* @이름 으로 받는 사람 바꾸기 (1회 질문 모드) */
+    var target = state.target;
+    if (state.mode === "single") {
+      var mention = message.match(/^@([^\s,]+)[,.]?\s+([\s\S]+)$/);
+      if (mention) {
+        var found = agentByName(mention[1]);
+        if (found) {
+          target = found.id;
+          message = mention[2].trim();
+          state.target = found.id;
+          applyTarget();
+          savePrefs();
+        }
+      }
+    }
     var body;
     if (state.mode === "single") {
-      body = { message: message, source: state.target, meeting_turns: 1 };
+      body = { message: message, source: target, meeting_turns: 1 };
     } else if (state.mode === "delegate") {
       body = { message: message, delegate: true, participants: state.participants.slice(), meeting_turns: state.turns };
     } else {
       body = { message: message, participants: state.participants.slice(), meeting_turns: state.turns, source: "agent-room" };
     }
     state.sending = true;
+    var sendBtn = $("chat-form").querySelector("button[type=submit]");
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = "보내는 중…"; }
     api("/api/muse-chat/send", { method: "POST", body: body })
       .then(function () {
         input.value = "";
+        autoGrow(input);
+        updateCharCount();
+        state.atBottom = true;
+        state.unseen = 0;
         return syncFeed();
       })
       .catch(function (err) {
@@ -1252,7 +1741,14 @@
       })
       .then(function () {
         state.sending = false;
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = "보내기"; }
       });
+  }
+
+  function updateCharCount() {
+    var input = $("chat-input");
+    var box = $("chat-count");
+    if (input && box) box.textContent = input.value.length + "/" + (input.maxLength > 0 ? input.maxLength : 2000);
   }
 
   /* 화면에 띄운 답변은 확인 처리 (서버 저장소 정리) */
@@ -2463,14 +2959,27 @@ function hairSVG(o, hair, c2) {
   }
 
   /* ── 사옥 : 직원 상태 (🔥 작업중 / 💬 6층 회의실 대기) ── */
+  /* 릴레이 직원 id → 사옥(office.html) 화면 id. 사옥이 모르는 새 직원은
+     자기 id 를 그대로 쓰고, 사옥이 자기 id 로 지시를 보내도 아래 FRAME_OF 가 받는다. */
   var FRAME_MAP = {
     "agent-room": "muse", "pickle": "pickle", "gemini": "gemini", "claude": "claude",
     "trend-hunter": "hunter", "quant-cfo": "quant", "viral-marketer": "viral",
     "shorts-pd": "shorts", "security": "security",
-    "cs-desk": "cs", "emoticon-pd": "emoticon"
+    "cs-desk": "cs", "emoticon-pd": "emoticon",
+    "tax-mgr": "tax", "idea-lead": "idea", "legal-mgr": "legal",
+    "secretary": "secretary", "deputy": "deputy", "kpi": "kpi", "community": "community",
+    "excel": "excel", "ebook": "ebook", "kmong": "kmong", "goods": "goods",
+    "littly": "littly", "motion": "motion", "qa-ops": "qa-ops"
   };
   var FRAME_OF = {};
   Object.keys(FRAME_MAP).forEach(function (id) { FRAME_OF[FRAME_MAP[id]] = id; });
+  function frameAgentId(key) {
+    var k = String(key || "");
+    if (!k) return "";
+    if (FRAME_OF[k] && state.agentById[FRAME_OF[k]]) return FRAME_OF[k];
+    if (state.agentById[k]) return k;
+    return "";
+  }
 
   function officeStatusOf(id) {
     if (state.officeStatus[id] === "work" || state.officeStatus[id] === "meet") return state.officeStatus[id];
@@ -2528,7 +3037,7 @@ function hairSVG(o, hair, c2) {
     if (d.type === "office:command") { officeFrameCommand(d); return; }
     if (d.type === "office:hello") { pushOfficeState(); pushFrameReplies(true); return; }
     if (d.type !== "office:select") return;
-    if (d.agent && FRAME_OF[d.agent]) selectOfficeAgent(FRAME_OF[d.agent]);
+    if (d.agent && frameAgentId(d.agent)) selectOfficeAgent(frameAgentId(d.agent));
     else if (d.floor) selectOfficeFloor(Number(d.floor));
     postToFrame({ type: "office:focus", floor: state.officeFloor, agent: state.officePick, open: d.agent ? null : Number(d.floor) });
   }
@@ -2537,13 +3046,14 @@ function hairSVG(o, hair, c2) {
   function officeFrameCommand(d) {
     var text = String(d.text || "").trim();
     if (!text) return;
-    var agent = d.agent && state.agentById[d.agent] ? state.agentById[d.agent] : null;
+    var agentId = frameAgentId(d.agent) || frameAgentId(d.localId);
+    var agent = agentId && state.agentById[agentId] ? state.agentById[agentId] : null;
     if (!state.session) {
       postToFrame({ type: "office:reply", agent: d.agent, localId: d.localId, error: "PC에서 구글 로그인 후 지시할 수 있습니다." });
       return;
     }
     if (!agent) {
-      postToFrame({ type: "office:reply", agent: d.agent, localId: d.localId, error: "이 직원은 릴레이 서버에 아직 없습니다." });
+      postToFrame({ type: "office:reply", agent: d.agent, localId: d.localId, error: "이 직원은 아직 명부에 없습니다. 새로고침(F5) 후 다시 지시해 주세요." });
       return;
     }
     toast(agent.name + "에게 지시를 보냈습니다. 답변이 오면 사옥 창에 뜹니다.");
@@ -3127,19 +3637,7 @@ function hairSVG(o, hair, c2) {
     $("participant-pills").addEventListener("click", function (event) {
       var btn = event.target.closest("[data-participant]");
       if (!btn) return;
-      var id = btn.getAttribute("data-participant");
-      var index = state.participants.indexOf(id);
-      if (index === -1) {
-        state.participants.push(id);
-      } else if (state.participants.length > 2) {
-        state.participants.splice(index, 1);
-      } else {
-        toast("회의는 참석자가 2명 이상이어야 합니다.", true);
-        return;
-      }
-      state.turns = defaultTurns(participantCount());
-      applyMode();
-      savePrefs();
+      toggleParticipant(btn.getAttribute("data-participant"));
     });
 
     $("turn-pills").addEventListener("click", function (event) {
@@ -3226,10 +3724,132 @@ function hairSVG(o, hair, c2) {
         $("order-form").dispatchEvent(new Event("submit", { cancelable: true }));
       }
     });
-    $("chat-input").addEventListener("keydown", function (event) {
-      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-        $("chat-form").dispatchEvent(new Event("submit", { cancelable: true }));
+    /* ── 채팅방 v3 : 대상 선택 · 직원 명부 · 드로어 · 새 메시지 점프 ── */
+    $("chat-target").addEventListener("change", function (event) {
+      state.target = event.target.value;
+      state.delegate = false;
+      applyTarget();
+      savePrefs();
+      var agent = agentOf(state.target);
+      toast(agent.emoji + " " + agent.name + "(" + shortTitle(agent) + ")에게 묻습니다.");
+    });
+
+    $("rail-list").addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-rail]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-rail");
+      if (state.mode === "single") {
+        state.target = id;
+        state.delegate = false;
+        applyTarget();
+        savePrefs();
+      } else if (!toggleParticipant(id)) {
+        return;
       }
+      renderRail();
+      closeDrawer();
+      var input = $("chat-input");
+      if (input) input.focus();
+    });
+
+    $("rail-filter").addEventListener("input", function (event) {
+      state.railFilter = event.target.value;
+      renderRail();
+    });
+
+    $("open-rail").addEventListener("click", function () { openDrawer("rail"); });
+    $("open-summary").addEventListener("click", function () { openDrawer("side"); });
+    $("rail-close").addEventListener("click", closeDrawer);
+    $("side-close").addEventListener("click", closeDrawer);
+    $("chat-drawer-back").addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && state.drawer) closeDrawer();
+    });
+
+    $("rail-delegate").addEventListener("click", function () {
+      state.mode = "delegate";
+      state.delegate = true;
+      state.target = state.cooId;
+      var roster = (state.defaults && state.defaults.coo_participants) || [];
+      var picked = roster.filter(function (id) { return !!state.agentById[id]; });
+      if (picked.length >= 2) state.participants = picked;
+      applyMode();
+      savePrefs();
+      closeDrawer();
+      var input = $("chat-input");
+      if (input) input.focus();
+      toast("피클(총괄관리자)에게 위임합니다. 회의 주제를 크게 써 주세요.");
+    });
+
+    $("rail-meeting").addEventListener("click", function () {
+      state.mode = "meeting";
+      state.delegate = false;
+      applyMode();
+      savePrefs();
+      closeDrawer();
+      var input = $("chat-input");
+      if (input) input.focus();
+    });
+
+    $("quick-chips").addEventListener("click", function (event) {
+      var chip = event.target.closest("[data-quick]");
+      if (!chip) return;
+      var input = $("chat-input");
+      if (!input) return;
+      input.value = chip.getAttribute("data-quick");
+      autoGrow(input);
+      updateCharCount();
+      input.focus();
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (err) { /* noop */ }
+    });
+
+    $("jump-latest").addEventListener("click", function () {
+      var feed = $("chat-feed");
+      if (!feed) return;
+      feed.scrollTop = feed.scrollHeight;
+      state.atBottom = true;
+      state.unseen = 0;
+      updateJump();
+    });
+
+    $("chat-feed").addEventListener("scroll", function () {
+      var feed = $("chat-feed");
+      var gap = feed.scrollHeight - feed.scrollTop - feed.clientHeight;
+      state.atBottom = gap < 90;
+      if (state.atBottom) state.unseen = 0;
+      updateJump();
+    }, { passive: true });
+
+    $("chat-feed").addEventListener("click", function (event) {
+      var pick = event.target.closest("[data-pick-agent]");
+      if (!pick) return;
+      var id = pick.getAttribute("data-pick-agent");
+      if (!id || !state.agentById[id]) return;
+      state.target = id;
+      if (state.mode !== "single") state.mode = "single";
+      state.delegate = false;
+      applyMode();
+      savePrefs();
+      toast(agentOf(id).name + "에게 1회 질문을 준비했습니다.");
+    });
+
+    $("chat-input").addEventListener("input", function () {
+      autoGrow($("chat-input"));
+      updateCharCount();
+    });
+
+    /* Enter 전송 · Shift+Enter 줄바꿈 (한글 조합 중에는 보내지 않는다) */
+    $("chat-input").addEventListener("keydown", function (event) {
+      if (event.key !== "Enter") return;
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        $("chat-form").dispatchEvent(new Event("submit", { cancelable: true }));
+        return;
+      }
+      if (event.shiftKey || event.altKey) return;
+      if (event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      $("chat-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
     });
   }
 
