@@ -4093,6 +4093,9 @@ function hairSVG(o, hair, c2) {
   /* 테스트/디버깅용 최소 노출 (비밀값 없음) */
   window.AIOffice = {
     state: state,
+    debugOperator: function () { return { op: OPERATOR, name: operatorName(), search: location.search }; },
+    applyOperatorFromUrl: applyOperatorFromUrl,
+    setOperator: setOperator,
     agentOf: agentOf,
     refresh: function () { return state.tab === "order" ? refreshOrderLog() : syncFeed(); },
     focusAgent: focusAgent,
