@@ -1397,16 +1397,31 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:none; }
 <body>
 <div class="app v2" id="app">
 
+  <section class="notice3" id="notice3" aria-label="회사 공지사항" style="margin:10px 12px 0;padding:10px 12px 12px;border:1px solid #e3e8f0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.06)">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <b style="font-size:14px;color:#0f172a">📢 회사 공지사항</b>
+      <span style="font-size:11px;color:#64748b">2026-12-14 기준 · 전 직원 필독 · 아래 3단계 태그로 구분</span>
+    </div>
+    <ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#1f2937">
+      <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800">[긴급]</b>
+        AI 봇·양산형 탐지 회피 — <b>정각(:00/:30)·동시 일괄 업로드 금지</b>(플랫폼 간 최소 1시간 시차·분 단위 랜덤 분산), 첫 댓글 외부 링크 도배·매크로성 반복 댓글 금지, 플랫폼별 문체·포맷 완전 분리.</li>
+      <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:800">[중요]</b>
+        게시 전 트래픽·간격·정책 데이터로 <b>안전성 자체 검증</b> 후 게시/보류 사유를 근거와 함께 보고. <b>API 키는 서버 금고·환경변수로만</b> 관리(코드·화면·로그 노출 금지), 모든 작업 착수 시 <b>예상 소요 시간</b> 보고.</li>
+      <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800">[일반]</b>
+        사옥 개편 — 무료 엔진 3종(<b>Groq·OpenRouter·GitHub Models</b>) 연동, 신입 4명(그로스·시즌·응대·레이더) 배치·교육, <b>8F 임원실 분리·옥상 라운지 조경</b>, 명칭 <b>'데일리킷 AI 사옥'</b> 통일.</li>
+    </ul>
+  </section>
+
   <header class="hdr">
     <div class="brand">
       <div class="mark" aria-hidden="true">🏢</div>
       <div class="bt">
         <h1>데일리킷 AI 사옥</h1>
-        <p><b id="whoName">손형준 대표님</b> · AI 직원 32명 + 대표님 · <span id="clock">--:--</span> <span id="sceneNow">· 낮</span></p>
+        <p><b id="whoName">손형준 대표님</b> · AI 직원 36명 + 대표님 · <span id="clock">--:--</span> <span id="sceneNow">· 낮</span></p>
       </div>
     </div>
     <div class="hdr-ct">
-      <span class="hchip"><i aria-hidden="true">🏢</i><b>8개 층</b> · 35명</span>
+      <span class="hchip"><i aria-hidden="true">🏢</i><b>8개 층</b> · 39명</span>
       <span class="hchip" id="trChip" title="리틀리 방문자 · 오늘/누적 (매시간 자동 집계)"><i aria-hidden="true">📈</i><b>리틀리</b> 누적 <span id="trChipTotal">—</span> · 오늘 <span id="trChipToday">—</span></span>
       <span class="hchip wx" id="wxChip"><i id="wxIco" aria-hidden="true">☁️</i><span id="wxTxt">흐림</span></span>
       <button class="hbtn" id="btnScene" title="낮/노을/밤 · 자동"><span id="sceneIco" aria-hidden="true">☀️</span><span id="sceneTxt">낮</span></button>
@@ -2067,6 +2082,38 @@ var STAFF = {
       ['🧭 이번 주 기획서','이번 주 신상품·콘텐츠 기획서를 목표·일정·담당까지 한 장으로 정리해 줘'],
       ['🗓 일정 역산','12월 판매 일정을 역산해서 팀별 마감일 표로 만들어 줘'],
       ['👥 담당 나누기','기획안 3건을 팀장별로 나눠서 할 일 한 줄씩 정리해 줘']] },
+  growth:{ name:'그로스 리드', short:'그로스', title:'그로스 리드 · GROWTH', tag:'GROWTH', floor:6,
+    color:'#3f8f5b', look:{ hair:'short', hairColor:'#2a3026', acc:'tie' },
+    duty:'관심을 실제 결제로 — 첫 화면·가격·쿠폰·구매 버튼·이탈 지점 개선, 주 1회 A/B 검증', work:'리틀리 결제 퍼널 이탈 지점 점검', prog:66, state:'work',
+    kpis:[['전환','가설 1건/주'],['A/B','1건 진행'],['이탈','지점 표시']],
+    presets:[
+      ['📈 전환 올리기','리틀리 상품 첫 화면·가격·구매 버튼 점검해서 전환 오를 개선안 3개 뽑아 줘'],
+      ['🧪 A/B 실험','이번 주 A/B 실험 가설·바꿀 문구·측정 지표 한 장으로 정리해 줘'],
+      ['💸 이탈 지점','구매 페이지에서 사람이 멈추는 지점과 이유를 뽑아 줘']] },
+  season:{ name:'시즌기획', short:'시즌', title:'시즌 기획 · SEASON', tag:'SEASON', floor:6,
+    color:'#c98a2b', look:{ hair:'bob', hairColor:'#4a3320', acc:'glasses' },
+    duty:'계절·행사·연령대에 맞춰 상품 구성·캠페인 문구·마감일 역산', work:'12월 크리스마스 시즌 상품 편성', prog:61, state:'work',
+    kpis:[['시즌','12월 편성'],['연령','4구간 문구'],['마감','역산 확정']],
+    presets:[
+      ['🗓 이번 시즌 캠페인','12월 크리스마스·연말 시즌 상품 구성과 채널별 문구를 표로 짜 줘'],
+      ['👨‍👩‍👧 연령대 문구','20·30·40·50대별로 왜 지금 사는지 한 줄씩 다르게 써 줘'],
+      ['⏳ 마감 역산','행사 상품 준비 리드타임 거꾸로 계산해서 마감일 정해 줘']] },
+  human:{ name:'응대 매니저', short:'응대', title:'고객 응대 · HUMAN CS', tag:'HUMAN', floor:1,
+    color:'#4b6fb0', look:{ hair:'pony', hairColor:'#2c2433', acc:'headset', female:true },
+    duty:'리틀리·크몽·인스타·스레드 문의·리뷰에 사람 같은 말투로 응대, 구매·재구매로 연결', work:'리틀리 신규 문의·리뷰 답변 초안', prog:70, state:'work',
+    kpis:[['응대','1시간 내'],['리뷰','답변 100%'],['재구매','후속 1회']],
+    presets:[
+      ['🤝 문의 답변 초안','리틀리·크몽 새 문의에 사람처럼 답하는 초안 만들어 줘'],
+      ['⭐ 리뷰 응대','최근 리뷰 읽고 감사·해결·재구매 유도 3문장으로 답해 줘'],
+      ['💌 구매 전 질문','구매 전 질문에 구성·사용법·환불 규정 정확히 안내하는 문구 써 줘']] },
+  radar:{ name:'시장 레이더', short:'레이더', title:'시장 레이더 · RADAR', tag:'RADAR', floor:2,
+    color:'#3a7d94', look:{ hair:'short', hairColor:'#1f2b33', acc:'glasses' },
+    duty:'경쟁사 가격·구성·리뷰·프로모션 주간 수집, 우리가 이길 지점 표로 정리', work:'크몽·리틀리 경쟁 상품 가격 비교표', prog:57, state:'work',
+    kpis:[['비교표','주 1회'],['가격','차이 표시'],['리뷰','불만 추출']],
+    presets:[
+      ['🛰 경쟁사 비교','크몽·리틀리 경쟁 상품 가격·구성·리뷰 수 비교표 만들어 줘'],
+      ['💰 가격 포지션','우리 상품이 경쟁사보다 비싼지 싼지 항목별로 판정해 줘'],
+      ['🗣 리뷰 불만','경쟁 상품 리뷰에서 반복되는 불만 뽑아 우리 개선 항목으로 바꿔 줘']] },
   review:{ name:'자료검수관', short:'자료검수관', title:'자료검수관 · DATA REVIEW', tag:'검수', floor:4,
     color:'#54657f', look:{ hair:'bob', hairColor:'#232a33', acc:'glasses' },
     duty:'상품·보고서의 수치·표·출처·링크를 출고 전 대조하고 틀린 값을 돌려줌', work:'전자책 3종 수치·출처 대조 검수', prog:64, state:'work',
@@ -2115,7 +2162,7 @@ var STAFF = {
       ['✨ 손은혜(그레이스) 모드','손은혜(그레이스) 이사님 모드로 전환해 줘'],
       ['🔗 전용 링크','손은혜(그레이스) 이사님 전용 링크를 복사해 줘']] }
 };
-var ORDER = ['ceo','secretary','deputy','briefing','pickle','kpi','gemini','idea','planning','muse','viral','shorts','community','blog','youtube','claude','excel','ebook','kmong','review','emoticon','goods','littly','motion','hunter','trenddev','quant','tax','legal','security','cs','qa-ops','deliver'];
+var ORDER = ['ceo','secretary','deputy','briefing','pickle','kpi','gemini','idea','planning','growth','season','muse','viral','shorts','community','blog','youtube','claude','excel','ebook','kmong','review','emoticon','goods','littly','motion','hunter','radar','trenddev','quant','tax','legal','security','cs','human','qa-ops','deliver'];
 ORDER.forEach(function(k){ STAFF[k].id = k; });
 STAFF.bang.id = 'bang'; STAFF.grace.id = 'grace';
 
@@ -2123,13 +2170,17 @@ STAFF.bang.id = 'bang'; STAFF.grace.id = 'grace';
    1-2. 엔진 · 토큰 한도 — 누가 어느 AI 로 답하고, 오늘 얼마나 남았나
    ============================================================ */
 var ENGINE_DEF = {
-  gemini:  { key:'gemini',  label:'Gemini',  model:'gemini-flash-latest', prov:'gemini_rest', auto:true },
-  claude:  { key:'claude',  label:'Claude',  model:'claude-sonnet-4-5',   prov:'anthropic',   auto:true, fallback:'gemini' },
-  polling: { key:'polling', label:'폴링',    model:'사람·스크립트가 답',   prov:'polling',     auto:false },
-  human:   { key:'human',   label:'사람',    model:'직접 운영',           prov:'human',       auto:false }
+  groq:    { key:'groq',    label:'Groq',         model:'gpt-oss-20b',        prov:'groq',         auto:true },
+  gemini:  { key:'gemini',  label:'Gemini',       model:'gemini-flash-lite-latest', prov:'gemini_rest', auto:true },
+  github:  { key:'github',  label:'GitHub Models', model:'gpt-4o-mini',        prov:'github_models', auto:true },
+  openrouter:{ key:'openrouter', label:'OpenRouter', model:'llama-3.3-70b:free', prov:'openrouter', auto:true },
+  claude:  { key:'claude',  label:'Claude',       model:'claude-sonnet-4-5',   prov:'anthropic',   auto:true, fallback:'gemini' },
+  polling: { key:'polling', label:'폴링',          model:'사람·스크립트가 답',   prov:'polling',     auto:false },
+  human:   { key:'human',   label:'사람',          model:'직접 운영',           prov:'human',       auto:false }
 };
-/* agents.py 의 provider 를 그대로 옮긴 것 — 나머지 직원은 전부 gemini_rest 자동 답변 */
-var ENGINE_OF = { pickle:'polling', muse:'polling', claude:'claude', ceo:'human', bang:'human', grace:'human' };
+/* agents.py 의 provider 를 그대로 옮긴 것 — 나머지 직원은 전부 gemini_rest 자동 답변(폴백 체인) */
+var ENGINE_OF = { pickle:'polling', muse:'polling', claude:'claude', ceo:'human', bang:'human', grace:'human',
+  growth:'groq', radar:'groq', season:'github', human:'openrouter' };
 function engineOf(id){
   if (ENGINE_OF[id]) return ENGINE_DEF[ENGINE_OF[id]];
   if (STAFF[id] && STAFF[id].human) return ENGINE_DEF.human;
@@ -2262,6 +2313,7 @@ function relayStateText(){
   return { k:'off', t:'실시간 연결 없음 · 마지막 확인 ' + QUOTA.at };
 }
 var RELAY = { ceo:'pickle', secretary:'secretary', deputy:'deputy', briefing:'briefing', pickle:'pickle', muse:'agent-room', gemini:'gemini', claude:'claude',
+  growth:'growth-lead', season:'season-planner', human:'human-cs', radar:'market-radar',
   hunter:'trend-hunter', quant:'quant-cfo', viral:'viral-marketer', shorts:'shorts-pd',
   security:'security', cs:'cs-desk', 'qa-ops':'qa-ops', deliver:'deliver', emoticon:'emoticon-pd', tax:'tax-mgr', idea:'idea-lead', legal:'legal-mgr',
   kpi:'kpi', community:'community', excel:'excel', ebook:'ebook', kmong:'kmong', goods:'goods', littly:'littly', motion:'motion',
@@ -2327,7 +2379,7 @@ var FLOORS = [
     ['👔','피클에게 일임','피클 본부장한테 오늘 4대 채널 큰 업무 통째로 맡기고 팀장들한테 나눠서 진행하게 해 줘'],
     ['🗣','올핸즈 회의','올핸즈 회의 열어서 임원 10명한테 이번 주 할 일 나눠 줘'],
     ['🧾','결과 취합','4개 팀 작업 결과 한 번에 정리해 줘']],
-  staff:['pickle','gemini','idea','planning','kpi'],
+  staff:['pickle','gemini','idea','planning','kpi','growth','season'],
   mat:'carpet',
   wRoom:[{t:'media',x:0.015,w:0.355,z:0.22,h:0.62,tx:'STRATEGY BOARD',sub:'4 CHANNELS · 16:30'},
     {t:'clock',x:0.395,w:0.052,z:0.70,h:0.19},
@@ -2335,8 +2387,8 @@ var FLOORS = [
     {t:'door',x:0.925,w:0.04,z:0,h:0.50}],
   tKit:[['table',2,0.52],['plant',95,0.60]],
   rKit:[['meet',27,0.40],['sofa',70,0.50],['coffee',80,0.48],['monstera',96,0.56],['plant',1,0.62]],
-  tPos:[{ id:'pickle', x:13, d:0.44 },{ id:'gemini', x:34, d:0.46 },{ id:'idea', x:55, d:0.44 },{ id:'planning', x:74, d:0.50 },{ id:'kpi', x:88, d:0.46 }],
-  rPos:[{ id:'pickle', x:11, d:0.66 },{ id:'gemini', x:34, d:0.64, walk:1 },{ id:'idea', x:56, d:0.66 },{ id:'planning', x:73, d:0.58 },{ id:'kpi', x:86, d:0.64 }],
+  tPos:[{ id:'pickle', x:9, d:0.44 },{ id:'gemini', x:23, d:0.46 },{ id:'idea', x:37, d:0.44 },{ id:'planning', x:51, d:0.50 },{ id:'kpi', x:65, d:0.46 },{ id:'growth', x:78, d:0.46 },{ id:'season', x:90, d:0.44 }],
+  rPos:[{ id:'pickle', x:8, d:0.66 },{ id:'gemini', x:22, d:0.64, walk:1 },{ id:'idea', x:36, d:0.66 },{ id:'planning', x:50, d:0.58 },{ id:'kpi', x:64, d:0.64 },{ id:'growth', x:77, d:0.66 },{ id:'season', x:89, d:0.64 }],
   tProps:[['board',4,34,7,22],['table',22,56,13,40],['rack',93,44,4,46]],
   rProps:[['table',34,77,15,11],['board',5,66,8,12],['rack',86,64,5,24],['plant',20,72,4,16],['coffee',8,76,8,12]] },
 { n:5, role:'콘텐츠', name:'인스타 · 블로그 · 유튜브 스튜디오', en:'Content Studio · Insta · Blog · YouTube', st:'게시·운영 중', ok:'info',
@@ -2418,7 +2470,7 @@ var FLOORS = [
     ['🔍','경쟁사 가격','크몽·리틀리 경쟁사 가격 다시 조사해서 표로 정리해 줘'],
     ['🧾','정산·세무','이번 달 수익 정산이랑 연 2,000만 세무구간 진행률 정리해 줘'],
     ['📈','뜨는 키워드','오늘 뜨는 키워드 뽑아서 5층에 전달해 줘']],
-  staff:['hunter','trenddev','quant','tax','legal'],
+  staff:['hunter','trenddev','quant','tax','legal','radar'],
   mat:'wood',
   wRoom:[{t:'wb',x:0.015,w:0.24,z:0.30,h:0.50},{t:'board',x:0.275,w:0.28,z:0.26,h:0.44},
     {t:'clock',x:0.338,w:0.052,z:0.74,h:0.19},
@@ -2426,8 +2478,8 @@ var FLOORS = [
     {t:'door',x:0.925,w:0.04,z:0,h:0.50}],
   tKit:[['cabinet',92,0.66],['plant',85,0.58]],
   rKit:[['cabinet',1,0.64],['printer',86,0.56],['water',94,0.52],['plant',12,0.58],['monstera',92,0.40]],
-  tPos:[{ id:'hunter', x:15, d:0.54 },{ id:'trenddev', x:31, d:0.60 },{ id:'quant', x:47, d:0.46 },{ id:'tax', x:65, d:0.52 },{ id:'legal', x:83, d:0.44 }],
-  rPos:[{ id:'hunter', x:13, d:0.50, walk:1 },{ id:'trenddev', x:30, d:0.58 },{ id:'quant', x:47, d:0.42 },{ id:'tax', x:65, d:0.50 },{ id:'legal', x:83, d:0.44 }],
+  tPos:[{ id:'hunter', x:8, d:0.54 },{ id:'trenddev', x:24, d:0.60 },{ id:'quant', x:40, d:0.46 },{ id:'tax', x:56, d:0.52 },{ id:'legal', x:72, d:0.44 },{ id:'radar', x:88, d:0.48 }],
+  rPos:[{ id:'hunter', x:7, d:0.50, walk:1 },{ id:'trenddev', x:23, d:0.58 },{ id:'quant', x:39, d:0.42 },{ id:'tax', x:55, d:0.50 },{ id:'legal', x:71, d:0.44 },{ id:'radar', x:87, d:0.46 }],
   tProps:[['board',4,34,7,22],['plant',92,48,4.5,48]],
   rProps:[['board',4,66,7,12],['monitor',88,52,8,16],['plant',14,72,4,16]] },
 { n:1, role:'로비·CS', name:'웰컴 로비 · 크리에이터 라운지', en:'Welcome Lobby & Creator Lounge', st:'상시 개방', ok:'ok',
@@ -2440,7 +2492,7 @@ var FLOORS = [
     ['💬','문의 답변 초안','리틀리·크몽 구매 문의 답변 초안 만들어 줘'],
     ['📎','파일 재발송','구매 고객 파일 재발송하고 발송 기록 정리해 줘'],
     ['🛡','보안 점검','보안 점검해서 이상 유무 보고해 줘']],
-  staff:['security','cs','qa-ops','deliver'],
+  staff:['security','cs','human','qa-ops','deliver'],
   mat:'marble',
   wRoom:[{t:'media',x:0.015,w:0.35,z:0.24,h:0.62,tx:'DAILYKIT',sub:'WELCOME'},
     {t:'clock',x:0.385,w:0.052,z:0.72,h:0.19},
@@ -2449,8 +2501,8 @@ var FLOORS = [
     {t:'door',x:0.915,w:0.045,z:0,h:0.52}],
   tKit:[['reception',1,0.56],['plant',94,0.62]],
   rKit:[['rug',44,0.9,0.40],['reception',1,0.62],['sofa',48,0.44],['coffee',62,0.42],['monstera',95,0.52],['water',88,0.66],['plant',36,0.58]],
-  tPos:[{ id:'security', x:13, d:0.46 },{ id:'cs', x:37, d:0.44 },{ id:'qa-ops', x:61, d:0.48 },{ id:'deliver', x:85, d:0.46 }],
-  rPos:[{ id:'security', x:12, d:0.46 },{ id:'cs', x:37, d:0.52, walk:1 },{ id:'qa-ops', x:63, d:0.48 },{ id:'deliver', x:88, d:0.50 }],
+  tPos:[{ id:'security', x:9, d:0.46 },{ id:'cs', x:27, d:0.44 },{ id:'human', x:45, d:0.46 },{ id:'qa-ops', x:63, d:0.48 },{ id:'deliver', x:81, d:0.46 }],
+  rPos:[{ id:'security', x:8, d:0.46 },{ id:'cs', x:26, d:0.52, walk:1 },{ id:'human', x:44, d:0.46 },{ id:'qa-ops', x:62, d:0.48 },{ id:'deliver', x:80, d:0.50 }],
   tProps:[['sticker',3,34,7,28],['counter',30,48,9,44],['sofa',47,62,7,30]],
   rProps:[['counter',26,72,12,14],['sticker',3,57,7,18],['sofa',48,80,8,9],['plant',95,72,3.5,15],['coffee',60,50,7,10]] }
 ];

@@ -34,8 +34,11 @@
     { id: "trend-hunter", name: "트렌드 헌터", emoji: "🔍", role: "실시간 이슈·공모전 발굴", title: "리서치 팀장", rank: "lead", rank_label: "팀장", duty: "수집 담당 — 경쟁사 가격·스레드 키워드·공모전·체험단·실시간 이슈를 출처까지 모아 전달, 동종(디지털 상품·직장인 생산성)에서 터진 릴스·스레드 구조를 뜯어 5층 바이럴 마케터·숏츠 영상PD에 인계 (해석·전략 판정은 제미나이)", floor: 2, color: "#cdf3fa", ink: "#05505f", border: "#a5e7f2", order: 50, mode: "auto", meeting: true, aliases: [] },
     { id: "quant-cfo", name: "퀀트 재무이사", emoji: "📈", role: "매출·트래픽·전환율·가격 최적화", title: "재무·투자 본부장 (CFO)", rank: "lead", rank_label: "팀장", duty: "수익 검산 담당 — 플랫폼 수수료·실수령액·순이익 계산, 가격·묶음·할인 최적화 (세무·신고 기준은 세무·정산 매니저 담당)", floor: 2, color: "#cdefe0", ink: "#065f46", border: "#6ee7b7", order: 60, mode: "auto", meeting: true, aliases: [] },
     { id: "viral-marketer", name: "바이럴 마케터", emoji: "📣", role: "훅·전환율", title: "그로스 마케팅 팀장 (CMO)", rank: "lead", rank_label: "팀장", duty: "콘텐츠 기획·카피 총괄 — 후킹 공식 26개로 릴스·스레드 대본·첫 줄 작성, 데일리킷 인스타·스레드 프로필(소개글·링크·하이라이트) 전환 점검, 7일 업로드 캘린더, 크몽·리틀리 상세 문구 (전환율 수치 분석은 성과 매니저, 고객 응대는 소통 매니저·안내데스크, 컷 편집은 숏츠 영상PD)", floor: 5, color: "#fbdceb", ink: "#8a1352", border: "#f6bcd8", order: 70, mode: "auto", meeting: true, aliases: [] },
+    { id: "growth-lead", name: "그로스 리드", emoji: "📈", role: "실제 판매 전환·퍼널·가격 실험", title: "그로스 리드 (GROWTH)", rank: "lead", rank_label: "팀장", duty: "구매 전환 — 관심을 실제 결제로 바꾸는 경로(상품 페이지 첫 화면·가격·쿠폰·구매 버튼·이탈 지점)를 설계하고, 주 1회 전환율 가설을 세워 A/B로 검증한다 (카피는 바이럴 마케터, 상품 등록은 크몽·리틀리 매니저, 매출 집계는 KPI)", floor: 6, color: "#e7f3e2", ink: "#1d4d2b", border: "#c6e3bd", order: 75, mode: "auto", meeting: true, aliases: [] },
     { id: "shorts-pd", name: "숏츠 영상PD", emoji: "🎬", role: "숏츠·릴스 영상 제작", title: "영상제작 PD", rank: "lead", rank_label: "팀장", duty: "영상 설계 담당 — 3초 훅 컷·자막, 15~30초 컷리스트, CapCut/Vrew 편집 설계, 터진 경쟁 릴스 구조(훅·리듬·CTA)를 데일리킷 제품 릴스 대본·콘티로 변환 (훅 문구 최종 카피는 바이럴 마케터, 썸네일 디자인은 메타 뮤즈)", floor: 5, color: "#ffe1d2", ink: "#8a3b16", border: "#f9c6ab", order: 80, mode: "auto", meeting: true, aliases: [] },
+    { id: "season-planner", name: "시즌기획", emoji: "🗓️", role: "계절·행사·연령대 캠페인 기획", title: "시즌 기획 (SEASON)", rank: "lead", rank_label: "팀장", duty: "시즌·타깃 기획 — 계절(연말·설날·봄·여름·입학)·행사(어린이날·수능·크리스마스)와 연령대(20·30·40·50대, 초등 자녀 부모)에 맞춰 상품 구성과 캠페인 문구를 바꾼다 (상품 개발은 트렌드개발, 카피는 바이럴 마케터, 전환 실험은 그로스 리드)", floor: 6, color: "#fdeede", ink: "#6b3a0e", border: "#f3d3b3", order: 85, mode: "auto", meeting: true, aliases: [] },
     { id: "cs-desk", name: "하나", emoji: "🙋‍♀️", role: "구매 문의·파일 재발송·방문자 안내", title: "안내데스크 매니저 (CS)", rank: "lead", rank_label: "팀장", duty: "구매 문의·환불·파일 재발송 단일 창구(리틀리·크몽·인스타·스레드) (SNS 댓글·DM 소통은 소통 매니저, 결제·배송 확정은 대표님 확인 후)", floor: 1, color: "#d3f6e8", ink: "#04624b", border: "#9fe4cd", order: 90, mode: "auto", meeting: true, aliases: [] },
+    { id: "human-cs", name: "응대 매니저", emoji: "🤝", role: "사람 같은 응대·리뷰·DM", title: "고객 응대 (HUMAN CS)", rank: "lead", rank_label: "팀장", duty: "사람 같은 응대 — 리틀리·크몽·인스타·스레드 문의와 리뷰에 상대 상황을 인정하는 말투로 답하고, 구매 전 질문은 구매로, 불만은 재구매로 이어지게 후속 메시지를 남긴다 (환불·배송 확정은 대표님 확인 후, 댓글 소통은 소통 매니저)", floor: 1, color: "#e8eefb", ink: "#1f3a70", border: "#c9d8f5", order: 95, mode: "auto", meeting: true, aliases: [] },
     { id: "security", name: "보안팀장", emoji: "🛡️", role: "출입·계정·자료 보안", title: "사옥·계정 보안팀장 (SEC)", rank: "lead", rank_label: "팀장", duty: "계정 2단계 인증·출입·자료 권한 점검, 의심 메일·피싱·사칭 링크 판별(사고 징후는 즉시 보고)", floor: 1, color: "#dde7f6", ink: "#1f3a63", border: "#c1d3ea", order: 95, mode: "auto", meeting: true, aliases: [] },
     { id: "qa-ops", name: "태준", emoji: "🔧", role: "시스템 유지관리 · QA 관리자", title: "시스템 유지관리·QA 엔지니어 (OPS)", rank: "lead", rank_label: "팀장", duty: "유지관리 단일 창구 — 사옥·PC 웹 대시보드·릴레이 서버·미니앱의 버튼 오류·UI 먹통·API 장애·링크 깨짐·업로드 실패를 상시 점검하고 원인 재현·수정 지시·배포 후 QA 검증까지 (콘텐츠 품질 검수는 클로드)", floor: 1, color: "#dfe8ee", ink: "#1d3a4d", border: "#c0d3e0", order: 96, mode: "auto", meeting: true, aliases: [] },
     { id: "deliver", name: "세아", emoji: "📦", role: "구매·자동발송·전환 매니저", title: "구매전환·발송 매니저 (OPS)", rank: "lead", rank_label: "팀장", duty: "발송·전환 담당 — 결제 완료 건별 디지털 파일 자동발송 도착 여부 대조·누락 발견, 구매 퍼널(상품 보기→장바구니→결제) 이탈 지점 개선안, 구매 후 리뷰 요청·재구매 안내 문구 (구매 문의·환불 응대는 하나, 결제 모달 설정·상품 등록은 리틀리 매니저, 판매 수치 분석은 성과 매니저)", floor: 1, color: "#e4eef9", ink: "#1b3f63", border: "#c2d8ec", order: 97, mode: "auto", meeting: true, aliases: [] },
@@ -54,6 +57,7 @@
     { id: "planning-lead", name: "기획팀장", emoji: "🧭", role: "상품·사업 기획 총괄", title: "기획팀장 (PLANNING LEAD)", rank: "lead", rank_label: "팀장", duty: "기획 총괄 — 대표님·피클이 정한 방향을 '무엇을, 언제, 어떤 순서로'까지 쪼개 상품·콘텐츠 기획서(목표·타깃·구성·일정·필요 인력·확인 필요 사항)로 만든다 (신상품 후보 발굴은 아이디어 팀장, 디자인 실행은 메타 뮤즈, 등록·심사는 크몽·리틀리 매니저)", floor: 6, color: "#e6f2df", ink: "#2c4a1b", border: "#c8e3bb", order: 220, mode: "auto", meeting: true, aliases: [] },
     { id: "data-reviewer", name: "자료검수관", emoji: "🗂️", role: "자료·수치·출처 검수", title: "자료검수관 (DATA REVIEW)", rank: "lead", rank_label: "팀장", duty: "자료 검수 — 상품·보고서·전자책에 들어가는 수치·표·출처·링크가 맞는지 출고 전에 대조하고, 틀린 값·빠진 단위·깨진 링크·오탈자를 '파일·위치·고칠 값'으로 돌려준다 (카피 톤 검수는 클로드, 세무 수치는 세무·정산 매니저, 화면 QA는 태준)", floor: 4, color: "#e9eef4", ink: "#28394d", border: "#cbd8e6", order: 230, mode: "auto", meeting: true, aliases: [] },
     { id: "trend-dev", name: "트렌드개발", emoji: "🌱", role: "트렌드 상품화·기획 개발", title: "트렌드 개발 (TREND DEV)", rank: "lead", rank_label: "팀장", duty: "트렌드 개발 — 리서치 팀장이 모아 온 이슈·키워드를 '팔 수 있는 상품 형태'로 발전시켜 구성·가격대·판매처·첫 화면까지 초안으로 만들고, 반응이 좋은 것만 다음 단계로 넘긴다 (원자료 수집은 트렌드 헌터, 시장 검증은 제미나이, 기획서 확정은 기획팀장)", floor: 2, color: "#e4f4f1", ink: "#0c4b45", border: "#c2e7e1", order: 240, mode: "auto", meeting: true, aliases: [] },
+    { id: "market-radar", name: "시장 레이더", emoji: "🛰️", role: "경쟁사·시장 동향 상시 조사", title: "시장 레이더 (RADAR)", rank: "lead", rank_label: "팀장", duty: "경쟁사·시장 동향 — 크몽·리틀리·인스타에서 비슷한 상품의 가격·구성·리뷰 수·홍보 방식을 매주 수집해 '우리가 이길 지점'을 표로 정리한다 (트렌드 키워드 수집은 트렌드 헌터, 상품화는 트렌드개발)", floor: 2, color: "#e6f0f5", ink: "#123a4d", border: "#c3dce9", order: 245, mode: "auto", meeting: true, aliases: [] },
     { id: "blog", name: "블로그 담당", emoji: "📝", role: "블로그 글 기획·작성·검색 노출", title: "블로그 담당 (BLOG)", rank: "lead", rank_label: "팀장", duty: "블로그 담당 — 네이버 블로그·티스토리에 올릴 글을 주제 선정부터 작성·발행까지 맡고, 검색에 걸리는 제목·소제목·키워드·내부 링크를 설계한다 (인스타·스레드 카피는 바이럴 마케터, 영상은 유튜브 담당·숏츠 영상PD, 상품 등록은 크몽·리틀리 매니저)", floor: 5, color: "#2f6b5a", ink: "#0c4438", border: "#b9dfd3", order: 250, mode: "auto", meeting: true, aliases: [] },
     { id: "youtube", name: "유튜브 담당", emoji: "🎥", role: "유튜브 롱폼 기획·대본·업로드", title: "유튜브 담당 (YOUTUBE)", rank: "lead", rank_label: "팀장", duty: "유튜브 담당 — 롱폼(3~10분) 기획·대본·촬영 컷 지시·제목/썸네일 브리프·설명란·태그까지 맡고, 업로드 후 시청 지속률·유입을 보고 다음 편을 개선한다 (쇼츠 컷편집은 숏츠 영상PD, 카피 훅은 바이럴 마케터, 블로그 글은 블로그 담당)", floor: 5, color: "#c0392b", ink: "#6b120a", border: "#f0c2bb", order: 260, mode: "auto", meeting: true, aliases: [] },
   ];
@@ -62,18 +66,18 @@
     participants: ["agent-room", "pickle"],
     coo: "pickle",
     coo_participants: ["pickle", "planning-lead", "data-reviewer", "kpi"],
-    coo_roster_all: ["pickle", "agent-room", "secretary", "deputy", "briefing", "gemini", "claude", "trend-hunter", "quant-cfo", "viral-marketer", "shorts-pd", "cs-desk", "security", "qa-ops", "deliver", "emoticon-pd", "tax-mgr", "idea-lead", "legal-mgr", "kpi", "community", "excel", "ebook", "kmong", "goods", "littly", "motion", "planning-lead", "data-reviewer", "trend-dev", "blog", "youtube"]
+    coo_roster_all: ["pickle", "agent-room", "secretary", "deputy", "briefing", "gemini", "claude", "trend-hunter", "quant-cfo", "viral-marketer", "growth-lead", "shorts-pd", "season-planner", "cs-desk", "human-cs", "security", "qa-ops", "deliver", "emoticon-pd", "tax-mgr", "idea-lead", "legal-mgr", "kpi", "community", "excel", "ebook", "kmong", "goods", "littly", "motion", "planning-lead", "data-reviewer", "trend-dev", "market-radar", "blog", "youtube"]
   };
 
   /* ── 사옥 도면 (층 → 부서 → 직원). 원본과 100% 같게 생성된다 ── */
   var OFFICE_FLOORS = [
     { floor: 7, name: "대표실 지원실 · 비서·결재", icon: "👑", people: ["secretary", "deputy", "briefing"], ceo: true, role: "임원실(8F) 지원 — 손형준 대표님 · 방미진 이사 · 손은혜(그레이스) 이사" },
-    { floor: 6, name: "총괄관리본부 · 기획전략실", icon: "👔", people: ["pickle", "gemini", "idea-lead", "kpi", "planning-lead"], role: "기획 · 배분 · 전략 · KPI" },
+    { floor: 6, name: "총괄관리본부 · 기획전략실", icon: "👔", people: ["pickle", "gemini", "growth-lead", "season-planner", "idea-lead", "kpi", "planning-lead"], role: "기획 · 배분 · 전략 · KPI" },
     { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "viral-marketer", "shorts-pd", "community", "blog", "youtube"], role: "릴스 · 카드뉴스 · 컷편집" },
     { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude", "excel", "ebook", "kmong", "data-reviewer"], role: "전자책 · 엑셀 · QA" },
     { floor: 3, name: "리틀리 굿즈 · 디자인 스튜디오", icon: "🎨", people: ["emoticon-pd", "goods", "littly", "motion"], role: "브랜드 · 캐릭터 · 굿즈 디자인" },
-    { floor: 2, name: "시장 리서치 & 검수·정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo", "tax-mgr", "legal-mgr", "trend-dev"], role: "트렌드 개발 · 자료검수 · 정산 · 법무" },
-    { floor: 1, name: "웰컴 로비 & 크리에이터 라운지", icon: "🚪", people: ["cs-desk", "security", "qa-ops", "deliver"], lobby: true, role: "CS · 보안 · 배포 QA · 발송" },
+    { floor: 2, name: "시장 리서치 & 검수·정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo", "tax-mgr", "legal-mgr", "trend-dev", "market-radar"], role: "트렌드 개발 · 자료검수 · 정산 · 법무" },
+    { floor: 1, name: "웰컴 로비 & 크리에이터 라운지", icon: "🚪", people: ["cs-desk", "human-cs", "security", "qa-ops", "deliver"], lobby: true, role: "CS · 보안 · 배포 QA · 발송" },
   ];
   var OF_ROLE = {
     "agent-room": "상품 기획·디자인·콘텐츠",
@@ -86,8 +90,11 @@
     "trend-hunter": "실시간 이슈·공모전 발굴",
     "quant-cfo": "매출·트래픽·전환율·가격 최적화",
     "viral-marketer": "훅·전환율",
+    "growth-lead": "실제 판매 전환·퍼널·가격 실험",
     "shorts-pd": "숏츠·릴스 영상 제작",
+    "season-planner": "계절·행사·연령대 캠페인 기획",
     "cs-desk": "구매 문의·파일 재발송·방문자 안내",
+    "human-cs": "사람 같은 응대·리뷰·DM",
     "security": "출입·계정·자료 보안",
     "qa-ops": "시스템 유지관리 · QA 관리자",
     "deliver": "구매·자동발송·전환 매니저",
@@ -106,6 +113,7 @@
     "planning-lead": "상품·사업 기획 총괄",
     "data-reviewer": "자료·수치·출처 검수",
     "trend-dev": "트렌드 상품화·기획 개발",
+    "market-radar": "경쟁사·시장 동향 상시 조사",
     "blog": "블로그 글 기획·작성·검색 노출",
     "youtube": "유튜브 롱폼 기획·대본·업로드"
   };
