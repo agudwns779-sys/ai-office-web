@@ -281,7 +281,7 @@ html[data-motion="0"] .char .person, html[data-motion="0"] .char.walk{ animation
 .char.exec .badge i{ color:#e7c97e; }
 .char .badge .ex{ font-style:normal; font-size:.78em; font-weight:800; color:#8a6212; background:#ffe9b8; border-radius:99px; padding:0 4px; }
 .char .badge .tk{ display:inline-flex; align-items:center; gap:2px; margin-left:2px; padding-left:4px; border-left:1.5px solid #c9d6e6; }
-.char .badge .tk em{ font-style:normal; font-size:.72em; font-weight:800; letter-spacing:.02em; color:#1d4ed8; }
+.char .badge .tk em{ font-style:normal; font-size:.78em; font-weight:800; letter-spacing:0; color:#1d4ed8; white-space:nowrap; }
 .char .badge .tk .tb{ display:inline-block; width:1.7cqw; min-width:12px; height:4px; border-radius:99px; background:#dbe6f2; overflow:hidden; }
 .char .badge .tk .tb i{ display:block; height:100%; background:#12b184; }
 .char .badge .tk.t-warn .tb i{ background:#f2a01d; }
@@ -1381,7 +1381,10 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:none; }
 
 @media (max-width:640px){
   .room .char .badge{ font-size:9px; padding:0 3px; border-width:1.4px; border-radius:5px; }
-  .room .char .badge .r2{ display:none; }
+  /* 폰 좌석 배지 — 엔진 이름만 한 줄 더(막대·%는 좌석 폭이 좁아 생략, 상세 카드에 그대로 있음) */
+  .room .char .badge .r2{ display:flex; }
+  .room .char .badge .tk .tb, .room .char .badge .tk b{ display:none; }
+  .room .char .badge .tk em{ font-size:.92em; }
   .room .char .badge i{ display:none; }
   .room .char .badge .ex{ display:none; }
   .room .char .bubble{ display:none; }
@@ -2180,6 +2183,11 @@ var ENGINE_DEF = {
   polling: { key:'polling', label:'폴링',          model:'사람·스크립트가 답',   prov:'polling',     auto:false },
   human:   { key:'human',   label:'사람',          model:'직접 운영',           prov:'human',       auto:false }
 };
+/* 엔진 이름 표기 — 대표 지시(2026-12-14): 코드(GRQ·GEM·GHM·OR·CLD) 대신 짧은 우리말 별칭으로 읽히게 단다.
+   툴팁에는 영문 엔진명을 함께 적어 무엇인지 알 수 있게 한다(예: 그로 · Groq · gpt-oss-20b). */
+var ENG_NAME = { groq:'그로', gemini:'재미', github:'깃', openrouter:'오픈', claude:'클로', polling:'폴링', human:'사람' };
+function engName(e){ return (e && ENG_NAME[e.key]) || (e ? e.label : ''); }
+function engFull(e){ var n = engName(e); return (!e || n === e.label) ? n : n + ' · ' + e.label; }
 /* agents.py 의 provider 를 그대로 옮긴 것 — 나머지 직원은 전부 gemini_rest 자동 답변(폴백 체인) */
 var ENGINE_OF = { pickle:'polling', muse:'polling', claude:'claude', ceo:'human', bang:'human', grace:'human',
   growth:'groq', radar:'groq', season:'github', human:'openrouter' };
@@ -2206,12 +2214,12 @@ function quotaLeft(){ return QUOTA.throttled ? 0 : clamp(Number(QUOTA.remaining_
 function tokOf(id){
   var e = engineOf(id);
   if (!e.auto) return { pct:100, auto:false, own:false, tone:'none', eng:e,
-    title:e.label + ' · ' + e.model + ' — 일일 한도 없음' };
+    title:engFull(e) + ' · ' + e.model + ' — 일일 한도 없음' };
   if (e.ownQuota) return { pct:null, auto:true, own:true, tone:'none', eng:e,
-    title:e.label + ' · ' + e.model + ' — 별도 한도(전용 키 미등록) · 제미나이 잔여 %와 무관' };
+    title:engFull(e) + ' · ' + e.model + ' — 별도 한도(전용 키 미등록) · 제미나이(재미) 잔여 %와 무관' };
   var pct = quotaLeft(), tone = QUOTA.throttled ? 'bad' : pct <= 20 ? 'bad' : pct <= 50 ? 'warn' : 'good';
   return { pct:pct, auto:true, own:false, tone:tone, eng:e,
-    title:e.label + ' · ' + e.model + ' — 오늘 남은 한도 ' + pct + '% (' + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + '회)'
+    title:engFull(e) + ' · ' + e.model + ' — 오늘 남은 한도 ' + pct + '% (' + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + '회)'
       + (QUOTA.throttled ? ' · 429 한도 초과' : '') };
 }
 /* 토큰 게이지에 적는 글자 — 별도 크레딧은 '별도', 폴링·사람은 '수동'·'사람' */
@@ -2223,11 +2231,11 @@ function tokLabel(e, t){
 /* 엔진·한도 한 줄 배지 (좌석 · 카드 · 상세 패널 공용) */
 function tokChip(id, big){
   var e = engineOf(id), t = tokOf(id);
-  var eng = {gemini:'GEM', claude:'CLD', polling:'POLL', human:'HUM', groq:'GRQ', github:'GHM', openrouter:'OR'}[e.key] || 'AI';
+  var eng = engName(e) || 'AI', lab = tokLabel(e, t);
   return '<span class="tokchip' + (big ? ' lg' : '') + ' t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
     + '<i class="en">' + esc(eng) + '</i>'
     + (t.own ? '' : '<span class="tbar"><i data-bar style="width:' + t.pct + '%"></i></span>')
-    + '<b data-pct>' + esc(tokLabel(e, t)) + '</b></span>';
+    + (lab === eng ? '' : '<b data-pct>' + esc(lab) + '</b>') + '</span>';
 }
 /* ============================================================
    일상회의 중심 운영 — 사옥 AI 가 회의·초안·실행을 돌리고, 피클은 최종 실행·결재
@@ -2254,11 +2262,11 @@ function dailyOf(id){
 /* 좌석 배지 안에 들어가는 아주 작은 토큰 게이지 */
 function tokMini(id){
   var e = engineOf(id), t = tokOf(id);
-  var code = {gemini:'GEM', claude:'CLD', polling:'POLL', human:'HUM', groq:'GRQ', github:'GHM', openrouter:'OR'}[e.key] || 'AI';
+  var code = engName(e) || 'AI', lab = tokLabel(e, t);
   return '<span class="tk t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
-    + '<em>' + code + '</em>'
+    + '<em>' + esc(code) + '</em>'
     + (t.auto && !t.own ? '<span class="tb"><i data-bar style="width:' + t.pct + '%"></i></span><b data-pct>' + t.pct + '%</b>'
-              : '<b data-pct style="font-size:.82em;color:#5d7191">' + esc(tokLabel(e, t)) + '</b>')
+              : (lab === code ? '' : '<b data-pct style="font-size:.82em;color:#5d7191">' + esc(lab) + '</b>'))
     + '</span>';
 }
 function paintTokens(){
@@ -4338,8 +4346,8 @@ function chatStatusPaint(){
   var el = $('cpSt'); if (!el) return;
   var st = relayStateText(), t = tokOf(chatTarget());
   var lim = QUOTA.live
-    ? 'GEM 잔여 ' + quotaLeft() + '% (' + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + ')'
-    : 'GEM 잔여 ' + QUOTA.remaining_pct + '% · ' + esc(QUOTA.at);
+    ? '재미(GEMINI) 잔여 ' + quotaLeft() + '% (' + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + ')'
+    : '재미(GEMINI) 잔여 ' + QUOTA.remaining_pct + '% · ' + esc(QUOTA.at);
   el.innerHTML = '<span class="st k-' + st.k + '"><i></i>' + esc(st.t) + '</span>'
     + '<span class="lim">' + lim + '</span>'
     + (QUOTA.throttled ? '<span class="st k-bad"><i></i>429</span>' : '<span class="st k-ok"><i></i>429 없음</span>')
@@ -4455,8 +4463,8 @@ function engineCard(id){
       + (QUOTA.throttled ? '429 한도 초과 상태' : '429 없음') + ' · ' + (QUOTA.live ? '실시간' : QUOTA.at))
     : '사람·스크립트가 답하는 자리라 일일 토큰 한도가 없습니다';
   return '<section class="card"><h4>🧠 쓰는 엔진 · 토큰 소진바<span class="cnt">' + (e.auto ? (t.own ? '별도 크레딧' : '자동 답변') : '수동') + '</span></h4>'
-    + '<div class="engrow"><span class="badge">' + esc(e.label) + '</span><span class="model">' + esc(e.model) + '</span>'
-    + (e.fallback ? '<span class="engnote">· 기본 키 없으면 ' + esc(ENGINE_DEF[e.fallback].label) + '로 답함</span>' : '') + '</div>'
+    + '<div class="engrow"><span class="badge">' + esc(engFull(e)) + '</span><span class="model">' + esc(e.model) + '</span>'
+    + (e.fallback ? '<span class="engnote">· 기본 키 없으면 ' + esc(engFull(ENGINE_DEF[e.fallback])) + '로 답함</span>' : '') + '</div>'
     + (t.own ? '' : '<div class="gauge ' + gcls + '"><i data-bar style="width:' + t.pct + '%"></i></div>')
     + '<p class="engnote ' + (tone === 'bad' ? 'bad' : tone === 'warn' ? 'warn' : '') + '">' + esc(note) + '</p>'
     + (QUOTA.llm_status && QUOTA.llm_status.last_error
@@ -4472,7 +4480,7 @@ function engineBoard(){
   var rows = Object.keys(groups).map(function(k){
     var e = ENGINE_DEF[k], ids = groups[k], t = tokOf(ids[0]);
     return '<div class="pl"><span class="pe">' + (k === 'gemini' ? '✨' : k === 'claude' ? '✍️' : k === 'polling' ? '🔁' : k === 'groq' ? '⚡' : k === 'github' ? '🐙' : k === 'openrouter' ? '🔀' : '👤') + '</span>'
-      + '<b>' + esc(e.label) + '</b><span class="pv1">' + esc(e.model) + '</span>'
+      + '<b>' + esc(engFull(e)) + '</b><span class="pv1">' + esc(e.model) + '</span>'
       + '<span class="pv2">' + ids.length + '명</span>' + tokChip(ids[0]) + '</div>';
   }).join('');
   return '<section class="card"><h4>🧠 엔진 · 토큰 현황<span class="cnt">' + esc(QUOTA.live ? '릴레이 실시간' : QUOTA.at) + '</span></h4>'
