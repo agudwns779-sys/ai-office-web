@@ -859,7 +859,7 @@ html[data-scene="sunset"] .ground{ background:linear-gradient(180deg,#f6eed7 0%,
 .fmsg .fh i{ font-style:normal; font-size:calc(9.2px*var(--s)); font-weight:800; color:#5d7191;
   background:#eef4fb; border:1px solid #dbe5f2; border-radius:99px; padding:0 6px; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .fmsg .fh time{ margin-left:auto; font-family:var(--f-num); font-size:calc(9.8px*var(--s)); color:var(--faint); letter-spacing:.03em; }
-.fmsg .fx{ font-size:calc(12.4px*var(--s)); line-height:1.56; color:var(--ink); white-space:pre-wrap; word-break:break-word; }
+.fmsg .fx{ font-size:calc(12.4px*var(--s)); line-height:1.56; color:var(--ink); white-space:pre-wrap; word-break:break-word; -webkit-user-select:text; user-select:text; }
 .fmsg .fact{ display:flex; align-items:center; gap:5px; margin-top:6px; }
 .fmsg .fact button{ font-size:calc(9.6px*var(--s)); font-weight:800; color:#4b5f7d; background:#f4f8fd;
   border:1px solid #d8e4f2; border-radius:8px; padding:2px 7px; }
@@ -3438,14 +3438,22 @@ function closeMeet(){ $('modal').hidden = true; $('mbox').style.cssText = ''; $(
 /* ---------- 채팅 도우미 ---------- */
 function copyText(t){
   t = String(t || '');
+  function legacy(){
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? '복사했습니다' : '이 화면에서는 복사가 막혀 있어요 · 글자를 길게 눌러 선택하세요');
+  }
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); toast('복사했습니다'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function(){ toast('복사했습니다'); }, legacy);
+      return;
+    }
   } catch(e){}
-  var ta = document.createElement('textarea');
-  ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.opacity = '0';
-  document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); toast('복사했습니다'); } catch(e){ toast('복사가 막혀 있습니다'); }
-  document.body.removeChild(ta);
+  legacy();
 }
 function growTa(el){
   if (!el || el.tagName !== 'TEXTAREA') return;
