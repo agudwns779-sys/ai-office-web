@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C11C5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>데일리킷 웨딩플래너 현장앱</title>
+<style>
+/* 데일리킷 (DailyKit) · 웨딩플래너 현장앱 v1.0
+   외부 요청 0건 · 인터넷 없이 작동 · 데이터는 이 기기(localStorage)에만 저장 */
+:root{
+  --ink:#3A292E; --sub:#6C6165; --line:#EFDFE0; --bg:#FFFAF6; --card:#FFFFFF;
+  --pink:#C11C5C; --coral:#F3769B; --pink-l:#FDE8EF; --pink-xl:#FFF6F9;
+  --deep:#8E1C45; --green:#2F8F63; --green-l:#E3F4EA; --amber:#9A6B00; --amber-l:#FFF3CF;
+  --red:#B3261E; --red-l:#FDE2E2; --grey:#F4F1EE;
+  --r:16px; --sh:0 2px 10px rgba(58,41,46,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.45;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+h1,h2,h3,h4{margin:0}
+.hide{display:none !important}
+
+/* ---------- 상단 ---------- */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,250,246,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:10px 16px calc(10px + 0px);display:flex;align-items:center;gap:10px}
+.top .mark{width:30px;height:30px;flex:0 0 auto}
+.top .tt{font-size:13px;font-weight:800;color:var(--pink);letter-spacing:-.2px}
+.top .tt small{display:block;font-size:10.5px;font-weight:600;color:var(--sub);letter-spacing:0}
+.top .date{margin-left:auto;font-size:11.5px;color:var(--sub);text-align:right;line-height:1.25}
+.top .date b{display:block;font-size:12.5px;color:var(--ink)}
+
+/* ---------- 본문 ---------- */
+main{padding:14px 16px 8px;max-width:860px;margin:0 auto}
+.view{animation:fade .18s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+.sec{margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.sec h2{font-size:13px;font-weight:800;color:var(--deep);letter-spacing:-.2px}
+.sec .n{font-size:11px;color:var(--sub);background:var(--grey);border-radius:20px;padding:1px 8px}
+.sec .more{margin-left:auto;font-size:11.5px;color:var(--pink);background:none;border:0;padding:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:14px}
+
+/* 히어로(다음 예식) */
+.hero{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(145deg,#C11C5C,#8E1C45);color:#fff;padding:18px;
+  box-shadow:0 8px 24px rgba(193,28,92,.22)}
+.hero:after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.hero .lb{font-size:11.5px;letter-spacing:.4px;color:#FFD9E5;font-weight:700}
+.hero .dd{font-size:44px;font-weight:900;letter-spacing:-2px;line-height:1;margin:6px 0 2px}
+.hero .dd span{font-size:16px;font-weight:800;letter-spacing:0;margin-left:4px;color:#FFD9E5}
+.hero .nm{font-size:19px;font-weight:800;margin-top:8px}
+.hero .mt{font-size:12.5px;color:#FFE3EC;margin-top:3px}
+.hero .row{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}
+.hero .row button{flex:1;border-radius:12px;padding:11px 8px;border:0;font-weight:800;font-size:13px}
+.hero .row .p{background:#fff;color:var(--pink)}
+.hero .row .s{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.hero .bar{height:7px;border-radius:6px;background:rgba(255,255,255,.25);margin-top:14px;overflow:hidden}
+.hero .bar i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .4s}
+.hero .pl{font-size:11px;color:#FFD9E5;margin-top:6px;display:flex;justify-content:space-between}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;overflow:hidden}
+.kpi .k{font-size:10.5px;color:var(--sub);font-weight:700}
+.kpi .v{font-size:15px;font-weight:900;color:var(--deep);margin-top:3px;letter-spacing:-.6px;white-space:nowrap}
+.kpi .v small{font-size:10.5px;font-weight:700;color:var(--sub);margin-left:1px}
+.kpi.warn .v{color:var(--red)}
+
+/* 일정 리스트 */
+.evlist{display:flex;flex-direction:column}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .dt{flex:0 0 42px;text-align:center}
+.ev .dt b{display:block;font-size:15px;font-weight:900;color:var(--ink);letter-spacing:-.5px}
+.ev .dt span{font-size:10px;color:var(--sub)}
+.ev .bd{flex:1;min-width:0}
+.ev .t1{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .t2{font-size:11.5px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .tag{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:8px}
+.tg-d{background:var(--pink-l);color:var(--deep)}
+.tg-o{background:var(--green-l);color:var(--green)}
+.tg-n{background:var(--grey);color:var(--sub)}
+.tg-w{background:var(--amber-l);color:var(--amber)}
+
+/* 커플 카드 */
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--sub)}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.clist{display:flex;flex-direction:column;gap:8px}
+.cp{display:flex;align-items:center;gap:11px;padding:12px 13px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.cp .dd{flex:0 0 46px;text-align:center;font-weight:900;font-size:15px;color:var(--deep);letter-spacing:-.5px}
+.cp .dd small{display:block;font-size:9.5px;color:var(--sub);font-weight:700;letter-spacing:0}
+.cp .dd.hot{color:#fff;background:var(--pink);border-radius:10px;padding:5px 0}
+.cp .dd.hot small{color:#FFD9E5}
+.cp .bd{flex:1;min-width:0}
+.cp .n1{font-size:14.5px;font-weight:800;letter-spacing:-.3px}
+.cp .n2{font-size:11.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp .rt{flex:0 0 52px;text-align:right}
+.cp .rt b{font-size:12.5px;font-weight:900;color:var(--green)}
+.cp .rt .pb{height:5px;background:var(--grey);border-radius:4px;margin-top:5px;overflow:hidden}
+.cp .rt .pb i{display:block;height:100%;background:var(--coral);border-radius:4px}
+.st{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--grey);color:var(--sub);margin-top:4px}
+.st.본식임박{background:var(--pink-l);color:var(--deep)}
+.st.준비{background:#EAF2FB;color:#2B5F8E}
+.st.계약{background:var(--amber-l);color:var(--amber)}
+.st.완료{background:var(--green-l);color:var(--green)}
+.st.상담{background:var(--grey);color:var(--sub)}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;
+  padding:12px 16px;font-weight:800;font-size:14px;background:var(--pink);color:#fff;min-height:46px}
+.btn.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink-l)}
+.btn.grey{background:var(--grey);color:var(--ink)}
+.btn.line{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--red-l);color:var(--red)}
+.btn.wide{width:100%}
+.btn:active{transform:scale(.985)}
+.fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:35;width:56px;height:56px;border-radius:50%;
+  background:var(--pink);color:#fff;border:0;font-size:28px;font-weight:700;box-shadow:0 8px 22px rgba(193,28,92,.35);line-height:1}
+
+/* 하단 탭 */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+nav button{flex:1;border:0;background:none;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--sub);font-size:10.5px;font-weight:700}
+nav button .ic{width:22px;height:22px;display:block}
+nav button.on{color:var(--pink)}
+nav button.on .ic{color:var(--pink)}
+
+/* 상세 시트 */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  transform:translateX(100%);transition:transform .22s ease;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sheet .hd{position:sticky;top:0;z-index:2;background:rgba(255,250,246,.97);border-bottom:1px solid var(--line);
+  padding:10px 12px;display:flex;align-items:center;gap:8px;backdrop-filter:blur(8px)}
+.sheet .hd .back{border:0;background:none;font-size:22px;line-height:1;padding:6px 4px;color:var(--ink)}
+.sheet .hd .ti{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.sheet .hd .sp{margin-left:auto;display:flex;gap:6px}
+.sheet .body{padding:14px 16px}
+.sheet .hd .mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;color:var(--pink)}
+
+/* 폼 */
+.f{margin-bottom:12px}
+.f label{display:block;font-size:11.5px;font-weight:800;color:var(--sub);margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:var(--coral);background:#FFFBFC}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* 체크리스트 */
+.ph{margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+.ph b{font-size:11.5px;font-weight:900;color:var(--deep);background:var(--pink-l);padding:3px 8px;border-radius:7px}
+.ph span{font-size:11px;color:var(--sub)}
+.ck{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.ck:last-child{border-bottom:0}
+.ck .box{flex:0 0 24px;height:24px;border:2px solid var(--line);border-radius:7px;background:#fff;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px}
+.ck.done .box{background:var(--green);border-color:var(--green)}
+.ck .tx{flex:1;font-size:13.5px}
+.ck.done .tx{color:var(--sub);text-decoration:line-through}
+.ck .qq{font-size:10px;color:var(--sub)}
+
+/* 타임라인 */
+.tl{position:relative;margin-top:6px}
+.trow{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);align-items:flex-start}
+.trow.now{background:var(--pink-xl);border-radius:10px;border-bottom-color:transparent}
+.trow .tm{flex:0 0 46px;font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:-.4px}
+.trow.past .tm{color:var(--sub)}
+.trow .bd{flex:1}
+.trow .t1{font-size:13.5px;font-weight:700}
+.trow .t2{font-size:11px;color:var(--sub);margin-top:1px}
+.trow .box{flex:0 0 24px;height:24px;border:2px solid var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+.trow.done .box{background:var(--green);border-color:var(--green)}
+.trow.done .t1{color:var(--sub);text-decoration:line-through}
+.trow .call{flex:0 0 34px;height:34px;border-radius:10px;background:var(--green-l);color:var(--green);border:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+
+/* 비상 카드 */
+.em{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.emc{border-radius:14px;padding:12px;border:1px solid var(--line);background:#fff}
+.emc h4{font-size:12.5px;font-weight:900;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.emc p{margin:0;font-size:11.5px;color:var(--sub);line-height:1.5}
+.emc.k1{background:#FFF1F5}.emc.k1 h4{color:var(--deep)}
+.emc.k2{background:#FFF8E7}.emc.k2 h4{color:var(--amber)}
+.emc.k3{background:#EFF6FF}.emc.k3 h4{color:#2B5F8E}
+.emc.k4{background:#F2F8F3}.emc.k4 h4{color:var(--green)}
+
+/* 기타 */
+.note{font-size:11.5px;color:var(--sub);line-height:1.6}
+.empty{text-align:center;padding:26px 12px;color:var(--sub);font-size:13px}
+.empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:rgba(58,41,46,.94);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;
+  opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mini-k{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.mini-k:last-child{border-bottom:0}
+.mini-k b{font-weight:800}
+.money{display:flex;gap:8px;margin:8px 0}
+.money .b{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.money .k{font-size:10.5px;color:var(--sub);font-weight:700}
+.money .v{font-size:15px;font-weight:900;color:var(--ink);letter-spacing:-.4px;margin-top:2px}
+.money .v.paid{color:var(--green)}
+.money .v.due{color:var(--red)}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px;background:var(--grey);color:var(--sub);border:0}
+.pill.on{background:var(--pink);color:#fff}
+@media print{
+  .top,nav,.fab,.toast,.sheet,.chips,.search,.hero .row{display:none !important}
+  body{background:#fff;padding:0}
+  .card{box-shadow:none;border-color:#ddd}
+  .trow{break-inside:avoid}
+  .em{grid-template-columns:1fr 1fr}
+  main{max-width:none;padding:0}
+}
+@media (min-width:720px){
+  main{padding:18px 24px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .clist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="18" fill="#FDE8EF"/>
+    <path d="M32 50c-1.6 0-3.1-.6-4.3-1.7L13.9 35.1A11.6 11.6 0 0 1 30.3 18.7l1.7 1.7 1.7-1.7a11.6 11.6 0 0 1 16.4 16.4L36.3 48.3A6.2 6.2 0 0 1 32 50z" fill="#C11C5C"/>
+  </svg>
+  <div class="tt">데일리킷 (DailyKit)<small>웨딩플래너 현장앱</small></div>
+  <div class="date"><b id="today">—</b><span id="todaySub"></span></div>
+</header>
+
+<main>
+  <!-- ============ 홈 ============ -->
+  <section class="view" id="v-home">
+    <div id="heroWrap"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="sec"><h2>오늘 챙길 것</h2><span class="n" id="todoN">0</span></div>
+    <div class="card pad" id="todos"></div>
+
+    <div class="sec"><h2>7일 안 일정</h2><span class="n" id="evN">0</span><button class="more" data-go="couples">커플 보기 ›</button></div>
+    <div class="card pad"><div class="evlist" id="ev7"></div></div>
+
+    <div class="sec"><h2>현장 모드</h2></div>
+    <div class="card pad" style="display:flex;gap:10px;align-items:center">
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:14px">본식 당일 타임라인</div>
+        <div class="note" style="margin-top:3px">역산 표를 열고, 체크하면서 진행하세요. 비상 카드도 같이 있습니다.</div>
+      </div>
+      <button class="btn" data-go="wedding">열기</button>
+    </div>
+
+    <p class="note" style="margin:18px 2px 6px">
+      모든 정보는 이 기기 안에만 저장됩니다. 서버로 보내지 않습니다. 백업은 [설정]에서 파일로 내려받으세요.
+    </p>
+  </section>
+
+  <!-- ============ 커플 ============ -->
+  <section class="view hide" id="v-couples">
+    <div class="search">
+      <input id="q" type="search" placeholder="이름 · 예식장 · 상태로 찾기" autocomplete="off">
+      <button class="btn ghost" style="min-height:46px;padding:0 14px" id="btnAdd">+ 추가</button>
+    </div>
+    <div class="chips" id="filters"></div>
+    <div class="clist" id="clist"></div>
+  </section>
+
+  <!-- ============ 본식 ============ -->
+  <section class="view hide" id="v-wedding">
+    <div class="card pad" style="margin-bottom:12px">
+      <div class="f" style="margin-bottom:8px">
+        <label for="wCouple">커플</label>
+        <select id="wCouple"></select>
+      </div>
+      <div class="f2">
+        <div class="f" style="margin-bottom:0">
+          <label for="wStart">본식 시작</label>
+          <input id="wStart" type="time" value="12:00">
+        </div>
+        <div class="f" style="margin-bottom:0">
+          <label for="wVenue">예식장</label>
+          <input id="wVenue" type="text" placeholder="홀 이름">
+        </div>
+      </div>
+      <div class="note" id="wInfo" style="margin-top:10px"></div>
+    </div>
+
+    <div class="sec"><h2>타임라인</h2><span class="n" id="tlN">0/25</span></div>
+    <div class="card pad"><div class="tl" id="tl"></div></div>
+
+    <div class="sec"><h2>비상 카드</h2><span class="n">당일 4분류</span></div>
+    <div class="em">
+      <div class="emc k1"><h4>⏱ 시간</h4><p>지킬 것 3개 — 신부 입장 · 혼주 인사 · 단체사진. 줄일 것 — 대기실 사진, 스냅 컷. 사회자에게 10초 멘트를 요청.</p></div>
+      <div class="emc k2"><h4>🎒 물건</h4><p>반지 · 부케 · 서약서 · USB · 식권 · 축의금 봉투. 비상가방 — 안전핀, 양면테이프, 바늘·실, 스타킹, 진통제, 초콜릿, 보조배터리.</p></div>
+      <div class="emc k3"><h4>🙋 사람</h4><p>하객 불만은 “제가 바로 확인해볼게요” 후 홀 직원에게 연결. 신랑·신부에게 전달은 최후. 축의대와 봉투 보관은 분리.</p></div>
+      <div class="emc k4"><h4>💧 컨디션</h4><p>물·당분 먼저. 대기실에서 5분 눕게 하기. 어지럼·식은땀이면 헬퍼·홀에 즉시 알리고 의무실·인근 병원 확인.</p></div>
+    </div>
+
+    <div class="sec"><h2>현장 연락처</h2><button class="more" id="btnContacts">편집</button></div>
+    <div class="card pad" id="contacts"></div>
+  </section>
+
+  <!-- ============ 설정 ============ -->
+  <section class="view hide" id="v-settings">
+    <div class="sec"><h2>내 정보</h2></div>
+    <div class="card pad">
+      <div class="f"><label for="sName">플래너 이름</label><input id="sName" type="text" placeholder="이름"></div>
+      <div class="f"><label for="sPhone">내 연락처</label><input id="sPhone" type="tel" inputmode="tel" placeholder="010-0000-0000"></div>
+      <button class="btn wide" id="btnSaveMe">저장</button>
+    </div>
+
+    <div class="sec"><h2>데이터</h2><span class="n" id="dataN">0쌍</span></div>
+    <div class="card pad">
+      <div class="note" style="margin-bottom:12px">
+        이 앱은 인터넷 없이 열리고, 입력한 내용은 이 브라우저(localStorage)에만 남습니다.
+        브라우저 기록을 지우거나 다른 기기로 바꾸면 사라지니, 주 1회 파일로 백업하세요.
+      </div>
+      <div style="display:grid;gap:8px">
+        <button class="btn line wide" id="btnExport">백업 파일로 내보내기 (JSON)</button>
+        <button class="btn line wide" id="btnImport">백업 파일 불러오기</button>
+        <input id="fileImport" type="file" accept="application/json,.json" class="hide">
+        <button class="btn grey wide" id="btnSample">예시 6쌍 다시 넣기</button>
+        <button class="btn danger wide" id="btnReset">전부 지우기</button>
+      </div>
+    </div>
+
+    <div class="sec"><h2>이 앱에 대하여</h2></div>
+    <div class="card pad">
+      <div class="mini-k"><span>제품</span><b>데일리킷 웨딩플래너 실무 마스터 v1.0</b></div>
+      <div class="mini-k"><span>구성</span><b>엑셀 + 현장앱 + 동행 매뉴얼</b></div>
+      <div class="mini-k"><span>동작</span><b>오프라인 · 외부 전송 없음</b></div>
+      <div class="mini-k"><span>사용 범위</span><b>구매자 본인 사용</b></div>
+      <p class="note" style="margin-top:10px">
+        예시 데이터는 모두 가상입니다. 고객의 이름·연락처가 들어 있으니 기기를 잠그고, 화면 공유·캡처에 주의하세요.
+        정산 금액은 확인용이며 세무 신고는 세무사 확인을 받으세요.
+      </p>
+    </div>
+    <div style="height:10px"></div>
+  </section>
+</main>
+
+<button class="fab hide" id="fab" aria-label="커플 추가">+</button>
+
+<nav>
+  <button data-go="home" class="on" aria-label="홈">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg>홈
+  </button>
+  <button data-go="couples" aria-label="커플">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M3 20c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6"/><path d="M15.2 20c.2-2.7 1.9-4.4 4.3-4.4"/></svg>커플
+  </button>
+  <button data-go="wedding" aria-label="본식">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>본식
+  </button>
+  <button data-go="settings" aria-label="설정">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3H9.8l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4.4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>설정
+  </button>
+</nav>
+
+<!-- 커플 상세 시트 -->
+<div class="sheet" id="shCouple" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="hd">
+    <button class="back" id="btnBack" aria-label="뒤로">‹</button>
+    <div class="ti" id="shTitle">커플</div>
+    <div class="sp"><button class="mini" id="btnSaveCouple">저장</button></div>
+  </div>
+  <div class="body" id="shBody"></div>
+</div>
+
+<!-- 신규 커플 시트 -->
+<div class="sheet" id="shNew" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+  <div class="hd">
+    <button class="back" id="btnBackNew" aria-label="뒤로">‹</button>
+    <div class="ti" id="newTitle">새 커플</div>
+    <div class="sp"><button class="mini" id="btnCreate">추가</button></div>
+  </div>
+  <div class="body">
+    <div class="f2">
+      <div class="f"><label for="nGroom">신랑</label><input id="nGroom" type="text" placeholder="이름"></div>
+      <div class="f"><label for="nBride">신부</label><input id="nBride" type="text" placeholder="이름"></div>
+    </div>
+    <div class="f"><label for="nPhone">대표 연락처</label><input id="nPhone" type="tel" inputmode="tel" placeholder="010-0000-0000"></div>
+    <div class="f2">
+      <div class="f"><label for="nDate">예식일</label><input id="nDate" type="date"></div>
+      <div class="f"><label for="nTime">본식 시작</label><input id="nTime" type="time" value="12:00"></div>
+    </div>
+    <div class="f"><label for="nVenue">예식장 · 홀</label><input id="nVenue" type="text" placeholder="예) 루체홀 3층"></div>
+    <div class="f2">
+      <div class="f"><label for="nFee">계약 금액(원)</label><input id="nFee" type="number" inputmode="numeric" placeholder="0"></div>
+      <div class="f"><label for="nRate">내 수수료율(%)</label><input id="nRate" type="number" inputmode="decimal" placeholder="12"></div>
+    </div>
+    <div class="f"><label for="nStatus">상태</label>
+      <select id="nStatus"><option>상담</option><option>계약</option><option>준비</option><option>본식임박</option><option>완료</option><option>보류</option></select>
+    </div>
+    <div class="f"><label for="nMemo">메모</label><textarea id="nMemo" rows="2" placeholder="동행 범위, 특이사항"></textarea></div>
+    <button class="btn wide" id="btnCreate2">커플 추가</button>
+    <p class="note" style="margin-top:10px">예식일을 넣으면 D-day가 자동으로 계산됩니다. 추가 후 상세 화면에서 체크리스트와 일정을 채우세요.</p>
+  </div>
+</div>
+
+<!-- 연락처 편집 -->
+<div class="sheet" id="shContacts" role="dialog" aria-modal="true" aria-labelledby="ctTitle">
+  <div class="hd">
+    <button class="back" id="btnBackCt" aria-label="뒤로">‹</button>
+    <div class="ti" id="ctTitle">현장 연락처</div>
+    <div class="sp"><button class="mini" id="btnSaveCt">저장</button></div>
+  </div>
+  <div class="body">
+    <p class="note" style="margin-bottom:12px">본식마다 반복되는 연락처입니다. 이 커플에게 맞게 고치세요.</p>
+    <div id="ctBody"></div>
+    <button class="btn ghost wide" id="btnAddCt" style="margin-top:8px">+ 연락처 추가</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   데일리킷 웨딩플래너 현장앱 — 데이터·화면 로직
+   외부 요청 없음. 모든 데이터는 localStorage('dk_wedding_v1').
+   ============================================================ */
+(function(){
+"use strict";
+
+var KEY = "dk_wedding_v1";
+var CHECK = [
+  ["D-300","상담일지·요구사항 정리"],["D-300","예산표·총액 확정"],["D-300","계약서·동행 범위 문서화"],
+  ["D-240","홀 후보 3곳 비교·답사"],["D-240","홀 계약·보증인원 확정"],
+  ["D-200","스튜디오 3곳 비교·계약"],["D-200","드레스샵 계약"],["D-200","메이크업·헤어 계약"],
+  ["D-150","촬영 컨셉·소품 리스트"],["D-150","예물·예복·한복"],["D-150","청첩장 시안·인쇄"],
+  ["D-100","촬영일 D-7 리마인드"],["D-100","본식 스냅·DVD 계약"],["D-100","부케·플라워 확정"],
+  ["D-60","드레스 1차 가봉"],["D-60","메이크업 리허설"],["D-60","식순·사회자·축가 섭외"],
+  ["D-30","본식 가봉"],["D-30","하객·보증인원 최종"],["D-30","좌석·식권·답례품"],
+  ["D-7","업체 8곳 최종 확인 콜"],["D-7","타임테이블·역할표 공유"],
+  ["본식","본식 당일 런오브쇼"],["D+7","정산·감사 인사·후기 요청"]
+];
+var TL = [
+  [-420,"신부 헤어·메이크업 시작","메이크업 샵"],[-390,"신랑 메이크업 시작","메이크업 샵"],
+  [-240,"헬퍼 도착·드레스 확인","헬퍼"],[-210,"부케·부토니에 수령","플라워"],
+  [-150,"드레스 착용","헬퍼"],[-120,"웨딩카 이동","플래너"],
+  [-90,"예식장 도착·신부대기실 입실","플래너"],[-80,"홀 담당 인사·최종 확인","홀"],
+  [-60,"식전 스냅·가족 원판 촬영","스냅"],[-40,"하객 맞이 시작","신랑·혼주"],
+  [-30,"축의대·식권 준비 확인","축의대"],[-20,"리허설·음향·조명 체크","사회자"],
+  [-10,"혼주 대기실 케어","플래너"],[0,"본식 시작","사회자"],
+  [5,"화촉 점화","혼주"],[10,"신랑 입장","사회자"],[15,"신부 입장","사회자"],
+  [20,"혼인서약·성혼선언","주례"],[30,"축가·축사","축가"],[35,"케이크·이벤트","플래너"],
+  [40,"행진·폐식","사회자"],[45,"단체사진·가족사진","스냅"],
+  [70,"연회장 이동·인사","플래너"],[100,"정산·헬퍼비·사례","플래너"],
+  [120,"짐·유품 확인·종료","플래너"]
+];
+var STATUS = ["상담","계약","준비","본식임박","완료","보류"];
+var DEF_CT = [
+  ["홀 담당","",""],["헬퍼","",""],["본식 스냅","",""],["DVD·영상","",""],
+  ["사회자","",""],["축가","",""],["플라워·부케","",""],["플래너(나)","",""]
+];
+
+/* ---------- 저장소 ---------- */
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return null;
+    var d = JSON.parse(raw);
+    if(!d || !Array.isArray(d.couples)) return null;
+    if(!d.settings) d.settings = {};
+    if(!Array.isArray(d.settings.contacts)) d.settings.contacts = DEF_CT.map(function(x){return x.slice();});
+    return d;
+  }catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch(e){ toast("저장 공간이 부족합니다. 백업 후 정리해 주세요."); }
+}
+function uid(){ return "k" + Date.now().toString(36) + Math.floor(Math.random()*900+100); }
+
+/* ---------- 날짜 ---------- */
+function today0(){ var d=new Date(); d.setHours(0,0,0,0); return d; }
+function parseDate(s){ if(!s) return null; var p=s.split("-"); if(p.length!==3) return null;
+  var d=new Date(+p[0], +p[1]-1, +p[2]); d.setHours(0,0,0,0); return isNaN(d)?null:d; }
+function daysTo(s){ var d=parseDate(s); if(!d) return null;
+  return Math.round((d - today0())/86400000); }
+function ddayText(n){ if(n===null) return "—"; if(n===0) return "D-DAY"; return n>0 ? "D-"+n : "D+"+Math.abs(n); }
+function fmtDate(s){ var d=parseDate(s); if(!d) return "";
+  return d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0"); }
+function fmtMD(s){ var d=parseDate(s); if(!d) return "";
+  return String(d.getMonth()+1)+"/"+String(d.getDate()).padStart(2,"0"); }
+function weekday(s){ var d=parseDate(s); if(!d) return "";
+  return "일월화수목금토"[d.getDay()]; }
+function won(n){ n = Number(n||0); return n.toLocaleString("ko-KR"); }
+function man(n){
+  n = Number(n||0);
+  if(Math.abs(n) >= 10000){
+    var v = n/10000;
+    var t = Math.abs(v) >= 100 ? Math.round(v) : Math.round(v*10)/10;
+    return t.toLocaleString("ko-KR") + "만원";
+  }
+  return won(n);
+}
+function num(s){ return Number(String(s||"").replace(/[^0-9]/g,"")) || 0; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function tel(p){ return String(p||"").replace(/[^0-9+]/g,""); }
+
+/* ---------- 알림 ---------- */
+var toastT;
+function toast(msg){
+  var el=$("#toast"); el.textContent=msg; el.classList.add("on");
+  clearTimeout(toastT); toastT=setTimeout(function(){ el.classList.remove("on"); }, 2000);
+}
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+
+/* ---------- 샘플 ---------- */
+function sample(){
+  var t = today0();
+  function plus(n){ var d=new Date(t); d.setDate(d.getDate()+n);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  var base = [
+    {g:"김도현",b:"이서윤",p:"010-2345-1101",d:7,v:"루체홀 3층",fee:8500000,rate:12,st:"본식임박",memo:"혼주 한복 4벌 진행",done:22},
+    {g:"송민호",b:"윤가은",p:"010-2345-1105",d:14,v:"루체홀 1층",fee:9800000,rate:15,st:"본식임박",memo:"축가 섭외 완료",done:23},
+    {g:"박준영",b:"최민지",p:"010-2345-1102",d:27,v:"루체홀 2층",fee:7200000,rate:12,st:"준비",memo:"잔금 1월 3일",done:11},
+    {g:"정우성",b:"한소희",p:"010-2345-1103",d:63,v:"더채플 성수",fee:6000000,rate:10,st:"준비",memo:"예물 상담 동행 요청",done:7},
+    {g:"이재훈",b:"김나연",p:"010-2345-1104",d:98,v:"아모르아트홀",fee:4500000,rate:10,st:"계약",memo:"스드메 미계약",done:3},
+    {g:"오세훈",b:"장예린",p:"010-2345-1106",d:168,v:"그랜드볼룸 수원",fee:0,rate:0,st:"상담",memo:"상담 예정",done:0}
+  ];
+  var cs = base.map(function(x){
+    var checks={}; for(var i=0;i<x.done;i++) checks[i]=1;
+    var ev=[], pay=[];
+    if(x.st==="본식임박"||x.st==="준비"){
+      ev.push({id:uid(),date:plus(2),type:"본식가봉",time:"11:00",place:"메종드로즈",done:0});
+      ev.push({id:uid(),date:plus(4),type:"기타",time:"15:00",place:x.v,done:0});
+    }
+    if(x.d>0 && x.d<40) ev.push({id:uid(),date:plus(Math.max(0,x.d-1)),type:"본식",time:"12:00",place:x.v,done:0});
+    if(x.fee){
+      pay.push({id:uid(),label:"계약금",amount:Math.round(x.fee*0.2),paid:1});
+      pay.push({id:uid(),label:"잔금",amount:Math.round(x.fee*0.8),paid:0});
+    }
+    return {id:uid(),groom:x.g,bride:x.b,phone:x.p,date:plus(x.d),venue:x.v,start:"12:00",
+      fee:x.fee,rate:x.rate,status:x.st,memo:x.memo,checks:checks,pays:pay,events:ev,updated:Date.now()};
+  });
+  return {settings:{name:"손형준",phone:"010-3729-3329",contacts:DEF_CT.map(function(x){return x.slice();})},couples:cs};
+}
+
+/* ---------- 상태 ---------- */
+var DB = load();
+if(!DB){ DB = sample(); save(); }
+var UI = {view:"home", filter:"전체", q:"", cur:null, weddingId:null, contactsDraft:null};
+
+/* ---------- 계산 ---------- */
+function progress(c){
+  var n=0; for(var k in c.checks){ if(c.checks[k]) n++; }
+  return Math.round(n/CHECK.length*100);
+}
+function feeOf(c){ return Math.round(Number(c.fee||0)*Number(c.rate||0)/100); }
+function unpaid(c){ return (c.pays||[]).filter(function(p){return !p.paid;}).reduce(function(a,p){return a+Number(p.amount||0);},0); }
+function sorted(list){
+  return list.slice().sort(function(a,b){
+    var da=daysTo(a.date), db=daysTo(b.date);
+    if(da===null && db===null) return 0;
+    if(da===null) return 1; if(db===null) return -1;
+    var pa = da<0, pb = db<0;
+    if(pa!==pb) return pa?1:-1;
+    return da-db;
+  });
+}
+function nextCouple(){
+  var arr = sorted(DB.couples.filter(function(c){ var d=daysTo(c.date); return d!==null && d>=0 && c.status!=="완료" && c.status!=="보류"; }));
+  return arr[0] || null;
+}
+function allEvents(){
+  var out=[];
+  DB.couples.forEach(function(c){
+    (c.events||[]).forEach(function(e){ out.push({c:c, e:e}); });
+  });
+  return out.filter(function(x){ return x.e.date; }).sort(function(a,b){ return parseDate(a.e.date)-parseDate(b.e.date); });
+}
+
+/* ---------- 렌더: 공통 ---------- */
+function renderTop(){
+  var d=new Date();
+  $("#today").textContent = d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0")
+    +" ("+"일월화수목금토"[d.getDay()]+")";
+  $("#todaySub").textContent = DB.couples.length + "쌍 관리 중";
+}
+function go(v){
+  UI.view=v;
+  $$(".view").forEach(function(s){ s.classList.add("hide"); });
+  var el=$("#v-"+v); if(el) el.classList.remove("hide");
+  $$("nav button").forEach(function(b){ b.classList.toggle("on", b.dataset.go===v); });
+  $("#fab").classList.toggle("hide", v!=="couples");
+  if(v==="home") renderHome();
+  if(v==="couples") renderCouples();
+  if(v==="wedding") renderWedding();
+  if(v==="settings") renderSettings();
+  window.scrollTo(0,0);
+}
+
+/* ---------- 렌더: 홈 ---------- */
+function renderHome(){
+  var nc = nextCouple();
+  var hero = $("#heroWrap");
+  if(nc){
+    var d = daysTo(nc.date), pr = progress(nc);
+    hero.innerHTML =
+      '<div class="hero">'+
+        '<div class="lb">NEXT WEDDING</div>'+
+        '<div class="dd">'+ddayText(d).replace("D-","")+'<span>'+(d===0?"오늘":(d>0?"일 남음":"일 지남"))+'</span></div>'+
+        '<div class="nm">'+esc(nc.groom)+' · '+esc(nc.bride)+'</div>'+
+        '<div class="mt">'+fmtDate(nc.date)+' ('+weekday(nc.date)+') '+(nc.venue?esc(nc.venue):"예식장 미정")+' · '+(nc.start||"12:00")+'</div>'+
+        '<div class="bar"><i style="width:'+pr+'%"></i></div>'+
+        '<div class="pl"><span>진행률 '+pr+'%</span><span>'+CHECK.length+'항목 중 '+Object.keys(nc.checks||{}).length+'개</span></div>'+
+        '<div class="row">'+
+          '<button class="p" data-open="'+nc.id+'">커플 열기</button>'+
+          '<button class="s" data-wed="'+nc.id+'">본식 모드</button>'+
+        '</div>'+
+      '</div>';
+  }else{
+    hero.innerHTML = '<div class="card pad"><div class="empty"><b>예정된 예식이 없습니다</b>커플을 추가하면 다음 예식이 여기에 뜹니다.</div></div>';
+  }
+
+  var unpaidAll = DB.couples.reduce(function(a,c){ return a+unpaid(c); },0);
+  var feeSum = DB.couples.reduce(function(a,c){ return a+feeOf(c); },0);
+  var week = allEvents().filter(function(x){ var d=daysTo(x.e.date); return d!==null && d>=0 && d<=7; }).length;
+  $("#kpis").innerHTML =
+    '<div class="kpi"><div class="k">7일 일정</div><div class="v">'+week+'<small>건</small></div></div>'+
+    '<div class="kpi '+(unpaidAll>0?"warn":"")+'"><div class="k">미수금</div><div class="v">'+(Math.abs(unpaidAll)>=10000?man(unpaidAll):won(unpaidAll)+"원")+'</div></div>'+
+    '<div class="kpi"><div class="k">내 수수료</div><div class="v">'+(Math.abs(feeSum)>=10000?man(feeSum):won(feeSum)+"원")+'</div></div>';
+
+  /* 오늘 챙길 것 */
+  var todos=[];
+  DB.couples.forEach(function(c){
+    var d=daysTo(c.date);
+    if(d===null) return;
+    if(c.status==="완료"||c.status==="보류") return;
+    if(d>=0 && d<=30 && progress(c)<70) todos.push({t:"체크리스트 밀림",s:esc(c.groom)+"·"+esc(c.bride)+" · 진행률 "+progress(c)+"%",tag:"D-"+d,cls:"tg-w",id:c.id});
+    if(unpaid(c)>0) todos.push({t:"미수금 "+won(unpaid(c))+"원",s:esc(c.groom)+"·"+esc(c.bride)+(d<0?" · 예식 지남":" · D-"+d),tag:"돈",cls:"tg-d",id:c.id});
+    if(d>=0 && d<=7) todos.push({t:"최종 확인 콜 (업체 8곳)",s:esc(c.groom)+"·"+esc(c.bride)+" · "+esc(c.venue||"예식장 미정"),tag:"D-"+d,cls:"tg-d",id:c.id});
+  });
+  todos = todos.slice(0,6);
+  $("#todoN").textContent = todos.length;
+  $("#todos").innerHTML = todos.length ? todos.map(function(x){
+    return '<div class="ev" data-open="'+x.id+'" style="cursor:pointer">'+
+      '<div class="bd"><div class="t1">'+x.t+'</div><div class="t2">'+x.s+'</div></div>'+
+      '<span class="tag '+x.cls+'">'+x.tag+'</span></div>';
+  }).join("") : '<div class="empty" style="padding:12px"><b>오늘 급한 건 없습니다</b>일정과 잔금이 정리돼 있습니다.</div>';
+
+  /* 7일 일정 */
+  var evs = allEvents().filter(function(x){ var d=daysTo(x.e.date); return d!==null && d>=0 && d<=7; });
+  $("#evN").textContent = evs.length;
+  $("#ev7").innerHTML = evs.length ? evs.map(function(x){
+    var d=daysTo(x.e.date), done=x.e.done;
+    return '<div class="ev" data-open="'+x.c.id+'" style="cursor:pointer">'+
+      '<div class="dt"><b>'+fmtMD(x.e.date)+'</b><span>'+weekday(x.e.date)+' · D-'+d+'</span></div>'+
+      '<div class="bd"><div class="t1">'+esc(x.e.type)+(done?' ✓':'')+'</div>'+
+      '<div class="t2">'+esc(x.c.groom)+'·'+esc(x.c.bride)+(x.e.time?' · '+esc(x.e.time):'')+(x.e.place?' · '+esc(x.e.place):'')+'</div></div>'+
+      '<span class="tag '+(done?"tg-o":"tg-d")+'">'+(done?"완료":"동행")+'</span></div>';
+  }).join("") : '<div class="empty" style="padding:12px"><b>이번 주 일정 없음</b>커플 상세에서 동행 일정을 추가하세요.</div>';
+}
+
+/* ---------- 렌더: 커플 목록 ---------- */
+function renderCouples(){
+  var f = $("#filters");
+  if(!f.dataset.done){
+    f.innerHTML = ["전체"].concat(STATUS).map(function(s){
+      return '<button class="chip'+(s==="전체"?" on":"")+'" data-f="'+s+'">'+s+'</button>';
+    }).join("");
+    f.dataset.done="1";
+  }
+  var q = UI.q.trim().toLowerCase();
+  var list = sorted(DB.couples).filter(function(c){
+    if(UI.filter!=="전체" && c.status!==UI.filter) return false;
+    if(!q) return true;
+    return (c.groom+" "+c.bride+" "+(c.venue||"")+" "+c.status).toLowerCase().indexOf(q)>=0;
+  });
+  var box=$("#clist");
+  if(!list.length){
+    box.innerHTML = '<div class="card pad"><div class="empty"><b>조건에 맞는 커플이 없습니다</b>필터를 바꾸거나 새 커플을 추가하세요.</div></div>';
+    return;
+  }
+  box.innerHTML = list.map(function(c){
+    var d=daysTo(c.date), pr=progress(c), hot = d!==null && d>=0 && d<=14;
+    return '<div class="cp" data-open="'+c.id+'" style="cursor:pointer">'+
+      '<div class="dd'+(hot?" hot":"")+'">'+(d===null?"—":ddayText(d).replace("D-","").replace("D+","+"))+'<small>'+(d===null?"":"일")+'</small></div>'+
+      '<div class="bd"><div class="n1">'+esc(c.groom)+' · '+esc(c.bride)+'</div>'+
+      '<div class="n2">'+fmtDate(c.date)+' '+weekday(c.date)+' · '+esc(c.venue||"예식장 미정")+'</div>'+
+      '<span class="st '+esc(c.status)+'">'+esc(c.status)+'</span>'+(unpaid(c)>0?' <span class="st" style="background:#FDE2E2;color:#B3261E">미수 '+won(unpaid(c))+'</span>':'')+'</div>'+
+      '<div class="rt"><b>'+pr+'%</b><div class="pb"><i style="width:'+pr+'%"></i></div></div></div>';
+  }).join("");
+}
+
+/* ---------- 커플 상세 ---------- */
+function openCouple(id){
+  var c = DB.couples.filter(function(x){return x.id===id;})[0];
+  if(!c) return;
+  UI.cur = id;
+  var sh = $("#shCouple");
+  $("#shTitle").textContent = c.groom+" · "+c.bride;
+  renderCoupleBody(c);
+  sh.classList.add("on"); sh.scrollTop=0;
+}
+function renderCoupleBody(c){
+  var d = daysTo(c.date), pr = progress(c);
+  var h = '';
+  h += '<div class="card pad" style="margin-bottom:12px">'
+    + '<div style="display:flex;align-items:flex-end;gap:10px">'
+    + '<div style="font-size:34px;font-weight:900;letter-spacing:-1.5px;color:var(--deep);line-height:1">'+ddayText(d)+'</div>'
+    + '<div class="note" style="padding-bottom:3px">'+fmtDate(c.date)+' ('+weekday(c.date)+') '+(c.start||"12:00")+'</div></div>'
+    + '<div class="bar" style="height:8px;border-radius:6px;background:var(--grey);margin-top:12px;overflow:hidden">'
+    + '<i style="display:block;height:100%;border-radius:6px;background:var(--coral);width:'+pr+'%"></i></div>'
+    + '<div class="note" style="display:flex;justify-content:space-between;margin-top:5px"><span>진행률 '+pr+'%</span><span>'+Object.keys(c.checks||{}).length+' / '+CHECK.length+'</span></div>'
+    + '</div>';
+
+  h += '<div class="sec" style="margin-top:4px"><h2>기본 정보</h2></div><div class="card pad">'
+    + '<div class="f2"><div class="f"><label>신랑</label><input data-f="groom" value="'+esc(c.groom)+'"></div>'
+    + '<div class="f"><label>신부</label><input data-f="bride" value="'+esc(c.bride)+'"></div></div>'
+    + '<div class="f"><label>연락처</label><input data-f="phone" type="tel" value="'+esc(c.phone||"")+'"></div>'
+    + '<div class="f2"><div class="f"><label>예식일</label><input data-f="date" type="date" value="'+esc(c.date||"")+'"></div>'
+    + '<div class="f"><label>본식 시작</label><input data-f="start" type="time" value="'+esc(c.start||"12:00")+'"></div></div>'
+    + '<div class="f"><label>예식장 · 홀</label><input data-f="venue" value="'+esc(c.venue||"")+'"></div>'
+    + '<div class="f2"><div class="f"><label>계약 금액(원)</label><input data-f="fee" type="text" inputmode="numeric" value="'+won(c.fee)+'"></div>'
+    + '<div class="f"><label>내 수수료율(%)</label><input data-f="rate" type="number" inputmode="decimal" value="'+(c.rate||0)+'"></div></div>'
+    + '<div class="f"><label>상태</label><select data-f="status">'+STATUS.map(function(s){
+        return '<option'+(s===c.status?" selected":"")+'>'+s+'</option>'; }).join("")+'</select></div>'
+    + '<div class="f" style="margin-bottom:6px"><label>메모</label><textarea data-f="memo" rows="2">'+esc(c.memo||"")+'</textarea></div>'
+    + (c.phone ? '<a class="btn line wide" href="tel:'+esc(tel(c.phone))+'" style="text-decoration:none">📞 '+esc(c.phone)+' 전화</a>' : '')
+    + '</div>';
+
+  h += '<div class="sec"><h2>돈</h2><span class="n">내 몫 '+won(feeOf(c))+'원</span></div><div class="card pad">'
+    + '<div class="money">'
+    + '<div class="b"><div class="k">계약 금액</div><div class="v">'+won(c.fee)+'원</div></div>'
+    + '<div class="b"><div class="k">미수</div><div class="v '+(unpaid(c)>0?"due":"paid")+'">'+won(unpaid(c))+'원</div></div>'
+    + '</div>';
+  var pays = c.pays||[];
+  if(pays.length){
+    h += pays.map(function(p){
+      return '<div class="ck'+(p.paid?" done":"")+'" data-pay="'+p.id+'">'
+        + '<div class="box">'+(p.paid?"✓":"")+'</div>'
+        + '<div class="tx">'+esc(p.label)+' '+won(p.amount)+'원</div>'
+        + '<span class="tag '+(p.paid?"tg-o":"tg-w")+'">'+(p.paid?"입금":"미입금")+'</span></div>';
+    }).join("");
+  }else{
+    h += '<div class="note">납부 항목이 없습니다. 아래에서 계약금·잔금을 추가하세요.</div>';
+  }
+  h += '<div style="display:flex;gap:8px;margin-top:10px">'
+    + '<button class="btn line" style="flex:1" data-addpay="1">+ 납부 항목</button>'
+    + '<button class="btn line" style="flex:1" data-addpay="2">+ 계약금·잔금</button></div></div>';
+
+  h += '<div class="sec"><h2>동행 일정</h2><span class="n">'+(c.events||[]).length+'건</span></div><div class="card pad">';
+  var evs=(c.events||[]).slice().sort(function(a,b){ return (parseDate(a.date)||0)-(parseDate(b.date)||0); });
+  h += evs.length ? evs.map(function(e){
+      var dd=daysTo(e.date);
+      return '<div class="ev">'
+        + '<div class="dt"><b>'+fmtMD(e.date)+'</b><span>'+weekday(e.date)+'</span></div>'
+        + '<div class="bd"><div class="t1">'+esc(e.type)+(e.done?' ✓':'')+'</div>'
+        + '<div class="t2">'+(e.time?esc(e.time)+' · ':'')+esc(e.place||"")+(dd!==null?' · D-'+dd:'')+'</div></div>'
+        + '<button class="pill'+(e.done?' on':'')+'" data-evdone="'+e.id+'">'+(e.done?"완료":"체크")+'</button>'
+        + '<button class="pill" data-evdel="'+e.id+'" aria-label="삭제">✕</button></div>';
+    }).join("") : '<div class="note">일정이 없습니다. 상담·투어·가봉·본식 일정을 넣어 두세요.</div>';
+  h += '<div class="f2" style="margin-top:10px">'
+    + '<div class="f" style="margin-bottom:8px"><label>날짜</label><input id="evDate" type="date" value="'+esc(c.date||"")+'"></div>'
+    + '<div class="f" style="margin-bottom:8px"><label>종류</label><select id="evType">'
+    + ["상담","홀투어","드레스투어","촬영가봉","스튜디오촬영","본식가봉","본식","기타"].map(function(t){return '<option>'+t+'</option>';}).join("")
+    + '</select></div></div>'
+    + '<button class="btn ghost wide" id="btnAddEv">+ 일정 추가</button></div>';
+
+  h += '<div class="sec"><h2>체크리스트</h2><span class="n" id="ckN">'+pr+'%</span></div><div class="card pad" id="ckWrap">';
+  var last=null;
+  CHECK.forEach(function(x,i){
+    if(x[0]!==last){ h += '<div class="ph"><b>'+x[0]+'</b><span>'+(i+1)+'번째 항목부터</span></div>'; last=x[0]; }
+    var on=c.checks && c.checks[i];
+    h += '<div class="ck'+(on?" done":"")+'" data-ck="'+i+'"><div class="box">'+(on?"✓":"")+'</div><div class="tx">'+esc(x[1])+'</div></div>';
+  });
+  h += '</div>';
+
+  h += '<div class="sec"><h2>정리</h2></div><div class="card pad">'
+    + '<button class="btn danger wide" id="btnDelCouple">이 커플 지우기</button>'
+    + '<p class="note" style="margin-top:8px">지우면 되돌릴 수 없습니다. 먼저 설정에서 백업하세요.</p></div>';
+
+  $("#shBody").innerHTML = h;
+}
+
+/* 시트 다시 그리기(스크롤 위치 유지) */
+function redrawCouple(c){
+  var sh=$("#shCouple"); var y=sh.scrollTop;
+  renderCoupleBody(c); sh.scrollTop=y;
+}
+function redrawTL(c){
+  var y=window.scrollY;
+  renderTL(c); window.scrollTo(0,y);
+}
+
+/* ---------- 커플 저장 ---------- */
+function collectCouple(){
+  var c = DB.couples.filter(function(x){return x.id===UI.cur;})[0];
+  if(!c) return null;
+  $$("#shBody [data-f]").forEach(function(el){
+    var k=el.dataset.f, v=el.value;
+    if(k==="fee") v=num(v);
+    if(k==="rate") v=Number(String(v).replace(/[^0-9.]/g,""))||0;
+    c[k]=v;
+  });
+  c.updated=Date.now();
+  return c;
+}
+function saveCouple(silent){
+  var c=collectCouple(); if(!c) return;
+  save(); renderTop(); renderHome(); renderCouples();
+  if(!silent) toast("저장했습니다");
+}
+
+/* ---------- 본식 모드 ---------- */
+function renderWedding(){
+  var sel=$("#wCouple");
+  var list = sorted(DB.couples.filter(function(c){ return c.status!=="완료"; }));
+  if(!list.length) list = sorted(DB.couples);
+  if(!list.length){ $("#tl").innerHTML='<div class="empty"><b>커플이 없습니다</b>커플을 먼저 추가하세요.</div>'; return; }
+  var ids = list.map(function(c){return c.id;});
+  if(!UI.weddingId || ids.indexOf(UI.weddingId)<0){
+    var nc=nextCouple(); UI.weddingId = nc?nc.id:ids[0];
+  }
+  sel.innerHTML = list.map(function(c){
+    var d=daysTo(c.date);
+    return '<option value="'+c.id+'"'+(c.id===UI.weddingId?" selected":"")+'>'+esc(c.groom)+'·'+esc(c.bride)+' ('+ddayText(d)+')</option>';
+  }).join("");
+  var c = DB.couples.filter(function(x){return x.id===UI.weddingId;})[0];
+  $("#wStart").value = c.start||"12:00";
+  $("#wVenue").value = c.venue||"";
+  $("#wInfo").textContent = fmtDate(c.date)+" ("+weekday(c.date)+") · "+CHECK.length+"항목 중 "+Object.keys(c.checks||{}).length+"개 완료 · "+c.status;
+  renderTL(c);
+  renderContactsBlock(c);
+}
+function renderTL(c){
+  var start = c.start||$("#wStart").value||"12:00";
+  var p = start.split(":"); var base = (+p[0])*60 + (+p[1]);
+  var now = new Date(); var nowM = now.getHours()*60 + now.getMinutes();
+  var isToday = daysTo(c.date)===0;
+  var doneN=0;
+  var h = TL.map(function(x,i){
+    var m = base + x[0]; m = ((m%1440)+1440)%1440;
+    var hh = String(Math.floor(m/60)).padStart(2,"0"), mm=String(m%60).padStart(2,"0");
+    var ck = c.tl && c.tl[i];
+    if(ck) doneN++;
+    var isNow = isToday && nowM>=m && nowM<m+15;
+    return '<div class="trow'+(ck?" done":"")+(isNow?" now":"")+(isToday&&nowM>m&&!ck?" past":"")+'" data-tl="'+i+'">'
+      + '<div class="tm">'+hh+':'+mm+'</div>'
+      + '<div class="bd"><div class="t1">'+esc(x[1])+'</div><div class="t2">'+esc(x[2])+(x[0]===0?' · 식 시작':'')+'</div></div>'
+      + '<div class="box">'+(ck?"✓":"")+'</div></div>';
+  }).join("");
+  $("#tl").innerHTML = h;
+  $("#tlN").textContent = doneN+"/"+TL.length;
+}
+
+/* 연락처 */
+function contactRows(container, arr){
+  container.innerHTML = arr.map(function(x,i){
+    return '<div class="f"><label>'+esc(x[0])+'</label><div style="display:flex;gap:6px">'
+      + '<input data-ct="'+i+'" data-k="1" value="'+esc(x[1]||"")+'" placeholder="업체·이름" style="flex:1.2">'
+      + '<input data-ct="'+i+'" data-k="2" value="'+esc(x[2]||"")+'" placeholder="연락처" inputmode="tel" style="flex:1">'
+      + '</div></div>';
+  }).join("");
+}
+function renderContactsBlock(c){
+  var arr = (c.contacts && c.contacts.length) ? c.contacts : DB.settings.contacts;
+  var h = arr.map(function(x){
+    var t = tel(x[2]);
+    return '<div class="mini-k"><span>'+esc(x[0])+'<br><b style="font-weight:700;color:var(--sub);font-size:11.5px">'+esc(x[1]||"—")+'</b></span>'
+      + (t? '<a class="btn line" style="padding:8px 12px;min-height:0;font-size:12.5px;text-decoration:none" href="tel:'+esc(t)+'">📞 '+esc(x[2])+'</a>'
+          : '<span class="note">—</span>')+'</div>';
+  }).join("");
+  $("#contacts").innerHTML = h || '<div class="note">연락처가 없습니다. [편집]에서 추가하세요.</div>';
+}
+
+/* ---------- 설정 ---------- */
+function renderSettings(){
+  $("#sName").value = DB.settings.name||"";
+  $("#sPhone").value = DB.settings.phone||"";
+  $("#dataN").textContent = DB.couples.length+"쌍";
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest ? ev.target.closest("[data-go],[data-open],[data-wed],.chip,[data-f],[data-ck],[data-pay],[data-evdone],[data-evdel],[data-tl],nav button") : null;
+  if(!t) return;
+
+  if(t.matches("nav button")){ go(t.dataset.go); return; }
+  if(t.dataset.go){ go(t.dataset.go); return; }
+  if(t.dataset.open){ openCouple(t.dataset.open); return; }
+  if(t.dataset.wed){ UI.weddingId=t.dataset.wed; go("wedding"); return; }
+
+  if(t.classList.contains("chip")){
+    UI.filter=t.dataset.f;
+    $$(".chip").forEach(function(x){ x.classList.toggle("on", x.dataset.f===t.dataset.f); });
+    renderCouples(); return;
+  }
+
+  if(t.dataset.f && t.tagName==="BUTTON"){ return; }
+
+  if(t.dataset.ck!==undefined){
+    var c = DB.couples.filter(function(x){return x.id===UI.cur;})[0]; if(!c) return;
+    c.checks = c.checks||{};
+    var i = t.dataset.ck;
+    if(c.checks[i]) delete c.checks[i]; else c.checks[i]=1;
+    save();
+    redrawCouple(c); renderHome(); renderCouples();
+    return;
+  }
+
+  if(t.dataset.pay){
+    var c2 = DB.couples.filter(function(x){return x.id===UI.cur;})[0]; if(!c2) return;
+    (c2.pays||[]).forEach(function(p){ if(p.id===t.dataset.pay) p.paid=p.paid?0:1; });
+    save(); redrawCouple(c2); renderHome(); return;
+  }
+
+  if(t.dataset.evdone){
+    var c3 = DB.couples.filter(function(x){return x.id===UI.cur;})[0]; if(!c3) return;
+    (c3.events||[]).forEach(function(e){ if(e.id===t.dataset.evdone) e.done=e.done?0:1; });
+    save(); redrawCouple(c3); renderHome(); return;
+  }
+  if(t.dataset.evdel){
+    var c4 = DB.couples.filter(function(x){return x.id===UI.cur;})[0]; if(!c4) return;
+    c4.events = (c4.events||[]).filter(function(e){ return e.id!==t.dataset.evdel; });
+    save(); redrawCouple(c4); renderHome(); return;
+  }
+  if(t.dataset.tl!==undefined){
+    var c5 = DB.couples.filter(function(x){return x.id===UI.weddingId;})[0]; if(!c5) return;
+    c5.tl = c5.tl||{};
+    var k=t.dataset.tl;
+    if(c5.tl[k]) delete c5.tl[k]; else c5.tl[k]=1;
+    save(); redrawTL(c5); return;
+  }
+});
+
+/* 금액 칸 콤마 */
+document.addEventListener("input", function(ev){
+  var el=ev.target;
+  if(el && el.dataset && el.dataset.f==="fee"){
+    var p=el.selectionStart, before=el.value.length;
+    el.value=won(num(el.value));
+    var after=el.value.length;
+    try{ el.setSelectionRange(p+(after-before), p+(after-before)); }catch(e){}
+  }
+});
+
+/* 폼 변경 자동 저장(커플 상세) */
+document.addEventListener("change", function(ev){
+  var el=ev.target;
+  if(el.closest && el.closest("#shBody") && el.dataset.f){ saveCouple(true); }
+});
+
+/* 본식 화면 입력 */
+$("#wCouple").addEventListener("change", function(){ UI.weddingId=this.value; renderWedding(); });
+$("#wStart").addEventListener("change", function(){
+  var c=DB.couples.filter(function(x){return x.id===UI.weddingId;})[0]; if(!c) return;
+  c.start=this.value; save(); renderTL(c);
+});
+$("#wVenue").addEventListener("change", function(){
+  var c=DB.couples.filter(function(x){return x.id===UI.weddingId;})[0]; if(!c) return;
+  c.venue=this.value; save(); renderWedding();
+});
+
+/* 검색 */
+$("#q").addEventListener("input", function(){ UI.q=this.value; renderCouples(); });
+
+/* 커플 상세 저장/뒤로 */
+$("#btnSaveCouple").addEventListener("click", function(){ saveCouple(false); });
+$("#btnBack").addEventListener("click", function(){ saveCouple(true); $("#shCouple").classList.remove("on"); renderHome(); });
+
+/* 납부 추가 */
+document.addEventListener("click", function(ev){
+  var b=ev.target.closest("[data-addpay]"); if(!b) return;
+  var c=DB.couples.filter(function(x){return x.id===UI.cur;})[0]; if(!c) return;
+  c.pays=c.pays||[];
+  if(b.dataset.addpay==="2"){
+    var fee=Number(c.fee||0);
+    c.pays.push({id:uid(),label:"계약금",amount:Math.round(fee*0.2),paid:0});
+    c.pays.push({id:uid(),label:"잔금",amount:fee-Math.round(fee*0.2),paid:0});
+  }else{
+    var lbl=prompt("항목 이름 (예: 1차, 잔금, 추가)","1차");
+    if(lbl===null) return;
+    var amt=prompt("금액(원)","0");
+    if(amt===null) return;
+    c.pays.push({id:uid(),label:lbl||"항목",amount:Number(String(amt).replace(/[^0-9]/g,""))||0,paid:0});
+  }
+  save(); redrawCouple(c); renderHome(); toast("납부 항목을 추가했습니다");
+});
+
+/* 일정 추가 */
+document.addEventListener("click", function(ev){
+  var b=ev.target.closest("#btnAddEv"); if(!b) return;
+  var c=DB.couples.filter(function(x){return x.id===UI.cur;})[0]; if(!c) return;
+  var d=$("#evDate").value, ty=$("#evType").value;
+  if(!d){ toast("날짜를 넣어 주세요"); return; }
+  c.events=c.events||[];
+  c.events.push({id:uid(),date:d,type:ty,time:"",place:"",done:0});
+  save(); redrawCouple(c); renderHome(); toast("일정을 추가했습니다");
+});
+
+/* 커플 삭제 */
+document.addEventListener("click", function(ev){
+  if(!ev.target.closest("#btnDelCouple")) return;
+  var c=DB.couples.filter(function(x){return x.id===UI.cur;})[0]; if(!c) return;
+  if(!confirm(c.groom+"·"+c.bride+" 커플을 지울까요? 되돌릴 수 없습니다.")) return;
+  DB.couples = DB.couples.filter(function(x){return x.id!==c.id;});
+  save(); $("#shCouple").classList.remove("on"); renderHome(); renderCouples(); toast("지웠습니다");
+});
+
+/* 새 커플 */
+$("#fab").addEventListener("click", function(){ $("#btnAdd").click(); });
+$("#btnAdd").addEventListener("click", function(){
+  ["nGroom","nBride","nPhone","nVenue","nMemo","nFee","nRate"].forEach(function(id){ $("#"+id).value=""; });
+  $("#nDate").value=""; $("#nTime").value="12:00"; $("#nStatus").value="상담";
+  $("#shNew").classList.add("on");
+});
+$("#btnBackNew").addEventListener("click", function(){ $("#shNew").classList.remove("on"); });
+function createCouple(){
+  var g=$("#nGroom").value.trim(), b=$("#nBride").value.trim();
+  if(!g && !b){ toast("이름을 하나 이상 넣어 주세요"); return; }
+  var c={id:uid(),groom:g,bride:b,phone:$("#nPhone").value.trim(),date:$("#nDate").value,
+    start:$("#nTime").value||"12:00",venue:$("#nVenue").value.trim(),
+    fee:num($("#nFee").value),rate:Number($("#nRate").value||0),status:$("#nStatus").value,
+    memo:$("#nMemo").value.trim(),checks:{},pays:[],events:[],updated:Date.now()};
+  DB.couples.push(c); save();
+  $("#shNew").classList.remove("on");
+  renderTop(); renderHome(); renderCouples();
+  openCouple(c.id); toast("커플을 추가했습니다");
+}
+$("#btnCreate").addEventListener("click", createCouple);
+$("#btnCreate2").addEventListener("click", createCouple);
+
+/* 연락처 편집 */
+$("#btnContacts").addEventListener("click", function(){
+  var c=DB.couples.filter(function(x){return x.id===UI.weddingId;})[0]; if(!c) return;
+  UI.contactsDraft = (c.contacts && c.contacts.length ? c.contacts : DB.settings.contacts).map(function(x){return x.slice();});
+  contactRows($("#ctBody"), UI.contactsDraft);
+  $("#shContacts").classList.add("on");
+});
+$("#btnBackCt").addEventListener("click", function(){ $("#shContacts").classList.remove("on"); });
+$("#btnAddCt").addEventListener("click", function(){
+  UI.contactsDraft.push(["","",""]); contactRows($("#ctBody"), UI.contactsDraft);
+});
+$("#btnSaveCt").addEventListener("click", function(){
+  $$("#ctBody [data-ct]").forEach(function(el){
+    UI.contactsDraft[+el.dataset.ct][+el.dataset.k] = el.value;
+  });
+  var c=DB.couples.filter(function(x){return x.id===UI.weddingId;})[0]; if(!c) return;
+  c.contacts=UI.contactsDraft.slice(); save();
+  renderContactsBlock(c); $("#shContacts").classList.remove("on"); toast("연락처를 저장했습니다");
+});
+
+/* 내 정보 */
+$("#btnSaveMe").addEventListener("click", function(){
+  DB.settings.name=$("#sName").value.trim();
+  DB.settings.phone=$("#sPhone").value.trim();
+  save(); renderTop(); toast("저장했습니다");
+});
+
+/* 데이터 */
+function download(name, text){
+  var blob=new Blob([text],{type:"application/json;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },500);
+}
+$("#btnExport").addEventListener("click", function(){
+  var nm="데일리킷_웨딩플래너_백업_"+new Date().toISOString().slice(0,10)+".json";
+  download(nm, JSON.stringify(DB,null,1));
+  toast("백업 파일을 내려받았습니다");
+});
+$("#btnImport").addEventListener("click", function(){ $("#fileImport").click(); });
+$("#fileImport").addEventListener("change", function(){
+  var f=this.files && this.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(!d || !Array.isArray(d.couples)) throw new Error("bad");
+      if(!confirm("현재 데이터를 백업 파일("+d.couples.length+"쌍)로 바꿉니다. 진행할까요?")) return;
+      DB=d;
+      if(!DB.settings) DB.settings={};
+      if(!Array.isArray(DB.settings.contacts)) DB.settings.contacts=DEF_CT.map(function(x){return x.slice();});
+      save(); renderTop(); renderHome(); renderCouples(); renderSettings();
+      toast("불러왔습니다 ("+DB.couples.length+"쌍)");
+    }catch(e){ toast("파일을 읽을 수 없습니다"); }
+  };
+  r.readAsText(f);
+});
+$("#btnSample").addEventListener("click", function(){
+  if(!confirm("현재 데이터를 지우고 예시 6쌍으로 채웁니다. 계속할까요?")) return;
+  DB=sample(); save(); renderTop(); renderHome(); renderCouples(); renderSettings(); toast("예시 데이터를 넣었습니다");
+});
+$("#btnReset").addEventListener("click", function(){
+  if(!confirm("모든 커플과 설정을 지웁니다. 되돌릴 수 없습니다. 계속할까요?")) return;
+  DB={settings:{name:"",phone:"",contacts:DEF_CT.map(function(x){return x.slice();})},couples:[]};
+  save(); renderTop(); renderHome(); renderCouples(); renderSettings(); toast("전부 지웠습니다");
+});
+
+/* 시작 */
+renderTop();
+renderHome();
+go("home");
+
+/* 다른 탭에서 바뀐 내용 반영 */
+window.addEventListener("storage", function(e){
+  if(e.key===KEY){ var d=load(); if(d){ DB=d; renderTop(); go(UI.view); } }
+});
+})();
+</script>
+</body>
+</html>

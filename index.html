@@ -204,6 +204,7 @@
             <strong>7층 데일리킷 사옥 · 관제</strong>
             <span class="of-cam">CAM ALL · 01~07</span>
             <span class="of-spacer"></span>
+            <button id="office-box" class="of-top-btn" type="button">📦 결과물 보관함</button>
             <button id="office-delegate" class="of-top-btn" type="button">👔 피클에게 위임</button>
             <button id="office-refresh" class="of-top-btn" type="button" title="사옥 화면 새로고침">↻ 새로고침</button>
           </div>
@@ -218,5 +219,14 @@
 
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script>
+/* 사옥 화면(iframe) 안의 결과물 보관함 열기 */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('#office-box');
+  if (!b) return;
+  var f = document.getElementById('office-frame');
+  if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'office:box' }, '*');
+});
+</script>
 </body>
 </html>
