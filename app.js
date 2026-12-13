@@ -373,7 +373,7 @@
     key: "ai_office_operator_v2",
     keys: "ai_office_operator_keys_v2",
     legacyKey: "ai_office_operator_key",
-    base: "https://agudwns779-sys.github.io/ai-office-web/office.html"
+    base: "https://agudwns779-sys.github.io/ai-office-web/index.html"
   };
   function operatorById(id) {
     for (var i = 0; i < OPERATORS.length; i++) if (OPERATORS[i].id === id) return OPERATORS[i];
