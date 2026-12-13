@@ -16,6 +16,8 @@
   var REQUEST_TIMEOUT_MS = 75000;
   var MAX_TURN = 10;
   var ACTIVE_WINDOW_MS = 30 * 60 * 1000;
+  /* 이만큼 지나도 답이 없으면 '한도·지연' 안내로 바꾼다 (무한 '기다리는 중' 방지) */
+  var STALE_MS = 3 * 60 * 1000;
 
   /* ── /api/agents 를 못 받아도 화면이 서도록 두는 사본 ──
      이 블록은 손으로 고치지 않는다. 원본은 릴레이 `app/agents.py` 이고,
@@ -381,7 +383,7 @@
   }
   function operatorFromParam(v) {
     v = String(v || "").toLowerCase();
-    if (v === "president" || v === "bangmijin" || v === "방미진") return "bangmijin";
+    if (v === "president" || v === "bangmijin" || v === "bang" || v === "방미진") return "bangmijin";
     if (v === "grace" || v === "그레이스" || v === "손은혜(그레이스)" || v === "손은혜") return "grace";
     return "ceo";
   }
@@ -570,7 +572,13 @@
         if (!res.ok) {
           var detail = data && (data.detail || data.message);
           if (Array.isArray(detail)) detail = detail.map(function (d) { return d.msg || ""; }).join(", ");
-          throw new HttpError(res.status, detail || ("요청을 처리하지 못했습니다 (" + res.status + ")"));
+          var msg = detail || "";
+          if (!msg) {
+            if (res.status === 429) msg = "요청이 잠시 제한됐어요(429). 30초쯤 뒤에 다시 보내 주세요.";
+            else if (res.status >= 500) msg = "릴레이가 잠시 응답하지 않아요. 잠시 뒤 다시 보내 주세요. (" + res.status + ")";
+            else msg = "요청을 처리하지 못했습니다 (" + res.status + ")";
+          }
+          throw new HttpError(res.status, msg);
         }
         return data;
       });
@@ -859,7 +867,7 @@
     var input = $("order-input");
     var message = input.value.trim();
     if (!message) { input.focus(); return; }
-    if (state.sending) return;
+    if (state.sending) { toast("이전 지시를 보내는 중이에요. 응답을 잠시만 기다려 주세요."); input.focus(); return; }
     var body = state.delegate
       ? { message: message, delegate: true, source: state.cooId }
       : { message: message, source: state.target, meeting_turns: 1 };
@@ -880,9 +888,11 @@
       .catch(function (err) {
         setOrderStatus("실패", "err");
         toast(err.message, true);
+        if (state.tab === "order") renderOrderLog();
       })
       .then(function () {
         state.sending = false;
+        if (input) input.focus();
         if (state.tab === "order") refreshOrderLog();
       });
   }
@@ -929,7 +939,11 @@
         card.appendChild(answer);
         card.appendChild(el("div", "meta", agent.emoji + " " + shortTitle(agent) + " · 답변 " + timeOf(item.replied_at)));
       } else {
-        card.appendChild(el("div", "waiting", "다음 답변을 기다려요…"));
+        var age = Date.now() - new Date(item.created_at).getTime();
+        var slow = !isNaN(age) && age > STALE_MS;
+        card.appendChild(el("div", "waiting" + (slow ? " slow" : ""), slow
+          ? "답변이 늦어지고 있어요 · AI 한도(429)나 네트워크 때문에 지연될 수 있습니다. 잠시 뒤 다시 보내 주세요."
+          : "다음 답변을 기다리고 있어요…"));
       }
       log.appendChild(card);
     });
@@ -1895,7 +1909,7 @@
     var input = $("chat-input");
     var message = input.value.trim();
     if (!message) { input.focus(); return; }
-    if (state.sending) return;
+    if (state.sending) { toast("이전 지시를 보내는 중이에요. 응답을 잠시만 기다려 주세요."); input.focus(); return; }
     if (state.mode !== "single" && state.participants.length < 2) {
       toast("회의는 참석자가 2명 이상이어야 합니다.", true);
       return;
@@ -1941,6 +1955,7 @@
       .then(function () {
         state.sending = false;
         if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = "보내기"; }
+        if (input) input.focus();
       });
   }
 
@@ -3919,9 +3934,16 @@ function hairSVG(o, hair, c2) {
     });
 
     $("order-input").addEventListener("keydown", function (event) {
-      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      if (event.key !== "Enter") return;
+      if (event.metaKey || event.ctrlKey) {
+        event.preventDefault();
         $("order-form").dispatchEvent(new Event("submit", { cancelable: true }));
+        return;
       }
+      if (event.shiftKey || event.altKey) return;
+      if (event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      $("order-form").dispatchEvent(new Event("submit", { cancelable: true }));
     });
     /* ── 채팅방 v3 : 대상 선택 · 직원 명부 · 드로어 · 새 메시지 점프 ── */
     $("chat-target").addEventListener("change", function (event) {

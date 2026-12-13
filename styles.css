@@ -411,6 +411,7 @@ button:focus-visible, textarea:focus-visible {
   white-space: pre-wrap;
 }
 .order-card .waiting { font-size: 13px; color: var(--muted); }
+.order-card .waiting.slow { color: #8a6a12; background: #fffaeb; border: 1px dashed #eeda9a; border-radius: 8px; padding: 7px 9px; line-height: 1.45; }
 .tag {
   font-size: 11px; padding: 2px 8px; border-radius: 999px;
   border: 1px solid var(--line); background: #fbfaf7; color: var(--muted);
