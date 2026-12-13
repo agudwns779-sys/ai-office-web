@@ -1303,12 +1303,12 @@ body{ background:radial-gradient(120% 90% at 50% 0%,#fffdf7 0%,#f8f3e8 45%,#f2ec
     <div class="llist">
       <button type="button" data-copy-op="ceo">👑 대표님 링크 복사</button>
       <button type="button" data-copy-op="bang">💎 방미진 이사님 링크 복사</button>
-      <button type="button" data-copy-op="grace">✨ 그레이스 이사님 링크 복사</button>
+      <button type="button" data-copy-op="grace">✨ 손은혜(그레이스) 이사님 링크 복사</button>
     </div>
     <div class="lurls" id="lurls">
       <p><b>👑 대표님</b><span class="u" data-link="ceo"></span></p>
       <p><b>💎 방미진</b><span class="u" data-link="bang"></span></p>
-      <p><b>✨ 그레이스</b><span class="u" data-link="grace"></span></p>
+      <p><b>✨ 손은혜(그레이스)</b><span class="u" data-link="grace"></span></p>
     </div>
   </div>
 </div>
@@ -1348,14 +1348,15 @@ body{ background:radial-gradient(120% 90% at 50% 0%,#fffdf7 0%,#f8f3e8 45%,#f2ec
   <div class="box-card" role="dialog" aria-label="결과물 보관함">
     <div class="box-head">
       <span class="box-em">📦</span>
-      <div class="box-tt"><b>결과물 보관함</b><i>데일리킷 · 지금까지 만든 상품·자료 <b id="boxCount">20</b>개 · 누르면 바로 열립니다</i></div>
+      <div class="box-tt"><b>결과물 보관함</b><i>데일리킷 · 지금까지 만든 상품·자료 <b id="boxCount">21</b>개 · 누르면 바로 열립니다</i></div>
       <button class="box-x" id="boxX" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="box-tabs" id="boxTabs">
-      <button class="tb on" type="button" data-bcat="all">전체 <b>20</b></button>
+      <button class="tb on" type="button" data-bcat="all">전체 <b>21</b></button>
       <button class="tb" type="button" data-bcat="littly">🛍️ 리틀리 상품 <b data-c=9>9</b></button>
       <button class="tb" type="button" data-bcat="tool">🧰 전용 툴·폼 <b>4</b></button>
       <button class="tb" type="button" data-bcat="sns">🎬 릴스·이미지 <b>5</b></button>
+      <button class="tb" type="button" data-bcat="blog">📝 블로그 <b>1</b></button>
       <button class="tb" type="button" data-bcat="office">🏢 사옥·대시보드 <b>2</b></button>
       <span class="tb-sp" aria-hidden="true"></span>
       <button class="tb fl" type="button" data-bfl="all">전체 층</button>
@@ -1580,6 +1581,23 @@ body{ background:radial-gradient(120% 90% at 50% 0%,#fffdf7 0%,#f8f3e8 45%,#f2ec
         <a class="lk" href="https://agudwns779-sys.github.io/ai-office-web/deliverables/mandarat-cover.png" target="_blank" rel="noopener">만다라트</a>
         <a class="lk" href="https://agudwns779-sys.github.io/ai-office-web/deliverables/bolttagu-cover.png" target="_blank" rel="noopener">볼따구</a>
         <a class="lk" href="https://agudwns779-sys.github.io/ai-office-web/deliverables/wedding-cover.png" target="_blank" rel="noopener">웨딩</a>
+        </div>
+      </div>
+    </article>
+    <article class="bcard" data-cat="blog" data-fl="5" style="--g1:#e7f0ff;--g2:#f28c28">
+      <div class="bth"><span>📝</span></div>
+      <div class="bct">
+        <div class="bnm">데일리킷 실무노트 <i>구글 블로거</i></div>
+        <p class="bds">블로그 개설(12-13) · 페이지 3종(소개·개인정보처리방침·문의) + 초기 글 3편(창고 재고 엑셀·물류관리사 2027·3.3%→2.2% 정산)</p>
+        <div class="bmt"><b>운영 중</b><span>12-13 개설</span></div>
+        <div class="bak">
+        <a class="lk m" href="https://dailykitnote.blogspot.com/" target="_blank" rel="noopener">블로그 열기</a>
+        <a class="lk" href="https://dailykitnote.blogspot.com/p/about.html" target="_blank" rel="noopener">소개</a>
+        <a class="lk" href="https://dailykitnote.blogspot.com/p/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+        <a class="lk" href="https://dailykitnote.blogspot.com/p/contact.html" target="_blank" rel="noopener">문의</a>
+        <a class="lk" href="https://dailykitnote.blogspot.com/2026/12/7.html" target="_blank" rel="noopener">글① 재고관리 엑셀</a>
+        <a class="lk" href="https://dailykitnote.blogspot.com/2026/12/2027-30.html" target="_blank" rel="noopener">글② 물류관리사</a>
+        <a class="lk" href="https://dailykitnote.blogspot.com/2026/12/33-2027-22-3.html" target="_blank" rel="noopener">글③ 2.2% 정산</a>
         </div>
       </div>
     </article>
@@ -1905,13 +1923,13 @@ var STAFF = {
     presets:[
       ['💎 방미진 모드','방미진 이사님 모드로 전환해 줘'],
       ['🔗 전용 링크','방미진 이사님 전용 링크를 복사해 줘']] },
-  grace:{ name:'그레이스 이사님', short:'그레이스', title:'공동 운영자 · 그레이스 이사님', tag:'이사', floor:7, human:true,
+  grace:{ name:'손은혜(그레이스) 이사님', short:'손은혜', title:'공동 운영자 · 손은혜(그레이스) 이사', tag:'이사', floor:7, human:true,
     color:'#7a5aa8', look:{ hair:'pony', hairColor:'#2a1f33', acc:'glasses' },
-    duty:'그레이스 이사님 — 대표님·방미진 이사님과 함께 사옥 지시·채팅·결과물 열람을 같이 운영합니다', work:'그레이스 이사님 모드 · 공동 운영 중', prog:100, state:'work',
-    kpis:[['권한','공동 운영'],['모드','그레이스'],['열람','전체']],
+    duty:'손은혜(그레이스) 이사님 — 대표님·방미진 이사님과 함께 사옥 지시·채팅·결과물 열람을 같이 운영합니다', work:'손은혜(그레이스) 이사님 모드 · 공동 운영 중', prog:100, state:'work',
+    kpis:[['권한','공동 운영'],['모드','손은혜'],['열람','전체']],
     presets:[
-      ['✨ 그레이스 모드','그레이스 이사님 모드로 전환해 줘'],
-      ['🔗 전용 링크','그레이스 이사님 전용 링크를 복사해 줘']] }
+      ['✨ 손은혜(그레이스) 모드','손은혜(그레이스) 이사님 모드로 전환해 줘'],
+      ['🔗 전용 링크','손은혜(그레이스) 이사님 전용 링크를 복사해 줘']] }
 };
 var ORDER = ['ceo','secretary','deputy','briefing','pickle','kpi','gemini','idea','planning','muse','viral','shorts','community','blog','youtube','claude','excel','ebook','kmong','review','emoticon','goods','littly','motion','hunter','trenddev','quant','tax','legal','security','cs','qa-ops','deliver'];
 ORDER.forEach(function(k){ STAFF[k].id = k; });
@@ -3585,9 +3603,9 @@ function closeSheet(){ $('dock').classList.remove('open'); document.body.classLi
 
 var SHARE_URL = 'https://agudwns779-sys.github.io/ai-office-web/office.html';
 function opName(){
-  return state.op === 'bang' ? '방미진 이사님' : state.op === 'grace' ? '그레이스 이사님' : '손형준 대표님';
+  return state.op === 'bang' ? '방미진 이사님' : state.op === 'grace' ? '손은혜(그레이스) 이사님' : '손형준 대표님';
 }
-var OP_META = { ceo:{ ico:'👑', txt:'대표님' }, bang:{ ico:'💎', txt:'방미진' }, grace:{ ico:'✨', txt:'그레이스' } };
+var OP_META = { ceo:{ ico:'👑', txt:'대표님' }, bang:{ ico:'💎', txt:'방미진' }, grace:{ ico:'✨', txt:'손은혜' } };
 function applyOperator(){
   var b = $('btnOperator'), ico = $('opIco'), tx = $('opTxt'), who = $('whoName');
   var m = OP_META[state.op] || OP_META.ceo;
@@ -3601,7 +3619,7 @@ function setOperator(op, quiet){
   state.op = (op === 'bang' || op === 'grace') ? op : 'ceo';
   lsSet('of_operator', state.op);
   applyOperator();
-  if (!quiet) toast(state.op === 'ceo' ? '👑 대표님 모드로 전환했습니다' : (state.op === 'bang' ? '💎 방미진 이사님 모드로 전환했습니다 · 같이 운영할 수 있어요' : '✨ 그레이스 이사님 모드로 전환했습니다 · 같이 운영할 수 있어요'));
+  if (!quiet) toast(state.op === 'ceo' ? '👑 대표님 모드로 전환했습니다' : (state.op === 'bang' ? '💎 방미진 이사님 모드로 전환했습니다 · 같이 운영할 수 있어요' : '✨ 손은혜(그레이스) 이사님 모드로 전환했습니다 · 같이 운영할 수 있어요'));
 }
 function opKey(){ return lsGet('ai_office_operator_key',''); }
 function keyNote(){

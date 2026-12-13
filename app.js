@@ -65,7 +65,7 @@
 
   /* ── 사옥 도면 (층 → 부서 → 직원). 원본과 100% 같게 생성된다 ── */
   var OFFICE_FLOORS = [
-    { floor: 7, name: "대표실 & 임원실", icon: "👑", people: ["secretary", "deputy", "briefing"], ceo: true, role: "손형준 대표님 · 방미진 사장님 · 그레이스 사장님" },
+    { floor: 7, name: "대표실 & 임원실", icon: "👑", people: ["secretary", "deputy", "briefing"], ceo: true, role: "손형준 대표님 · 방미진 사장님 · 손은혜(그레이스) 이사" },
     { floor: 6, name: "총괄관리본부 · 기획전략실", icon: "👔", people: ["pickle", "gemini", "idea-lead", "kpi", "planning-lead"], role: "기획 · 배분 · 전략 · KPI" },
     { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "viral-marketer", "shorts-pd", "community", "blog", "youtube"], role: "릴스 · 카드뉴스 · 컷편집" },
     { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude", "excel", "ebook", "kmong", "data-reviewer"], role: "전자책 · 엑셀 · QA" },
@@ -361,13 +361,13 @@
     return String(CFG.RELAY_URL || "").replace(/\/+$/, "");
   }
 
-  /* ── 공동 운영(손형준 대표님 / 방미진 사장님 / 그레이스 사장님) ──
+  /* ── 공동 운영(손형준 대표님 / 방미진 사장님 / 손은혜(그레이스) 이사) ──
      세 사람이 같은 사옥을 함께 쓴다. 각자 자기 API 키를 넣으면 그 키로만 돌아간다.
      키는 이 브라우저(localStorage)에만 저장하고 서버에는 저장하지 않는다. */
   var OPERATORS = [
     { id: "ceo", label: "손형준 대표님", btn: "👑 손형준 대표님", short: "👑 손형준", param: "ceo" },
     { id: "bangmijin", label: "방미진 사장님(이사)", btn: "💎 방미진 사장님", short: "💎 방미진", param: "bangmijin" },
-    { id: "grace", label: "그레이스 사장님(이사)", btn: "✨ 그레이스 사장님", short: "✨ 그레이스", param: "grace" }
+    { id: "grace", label: "손은혜(그레이스) 이사", btn: "✨ 손은혜(그레이스) 이사", short: "✨ 손은혜", param: "grace" }
   ];
   var OPS = {
     key: "ai_office_operator_v2",
@@ -382,7 +382,7 @@
   function operatorFromParam(v) {
     v = String(v || "").toLowerCase();
     if (v === "president" || v === "bangmijin" || v === "방미진") return "bangmijin";
-    if (v === "grace" || v === "그레이스") return "grace";
+    if (v === "grace" || v === "그레이스" || v === "손은혜(그레이스)" || v === "손은혜") return "grace";
     return "ceo";
   }
   function readOperator() {
