@@ -4057,6 +4057,7 @@ function hairSVG(o, hair, c2) {
     state.booted = true;
     bindOperatorUi();
     applyOperatorFromUrl();
+    bind();
     window.addEventListener("message", function (e) {
       var d = e.data || {};
       /* 사옥 iframe(office.html)이 자기 기본 운영자를 보내 상단 선택을 덮어쓰지 않게 무시한다.
