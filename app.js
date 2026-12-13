@@ -17,78 +17,97 @@
   var MAX_TURN = 10;
   var ACTIVE_WINDOW_MS = 30 * 60 * 1000;
 
-  /* ── /api/agents 를 못 받아도 화면이 서도록 두는 사본 ── */
+  /* ── /api/agents 를 못 받아도 화면이 서도록 두는 사본 ──
+     이 블록은 손으로 고치지 않는다. 원본은 릴레이 `app/agents.py` 이고,
+     `python ../ai-office-relay/scripts/export_web_fallback.py` 가 여기를 다시 채운다. */
+  /* @sync:web-fallback:start (generated from app/agents.py) */
   var FALLBACK_AGENTS = [
     { id: "agent-room", name: "메타 뮤즈", emoji: "🎭", role: "상품 기획·디자인·콘텐츠", title: "크리에이티브 디렉터 (CD)", rank: "lead", rank_label: "팀장", duty: "시각 디자인 총괄 — 인스타 캐러셀·릴스 썸네일·상세페이지 시안 (상품 기획은 아이디어 팀장, 카피는 바이럴 마케터, 인쇄·PDF 조판은 편집 디자이너)", floor: 5, color: "#e6e0fb", ink: "#453a86", border: "#d3c9f6", order: 10, mode: "polling", meeting: true, aliases: ["web"] },
     { id: "pickle", name: "피클", emoji: "🥒", role: "업무 배분·조율·취합", title: "총괄 관리자 (COO)", rank: "coo", rank_label: "총괄관리자", duty: "대표 직속 관리자 — 업무 배분·조율·취합, 팀장 보고 정리", floor: 6, color: "#d5f3e4", ink: "#0f5c41", border: "#b9e6d1", order: 20, mode: "polling", meeting: true, aliases: [] },
-    { id: "deputy", name: "한결", emoji: "🛡️", role: "부재중 직무대행·총괄 부비서", title: "부재중 직무대행 · 총괄 부비서", rank: "lead", rank_label: "부비서", duty: "대표님·피클(COO) 부재중에 지시를 접수·배분하고, 긴급 보고·일정·승인 대기 건을 정리해 복귀 후 한 번에 보고한다", floor: 7, color: "#e3efe9", ink: "#0d5545", border: "#c0dfd2", order: 22, mode: "auto", meeting: true, aliases: ["대행", "부비서"] },
     { id: "secretary", name: "서연", emoji: "📋", role: "대표실 일정·결재 브리핑", title: "대표실 전담 비서 (EA)", rank: "lead", rank_label: "팀장", duty: "대표님 일정·결재 안건 브리핑, 보고서 사전 요약 및 회의 조율", floor: 7, color: "#e9eef7", ink: "#263a5c", border: "#c8d4e8", order: 25, mode: "auto", meeting: true, aliases: [] },
+    { id: "deputy", name: "한결", emoji: "🛡️", role: "부재중 직무대행 · 총괄 부비서", title: "부재중 직무대행 부비서 (DEPUTY)", rank: "lead", rank_label: "팀장", duty: "피클 공백 대행 — 피클이 한도 소진·부재중일 때 대표님 지시를 즉시 접수해 1~6층 담당자에게 배분·진척 점검하고, 급한 고객·플랫폼 이슈를 정리해 복귀 시 한눈에 인계 (일정·결재 1장 요약은 서연, 상시 배분·취합은 피클)", floor: 7, color: "#dce7e0", ink: "#1f4438", border: "#c0d6ca", order: 26, mode: "auto", meeting: true, aliases: [] },
+    { id: "briefing", name: "도윤", emoji: "📑", role: "대표실 결재·매출한도 비서", title: "결재·매출한도 비서 (EA)", rank: "lead", rank_label: "팀장", duty: "대표실 보고 담당 — 매일 핵심 지표 1장 브리핑, 대표님 승인 대기 안건 정리·결재 요청 추적, 세무·정산 매니저가 계산한 월 100만·연 1,900만 원 한도 잔여를 받아 보고용으로 정리 (일정·결재 요약은 서연, 피클 부재중 대행은 한결, 세무 계산·신고 기준은 세무·정산 매니저)", floor: 7, color: "#e7ecf5", ink: "#22314f", border: "#c6d2e6", order: 27, mode: "auto", meeting: true, aliases: [] },
     { id: "gemini", name: "제미나이", emoji: "✨", role: "시장분석·데이터 검증", title: "전략기획실장 (CSO)", rank: "lead", rank_label: "팀장", duty: "전략 판정 — 시장 규모·경쟁 구도·가격대로 제안이 되는지 숫자 검증 (원자료 수집은 트렌드 헌터, 손익 계산은 퀀트 재무이사)", floor: 6, color: "#dbe9fd", ink: "#23407d", border: "#bcd4f5", order: 30, mode: "auto", meeting: true, aliases: [] },
     { id: "claude", name: "클로드", emoji: "✍️", role: "카피·문서·코드 검수", title: "수석 카피·품질팀장 (QA)", rank: "lead", rank_label: "팀장", duty: "최종 품질(QA) 단일 창구 — 상세페이지 카피·공식 문서(경위서)·코드 검수, 통과한 것만 출고", floor: 4, color: "#fdebc8", ink: "#7a4a06", border: "#f6d79b", order: 40, mode: "auto", meeting: true, aliases: [] },
-    { id: "trend-hunter", name: "트렌드 헌터", emoji: "🔍", role: "실시간 이슈·공모전 발굴", title: "리서치 팀장", rank: "lead", rank_label: "팀장", duty: "수집 담당 — 경쟁사 가격·스레드 키워드·공모전·체험단·실시간 이슈를 출처까지 모아 전달 (해석·전략 판정은 제미나이)", floor: 2, color: "#cdf3fa", ink: "#05505f", border: "#a5e7f2", order: 50, mode: "auto", meeting: true, aliases: [] },
+    { id: "trend-hunter", name: "트렌드 헌터", emoji: "🔍", role: "실시간 이슈·공모전 발굴", title: "리서치 팀장", rank: "lead", rank_label: "팀장", duty: "수집 담당 — 경쟁사 가격·스레드 키워드·공모전·체험단·실시간 이슈를 출처까지 모아 전달, 동종(디지털 상품·직장인 생산성)에서 터진 릴스·스레드 구조를 뜯어 5층 바이럴 마케터·숏츠 영상PD에 인계 (해석·전략 판정은 제미나이)", floor: 2, color: "#cdf3fa", ink: "#05505f", border: "#a5e7f2", order: 50, mode: "auto", meeting: true, aliases: [] },
     { id: "quant-cfo", name: "퀀트 재무이사", emoji: "📈", role: "매출·트래픽·전환율·가격 최적화", title: "재무·투자 본부장 (CFO)", rank: "lead", rank_label: "팀장", duty: "수익 검산 담당 — 플랫폼 수수료·실수령액·순이익 계산, 가격·묶음·할인 최적화 (세무·신고 기준은 세무·정산 매니저 담당)", floor: 2, color: "#cdefe0", ink: "#065f46", border: "#6ee7b7", order: 60, mode: "auto", meeting: true, aliases: [] },
-    { id: "viral-marketer", name: "바이럴 마케터", emoji: "📣", role: "훅·전환율", title: "그로스 마케팅 팀장 (CMO)", rank: "lead", rank_label: "팀장", duty: "릴스·스레드 첫 줄 훅과 본문 카피 작성, 크몽·리틀리 상세 문구 (전환율 수치 분석은 성과 매니저, 고객 응대는 소통 매니저·안내데스크)", floor: 5, color: "#fbdceb", ink: "#8a1352", border: "#f6bcd8", order: 70, mode: "auto", meeting: true, aliases: [] },
-    { id: "shorts-pd", name: "숏츠 영상PD", emoji: "🎬", role: "숏츠·릴스 영상 제작", title: "영상제작 PD", rank: "lead", rank_label: "팀장", duty: "15초 컷 편집 담당 — 컷리스트·자막·CapCut/Vrew 편집 설계 (대사·훅 카피는 바이럴 마케터, 썸네일 디자인은 메타 뮤즈)", floor: 5, color: "#ffe1d2", ink: "#8a3b16", border: "#f9c6ab", order: 80, mode: "auto", meeting: true, aliases: [] },
+    { id: "viral-marketer", name: "바이럴 마케터", emoji: "📣", role: "훅·전환율", title: "그로스 마케팅 팀장 (CMO)", rank: "lead", rank_label: "팀장", duty: "콘텐츠 기획·카피 총괄 — 후킹 공식 26개로 릴스·스레드 대본·첫 줄 작성, 데일리킷 인스타·스레드 프로필(소개글·링크·하이라이트) 전환 점검, 7일 업로드 캘린더, 크몽·리틀리 상세 문구 (전환율 수치 분석은 성과 매니저, 고객 응대는 소통 매니저·안내데스크, 컷 편집은 숏츠 영상PD)", floor: 5, color: "#fbdceb", ink: "#8a1352", border: "#f6bcd8", order: 70, mode: "auto", meeting: true, aliases: [] },
+    { id: "shorts-pd", name: "숏츠 영상PD", emoji: "🎬", role: "숏츠·릴스 영상 제작", title: "영상제작 PD", rank: "lead", rank_label: "팀장", duty: "영상 설계 담당 — 3초 훅 컷·자막, 15~30초 컷리스트, CapCut/Vrew 편집 설계, 터진 경쟁 릴스 구조(훅·리듬·CTA)를 데일리킷 제품 릴스 대본·콘티로 변환 (훅 문구 최종 카피는 바이럴 마케터, 썸네일 디자인은 메타 뮤즈)", floor: 5, color: "#ffe1d2", ink: "#8a3b16", border: "#f9c6ab", order: 80, mode: "auto", meeting: true, aliases: [] },
     { id: "cs-desk", name: "하나", emoji: "🙋‍♀️", role: "구매 문의·파일 재발송·방문자 안내", title: "안내데스크 매니저 (CS)", rank: "lead", rank_label: "팀장", duty: "구매 문의·환불·파일 재발송 단일 창구(리틀리·크몽·인스타·스레드) (SNS 댓글·DM 소통은 소통 매니저, 결제·배송 확정은 대표님 확인 후)", floor: 1, color: "#d3f6e8", ink: "#04624b", border: "#9fe4cd", order: 90, mode: "auto", meeting: true, aliases: [] },
     { id: "security", name: "보안팀장", emoji: "🛡️", role: "출입·계정·자료 보안", title: "사옥·계정 보안팀장 (SEC)", rank: "lead", rank_label: "팀장", duty: "계정 2단계 인증·출입·자료 권한 점검, 의심 메일·피싱·사칭 링크 판별(사고 징후는 즉시 보고)", floor: 1, color: "#dde7f6", ink: "#1f3a63", border: "#c1d3ea", order: 95, mode: "auto", meeting: true, aliases: [] },
-    { id: "qa-ops", name: "태준", emoji: "🔧", role: "시스템 유지관리 · QA 관리자", title: "시스템 유지관리 · QA 관리자", rank: "lead", rank_label: "팀장", duty: "대시보드·릴레이·사옥 화면의 오류 점검과 배포 후 검수, 직원·계정·데이터 정합성 확인을 맡는다(보안 점검은 보안팀장)", floor: 1, color: "#dfe9f2", ink: "#1b4a66", border: "#c0d5e6", order: 97, mode: "auto", meeting: true, aliases: ["QA", "태준"] },
-    { id: "emoticon-pd", name: "디자인 수석", emoji: "🎨", role: "브랜드·템플릿·캐릭터 디자인 총괄", title: "수석 디자이너 · 브랜드·템플릿·캐릭터 총괄", rank: "lead", rank_label: "팀장", duty: "디자인 총괄 — 브랜드 아이덴티티·상품 템플릿·캐릭터(하트토끼 포함) 시안을 잡고, 굿즈·모션·PDF 작업의 기준을 세운다", floor: 3, color: "#ded8f9", ink: "#3a2a86", border: "#c6bcf2", order: 100, mode: "auto", meeting: true, aliases: ["토끼PD", "디자인수석", "수석디자이너"] },
+    { id: "qa-ops", name: "태준", emoji: "🔧", role: "시스템 유지관리 · QA 관리자", title: "시스템 유지관리·QA 엔지니어 (OPS)", rank: "lead", rank_label: "팀장", duty: "유지관리 단일 창구 — 사옥·PC 웹 대시보드·릴레이 서버·미니앱의 버튼 오류·UI 먹통·API 장애·링크 깨짐·업로드 실패를 상시 점검하고 원인 재현·수정 지시·배포 후 QA 검증까지 (콘텐츠 품질 검수는 클로드)", floor: 1, color: "#dfe8ee", ink: "#1d3a4d", border: "#c0d3e0", order: 96, mode: "auto", meeting: true, aliases: [] },
+    { id: "deliver", name: "세아", emoji: "📦", role: "구매·자동발송·전환 매니저", title: "구매전환·발송 매니저 (OPS)", rank: "lead", rank_label: "팀장", duty: "발송·전환 담당 — 결제 완료 건별 디지털 파일 자동발송 도착 여부 대조·누락 발견, 구매 퍼널(상품 보기→장바구니→결제) 이탈 지점 개선안, 구매 후 리뷰 요청·재구매 안내 문구 (구매 문의·환불 응대는 하나, 결제 모달 설정·상품 등록은 리틀리 매니저, 판매 수치 분석은 성과 매니저)", floor: 1, color: "#e4eef9", ink: "#1b3f63", border: "#c2d8ec", order: 97, mode: "auto", meeting: true, aliases: [] },
+    { id: "emoticon-pd", name: "서진", emoji: "🎨", role: "수석 디자이너 · 브랜드·템플릿·캐릭터 총괄", title: "디자인 수석 (DESIGN LEAD)", rank: "lead", rank_label: "팀장", duty: "디자인 총괄 — 데일리킷 브랜드·템플릿·캐릭터·이모티콘 디자인 기준(색·타이포·비율·화풍)을 정하고 모든 상품의 시각 일관성을 최종 검수 (상세페이지·전자책 조판은 편집 디자이너, 스티커·굿즈 시안 제작은 굿즈 디자이너, 움직임은 모션 PD)", floor: 3, color: "#efe0ff", ink: "#532a90", border: "#d8c1fa", order: 100, mode: "auto", meeting: true, aliases: ["서진", "디자인수석", "수석디자이너", "design-lead"] },
     { id: "tax-mgr", name: "세무·정산 매니저", emoji: "🧾", role: "세무 안전선·신고 기준 관리", title: "정산·세무팀장 (TAX)", rank: "lead", rank_label: "팀장", duty: "크몽·리틀리 정산 대조, 월 목표 100만 원·연 1,900만 원 세무 안전선 트래킹, 건강보험료 소득월액·종합소득세·간이과세·원천징수 기준 전담 관리", floor: 2, color: "#e2e8f4", ink: "#2a3550", border: "#c3cee2", order: 110, mode: "auto", meeting: true, aliases: [] },
     { id: "idea-lead", name: "아이디어 팀장", emoji: "💡", role: "니치 시장 발굴·신상품 선제 기획", title: "신사업 기획실장", rank: "lead", rank_label: "팀장", duty: "신상품 기획 — 매일 돈 되는 니치 시장·계절/제도 트렌드를 발굴하고, 상품명·가격대·구성안까지 프로토타입으로 올린다(디자인 실행은 메타 뮤즈, 등록은 크몽·리틀리 매니저)", floor: 6, color: "#fff3cd", ink: "#6b4a04", border: "#f4dd9b", order: 120, mode: "auto", meeting: true, aliases: [] },
     { id: "legal-mgr", name: "법무·리스크 매니저", emoji: "⚖️", role: "법적 리스크 사전 검수", title: "법무·컴플라이언스 팀장", rank: "lead", rank_label: "팀장", duty: "저작권·상표권·초상권·플랫폼 약관(크몽·리틀리·인스타·카카오)·개인정보·법적 면책 고지를 상품·콘텐츠 출고 전에 사전 검수", floor: 2, color: "#e8e6f6", ink: "#332a63", border: "#cdc7ea", order: 130, mode: "auto", meeting: true, aliases: [] },
     { id: "kpi", name: "성과 매니저", emoji: "📊", role: "KPI·매출 분석", title: "KPI·매출 분석 매니저 (DATA)", rank: "lead", rank_label: "팀장", duty: "수치 분석 담당 — 일간·주간 매출/전환율·피크 시간대 분석, PDCA 요약, 목표 달성률 추적 (원장·세무 계산은 세무·정산 매니저, 표 템플릿은 엑셀 팀장)", floor: 6, color: "#d7ecff", ink: "#0f3f66", border: "#b3d8f7", order: 140, mode: "auto", meeting: true, aliases: [] },
-    { id: "community", name: "소통 매니저", emoji: "💬", role: "커뮤니티·댓글 소통", title: "커뮤니티·댓글 소통 매니저 (COMM)", rank: "lead", rank_label: "팀장", duty: "SNS 소통 담당 — 인스타·스레드 댓글/DM 응대, 팔로우·저장 유입 관리, 자동 DM 퍼널 (구매 문의·환불 확정은 1층 안내데스크 하나, 카피 톤은 바이럴 마케터)", floor: 5, color: "#ffe4ef", ink: "#7d1040", border: "#fac3d9", order: 150, mode: "auto", meeting: true, aliases: [] },
+    { id: "community", name: "소통 매니저", emoji: "💬", role: "커뮤니티·댓글 소통", title: "커뮤니티·댓글 소통 매니저 (COMM)", rank: "lead", rank_label: "팀장", duty: "실고객 소통 담당 — 인스타·스레드 새 댓글·답글 1시간 내 응대 초안, 실제 상품 구성 기반 정확한 답변, 팔로우·저장 유입 관리, 자동 DM 퍼널 (구매 문의·환불 확정은 1층 안내데스크 하나, 카피 톤은 바이럴 마케터, 공개 발행은 대표님 승인·위임 범위)", floor: 5, color: "#ffe4ef", ink: "#7d1040", border: "#fac3d9", order: 150, mode: "auto", meeting: true, aliases: [] },
     { id: "excel", name: "엑셀 팀장", emoji: "🧮", role: "엑셀·자동화 설계", title: "엑셀·자동화 엔지니어 (DEV)", rank: "lead", rank_label: "팀장", duty: "템플릿 담당 — 엑셀 수식·자동화 대시보드·가계부/정산 시트 설계와 오류 검증 (수치 해석·보고는 성과 매니저, 세무 기준은 세무·정산 매니저)", floor: 4, color: "#dff5e3", ink: "#0f5730", border: "#b6e6c1", order: 160, mode: "auto", meeting: true, aliases: [] },
     { id: "ebook", name: "편집 디자이너", emoji: "📖", role: "전자책·PDF 편집", title: "전자책·PDF 편집 디자이너 (PUB)", rank: "lead", rank_label: "팀장", duty: "PDF 조판 담당 — 전자책 PDF·인쇄팩·가이드북·상세페이지 이미지 제작 (상품 등록·심사는 크몽 매니저, 원고 최종 검수는 클로드)", floor: 4, color: "#f3e6d3", ink: "#5f3b14", border: "#e2caa9", order: 170, mode: "auto", meeting: true, aliases: [] },
     { id: "kmong", name: "크몽 매니저", emoji: "🛒", role: "크몽 등록·심사", title: "크몽 등록·심사 매니저 (KMONG)", rank: "lead", rank_label: "팀장", duty: "크몽 등록·심사 담당 — 상품 등록, 반려 대응·문구 수정, 썸네일·키워드 SEO (썸네일 디자인은 메타 뮤즈, 문구 최종 검수는 클로드)", floor: 4, color: "#ffe8d6", ink: "#7a3a06", border: "#f8caa4", order: 180, mode: "auto", meeting: true, aliases: [] },
     { id: "goods", name: "굿즈 디자이너", emoji: "🎀", role: "굿즈·스티커 디자인", title: "굿즈·스티커 디자이너 (GOODS)", rank: "lead", rank_label: "팀장", duty: "디자인 담당 — 굿노트 스티커·디지털 문구·탁상달력·캐릭터 굿즈 시안 제작 (파일 등록·자동발송은 리틀리 매니저, PDF 조판은 편집 디자이너)", floor: 3, color: "#ffe0f0", ink: "#80134d", border: "#f9bfd9", order: 190, mode: "auto", meeting: true, aliases: [] },
     { id: "littly", name: "리틀리 매니저", emoji: "🛍️", role: "리틀리 스토어 운영", title: "리틀리·스토어 운영 매니저 (STORE)", rank: "lead", rank_label: "팀장", duty: "리틀리 등록·운영 담당 — 상품 등록, 자동발송·결제 모달 검수, 링크 전환 최적화 (상품 디자인은 굿즈 디자이너, 전환율 수치 분석은 성과 매니저)", floor: 3, color: "#d8f2f0", ink: "#0d5350", border: "#aee4e0", order: 200, mode: "auto", meeting: true, aliases: [] },
     { id: "motion", name: "모션 PD", emoji: "🎞️", role: "움티콘·모션 제작", title: "움티콘·모션 애니메이터 (MOTION)", rank: "lead", rank_label: "팀장", duty: "움직이는 이모티콘(움티콘) 24종 프레임·애니메이션·투명 PNG 제작", floor: 3, color: "#e7e1ff", ink: "#3a2a86", border: "#cbc0fb", order: 210, mode: "auto", meeting: true, aliases: [] },
+    { id: "planning-lead", name: "기획팀장", emoji: "🧭", role: "상품·사업 기획 총괄", title: "기획팀장 (PLANNING LEAD)", rank: "lead", rank_label: "팀장", duty: "기획 총괄 — 대표님·피클이 정한 방향을 '무엇을, 언제, 어떤 순서로'까지 쪼개 상품·콘텐츠 기획서(목표·타깃·구성·일정·필요 인력·확인 필요 사항)로 만든다 (신상품 후보 발굴은 아이디어 팀장, 디자인 실행은 메타 뮤즈, 등록·심사는 크몽·리틀리 매니저)", floor: 6, color: "#e6f2df", ink: "#2c4a1b", border: "#c8e3bb", order: 220, mode: "auto", meeting: true, aliases: [] },
+    { id: "data-reviewer", name: "자료검수관", emoji: "🗂️", role: "자료·수치·출처 검수", title: "자료검수관 (DATA REVIEW)", rank: "lead", rank_label: "팀장", duty: "자료 검수 — 상품·보고서·전자책에 들어가는 수치·표·출처·링크가 맞는지 출고 전에 대조하고, 틀린 값·빠진 단위·깨진 링크·오탈자를 '파일·위치·고칠 값'으로 돌려준다 (카피 톤 검수는 클로드, 세무 수치는 세무·정산 매니저, 화면 QA는 태준)", floor: 4, color: "#e9eef4", ink: "#28394d", border: "#cbd8e6", order: 230, mode: "auto", meeting: true, aliases: [] },
+    { id: "trend-dev", name: "트렌드개발", emoji: "🌱", role: "트렌드 상품화·기획 개발", title: "트렌드 개발 (TREND DEV)", rank: "lead", rank_label: "팀장", duty: "트렌드 개발 — 리서치 팀장이 모아 온 이슈·키워드를 '팔 수 있는 상품 형태'로 발전시켜 구성·가격대·판매처·첫 화면까지 초안으로 만들고, 반응이 좋은 것만 다음 단계로 넘긴다 (원자료 수집은 트렌드 헌터, 시장 검증은 제미나이, 기획서 확정은 기획팀장)", floor: 2, color: "#e4f4f1", ink: "#0c4b45", border: "#c2e7e1", order: 240, mode: "auto", meeting: true, aliases: [] },
+    { id: "blog", name: "블로그 담당", emoji: "📝", role: "블로그 글 기획·작성·검색 노출", title: "블로그 담당 (BLOG)", rank: "lead", rank_label: "팀장", duty: "블로그 담당 — 네이버 블로그·티스토리에 올릴 글을 주제 선정부터 작성·발행까지 맡고, 검색에 걸리는 제목·소제목·키워드·내부 링크를 설계한다 (인스타·스레드 카피는 바이럴 마케터, 영상은 유튜브 담당·숏츠 영상PD, 상품 등록은 크몽·리틀리 매니저)", floor: 5, color: "#2f6b5a", ink: "#0c4438", border: "#b9dfd3", order: 250, mode: "auto", meeting: true, aliases: [] },
+    { id: "youtube", name: "유튜브 담당", emoji: "🎥", role: "유튜브 롱폼 기획·대본·업로드", title: "유튜브 담당 (YOUTUBE)", rank: "lead", rank_label: "팀장", duty: "유튜브 담당 — 롱폼(3~10분) 기획·대본·촬영 컷 지시·제목/썸네일 브리프·설명란·태그까지 맡고, 업로드 후 시청 지속률·유입을 보고 다음 편을 개선한다 (쇼츠 컷편집은 숏츠 영상PD, 카피 훅은 바이럴 마케터, 블로그 글은 블로그 담당)", floor: 5, color: "#c0392b", ink: "#6b120a", border: "#f0c2bb", order: 260, mode: "auto", meeting: true, aliases: [] },
   ];
   var FALLBACK_DEFAULTS = {
     target: "agent-room",
     participants: ["agent-room", "pickle"],
     coo: "pickle",
-    coo_participants: ["pickle", "deputy", "agent-room", "secretary", "qa-ops", "gemini", "claude", "trend-hunter", "quant-cfo", "viral-marketer", "shorts-pd", "cs-desk", "security", "emoticon-pd", "tax-mgr", "idea-lead", "legal-mgr", "kpi", "community", "excel", "ebook", "kmong", "goods", "littly", "motion"]
+    coo_participants: ["pickle", "planning-lead", "data-reviewer", "kpi"],
+    coo_roster_all: ["pickle", "agent-room", "secretary", "deputy", "briefing", "gemini", "claude", "trend-hunter", "quant-cfo", "viral-marketer", "shorts-pd", "cs-desk", "security", "qa-ops", "deliver", "emoticon-pd", "tax-mgr", "idea-lead", "legal-mgr", "kpi", "community", "excel", "ebook", "kmong", "goods", "littly", "motion", "planning-lead", "data-reviewer", "trend-dev", "blog", "youtube"]
   };
 
-  /* ── 사옥 도면 (층 → 부서 → 직원). 목록에 없는 신규 직원은 '신규 입주 데스크' 로 자동 표시 ── */
+  /* ── 사옥 도면 (층 → 부서 → 직원). 원본과 100% 같게 생성된다 ── */
   var OFFICE_FLOORS = [
-    { floor: 7, name: "대표실 & 스카이 라운지", icon: "👑", people: ["secretary", "deputy"], ceo: true, role: "4대 사업 최종 의사결정" },
-    { floor: 6, name: "총괄관리본부 · 전략회의실", icon: "👔", people: ["pickle", "gemini", "idea-lead", "kpi"], role: "배분·일정·전략 검증" },
-    { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "viral-marketer", "shorts-pd", "community"], role: "릴스·카드뉴스·컷편집" },
-    { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude", "excel", "ebook", "kmong"], role: "전자책·엑셀 QA" },
-    { floor: 3, name: "리틀리 굿즈 · 디자인 스튜디오", icon: "🎨", people: ["emoticon-pd", "goods", "littly", "motion"], role: "브랜드·캐릭터·굿즈 디자인" },
-    { floor: 2, name: "시장 리서치 & 정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo", "tax-mgr", "legal-mgr"], role: "경쟁가·CS·정산" },
-    { floor: 1, name: "웰컴 로비 & 크리에이터 라운지", icon: "🚪", people: ["cs-desk", "security", "qa-ops"], lobby: true }
+    { floor: 7, name: "대표실 & 임원실", icon: "👑", people: ["secretary", "deputy", "briefing"], ceo: true, role: "손형준 대표님 · 방미진 사장님 · 그레이스 사장님" },
+    { floor: 6, name: "총괄관리본부 · 기획전략실", icon: "👔", people: ["pickle", "gemini", "idea-lead", "kpi", "planning-lead"], role: "기획 · 배분 · 전략 · KPI" },
+    { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "viral-marketer", "shorts-pd", "community", "blog", "youtube"], role: "릴스 · 카드뉴스 · 컷편집" },
+    { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude", "excel", "ebook", "kmong", "data-reviewer"], role: "전자책 · 엑셀 · QA" },
+    { floor: 3, name: "리틀리 굿즈 · 디자인 스튜디오", icon: "🎨", people: ["emoticon-pd", "goods", "littly", "motion"], role: "브랜드 · 캐릭터 · 굿즈 디자인" },
+    { floor: 2, name: "시장 리서치 & 검수·정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo", "tax-mgr", "legal-mgr", "trend-dev"], role: "트렌드 개발 · 자료검수 · 정산 · 법무" },
+    { floor: 1, name: "웰컴 로비 & 크리에이터 라운지", icon: "🚪", people: ["cs-desk", "security", "qa-ops", "deliver"], lobby: true, role: "CS · 보안 · 배포 QA · 발송" },
   ];
   var OF_ROLE = {
-    "security": "1층 출입 통제 · 계정·자료 보안",
-    "pickle": "부서 배분·일정·크몽/리틀리 총괄",
-    "gemini": "사업 전략·시장 데이터 검증",
-    "agent-room": "인스타 캐러셀·하트토끼 디자인",
-    "viral-marketer": "숏츠·릴스 대본·첫 줄 훅",
-    "shorts-pd": "컷리스트·자막·CapCut/Vrew 제작",
-    "claude": "전자책·엑셀 QA 검수·CS 매뉴얼",
-    "trend-hunter": "경쟁가·숏츠/스레드 트렌드 조사",
-    "quant-cfo": "수수료·실수령액·세무·월 100만 검산",
-    "cs-desk": "구매 문의·파일 재발송·방문자 안내 (1층 안내데스크)",
-    "emoticon-pd": "브랜드·템플릿·캐릭터 디자인 총괄",
+    "agent-room": "상품 기획·디자인·콘텐츠",
+    "pickle": "업무 배분·조율·취합",
     "secretary": "대표실 일정·결재 브리핑",
-    "deputy": "부재중 직무대행 — 지시 접수·배분·긴급 보고",
-    "qa-ops": "시스템 유지관리·배포 검수·오류 점검",
-    "idea-lead": "니치 시장 발굴·신상품 기획",
-    "kpi": "KPI·매출 분석·PDCA",
-    "community": "SNS 댓글·DM 소통",
-    "excel": "엑셀 수식·자동화 대시보드",
-    "ebook": "전자책 PDF·인쇄팩 조판",
-    "kmong": "크몽 등록·심사·SEO",
-    "goods": "굿노트 스티커·굿즈 시안",
-    "littly": "리틀리 등록·자동발송 검수",
-    "motion": "움티콘 프레임·애니메이션",
-    "tax-mgr": "정산 대조·세무 안전선 트래킹",
-    "legal-mgr": "저작권·약관·개인정보 검수"
+    "deputy": "부재중 직무대행 · 총괄 부비서",
+    "briefing": "대표실 결재·매출한도 비서",
+    "gemini": "시장분석·데이터 검증",
+    "claude": "카피·문서·코드 검수",
+    "trend-hunter": "실시간 이슈·공모전 발굴",
+    "quant-cfo": "매출·트래픽·전환율·가격 최적화",
+    "viral-marketer": "훅·전환율",
+    "shorts-pd": "숏츠·릴스 영상 제작",
+    "cs-desk": "구매 문의·파일 재발송·방문자 안내",
+    "security": "출입·계정·자료 보안",
+    "qa-ops": "시스템 유지관리 · QA 관리자",
+    "deliver": "구매·자동발송·전환 매니저",
+    "emoticon-pd": "수석 디자이너 · 브랜드·템플릿·캐릭터 총괄",
+    "tax-mgr": "세무 안전선·신고 기준 관리",
+    "idea-lead": "니치 시장 발굴·신상품 선제 기획",
+    "legal-mgr": "법적 리스크 사전 검수",
+    "kpi": "KPI·매출 분석",
+    "community": "커뮤니티·댓글 소통",
+    "excel": "엑셀·자동화 설계",
+    "ebook": "전자책·PDF 편집",
+    "kmong": "크몽 등록·심사",
+    "goods": "굿즈·스티커 디자인",
+    "littly": "리틀리 스토어 운영",
+    "motion": "움티콘·모션 제작",
+    "planning-lead": "상품·사업 기획 총괄",
+    "data-reviewer": "자료·수치·출처 검수",
+    "trend-dev": "트렌드 상품화·기획 개발",
+    "blog": "블로그 글 기획·작성·검색 노출",
+    "youtube": "유튜브 롱폼 기획·대본·업로드"
   };
+  /* @sync:web-fallback:end */
   var RANK_WEIGHT = { coo: 1, lead: 2, ceo: 0 };
 
   var state = {
@@ -342,6 +361,169 @@
     return String(CFG.RELAY_URL || "").replace(/\/+$/, "");
   }
 
+  /* ── 공동 운영(손형준 대표님 / 방미진 사장님 / 그레이스 사장님) ──
+     세 사람이 같은 사옥을 함께 쓴다. 각자 자기 API 키를 넣으면 그 키로만 돌아간다.
+     키는 이 브라우저(localStorage)에만 저장하고 서버에는 저장하지 않는다. */
+  var OPERATORS = [
+    { id: "ceo", label: "손형준 대표님", btn: "👑 손형준 대표님", short: "👑 손형준", param: "ceo" },
+    { id: "bangmijin", label: "방미진 사장님(이사)", btn: "💎 방미진 사장님", short: "💎 방미진", param: "bangmijin" },
+    { id: "grace", label: "그레이스 사장님(이사)", btn: "✨ 그레이스 사장님", short: "✨ 그레이스", param: "grace" }
+  ];
+  var OPS = {
+    key: "ai_office_operator_v2",
+    keys: "ai_office_operator_keys_v2",
+    legacyKey: "ai_office_operator_key",
+    base: "https://agudwns779-sys.github.io/ai-office-web/office.html"
+  };
+  function operatorById(id) {
+    for (var i = 0; i < OPERATORS.length; i++) if (OPERATORS[i].id === id) return OPERATORS[i];
+    return OPERATORS[0];
+  }
+  function operatorFromParam(v) {
+    v = String(v || "").toLowerCase();
+    if (v === "president" || v === "bangmijin" || v === "방미진") return "bangmijin";
+    if (v === "grace" || v === "그레이스") return "grace";
+    return "ceo";
+  }
+  function readOperator() {
+    try {
+      var m = /[?&](?:operator|role)=([^&]+)/.exec(location.search || "");
+      if (m) return operatorFromParam(decodeURIComponent(m[1]));
+      var v = localStorage.getItem(OPS.key);
+      if (v) return operatorById(v).id;
+    } catch (e) {}
+    return "ceo";
+  }
+  var OPERATOR = readOperator();
+  function currentOperator() { return operatorById(OPERATOR); }
+  function operatorName() { return currentOperator().label; }
+  function readKeys() {
+    try { return JSON.parse(localStorage.getItem(OPS.keys) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function operatorApiKey() {
+    var keys = readKeys();
+    if (keys[OPERATOR]) return keys[OPERATOR];
+    try { return localStorage.getItem(OPS.legacyKey) || ""; } catch (e) { return ""; }
+  }
+  function syncOperatorBtn() {
+    var wrap = document.getElementById("op-switch");
+    if (wrap) {
+      var buttons = wrap.querySelectorAll("[data-op]");
+      for (var i = 0; i < buttons.length; i++) {
+        var btn = buttons[i];
+        var active = btn.getAttribute("data-op") === OPERATOR;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+    }
+    var keyBtn = document.getElementById("op-key");
+    if (keyBtn) keyBtn.classList.toggle("has-key", !!operatorApiKey());
+    var label = document.getElementById("op-current");
+    if (label) label.textContent = operatorName();
+  }
+  function setOperator(v) {
+    OPERATOR = operatorById(operatorFromParam(v === "president" ? "bangmijin" : v)).id;
+    try { localStorage.setItem(OPS.key, OPERATOR); } catch (e) {}
+    syncOperatorBtn();
+    var hint = document.getElementById("op-key-status");
+    if (hint) hint.textContent = operatorName() + " · " + (operatorApiKey() ? "개인 키 사용 중" : "서버 공용 키 사용");
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    }
+    return Promise.resolve(false);
+  }
+  function shareOperatorLink() {
+    var url = OPS.base + "?operator=" + currentOperator().param;
+    copyText(url).then(function (ok) {
+      toast((ok ? "공유 링크를 복사했습니다 · " : "복사가 막혀 있어요. 길게 눌러 복사하세요 · ") + url);
+    });
+  }
+  /* ── 내 API 키 설정(브라우저에만 저장) ── */
+  function openKeyModal() {
+    var modal = document.getElementById("op-key-modal");
+    if (!modal) return;
+    var input = document.getElementById("op-key-input");
+    var status = document.getElementById("op-key-status");
+    var title = document.getElementById("op-key-title");
+    if (title) title.textContent = "🔑 " + operatorName() + " API 키";
+    if (input) input.value = operatorApiKey();
+    if (status) {
+      status.textContent = operatorApiKey()
+        ? operatorName() + " 키가 이 브라우저에 저장되어 있습니다. (서버에는 저장하지 않습니다)"
+        : operatorName() + " 키가 없습니다. 비워 두면 서버 공용 키로 동작합니다.";
+    }
+    modal.hidden = false;
+    if (input) input.focus();
+  }
+  function closeKeyModal() {
+    var modal = document.getElementById("op-key-modal");
+    if (modal) modal.hidden = true;
+  }
+  function saveKey() {
+    var input = document.getElementById("op-key-input");
+    var status = document.getElementById("op-key-status");
+    var value = input ? input.value.trim() : "";
+    var keys = readKeys();
+    if (value) keys[OPERATOR] = value;
+    else delete keys[OPERATOR];
+    try { localStorage.setItem(OPS.keys, JSON.stringify(keys)); } catch (e) {}
+    syncOperatorBtn();
+    if (status) {
+      status.textContent = value
+        ? operatorName() + " 키를 이 브라우저에만 저장했습니다."
+        : operatorName() + " 키를 삭제했습니다. 이제 서버 공용 키로 동작합니다.";
+    }
+    toast(value ? operatorName() + " 개인 키 저장 완료" : "개인 키를 삭제했습니다");
+  }
+  function clearKey() {
+    var input = document.getElementById("op-key-input");
+    if (input) input.value = "";
+    var keys = readKeys();
+    delete keys[OPERATOR];
+    try { localStorage.setItem(OPS.keys, JSON.stringify(keys)); localStorage.removeItem(OPS.legacyKey); } catch (e) {}
+    syncOperatorBtn();
+    var status = document.getElementById("op-key-status");
+    if (status) status.textContent = operatorName() + " 키를 삭제했습니다. 이제 서버 공용 키로 동작합니다.";
+  }
+  function bindOperatorUi() {
+    var wrap = document.getElementById("op-switch");
+    if (wrap && !wrap.dataset.bound) {
+      wrap.dataset.bound = "1";
+      wrap.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-op]");
+        if (btn) setOperator(btn.getAttribute("data-op"));
+      });
+    }
+    var keyBtn = document.getElementById("op-key");
+    if (keyBtn && !keyBtn.dataset.bound) {
+      keyBtn.dataset.bound = "1";
+      keyBtn.addEventListener("click", openKeyModal);
+    }
+    var sh = document.getElementById("op-share");
+    if (sh && !sh.dataset.bound) {
+      sh.dataset.bound = "1";
+      sh.addEventListener("click", shareOperatorLink);
+    }
+    var closeBtn = document.getElementById("op-key-close");
+    if (closeBtn && !closeBtn.dataset.bound) {
+      closeBtn.dataset.bound = "1";
+      closeBtn.addEventListener("click", closeKeyModal);
+    }
+    var saveBtn = document.getElementById("op-key-save");
+    if (saveBtn && !saveBtn.dataset.bound) {
+      saveBtn.dataset.bound = "1";
+      saveBtn.addEventListener("click", saveKey);
+    }
+    var clearBtn = document.getElementById("op-key-clear");
+    if (clearBtn && !clearBtn.dataset.bound) {
+      clearBtn.dataset.bound = "1";
+      clearBtn.addEventListener("click", clearKey);
+    }
+    syncOperatorBtn();
+  }
+
   function api(path, options) {
     options = options || {};
     var base = relayBase();
@@ -353,11 +535,18 @@
     var headers = { "Accept": "application/json" };
     if (options.body) headers["Content-Type"] = "application/json";
     if (state.session && state.session.token) headers["Authorization"] = "Bearer " + state.session.token;
+    var opKey = operatorApiKey();
+    if (opKey) headers["X-Operator-Api-Key"] = opKey;
+
+    var payload = options.body;
+    if (payload && typeof payload === "object" && payload.operator === undefined) {
+      payload = Object.assign({}, payload, { operator: OPERATOR, operator_name: operatorName() });
+    }
 
     return fetch(base + path, {
       method: options.method || "GET",
       headers: headers,
-      body: options.body ? JSON.stringify(options.body) : undefined,
+      body: payload ? JSON.stringify(payload) : undefined,
       signal: controller ? controller.signal : undefined,
       cache: "no-store"
     }).then(function (res) {
@@ -3857,6 +4046,11 @@ function hairSVG(o, hair, c2) {
     if (state.booted) return;
     state.booted = true;
     bind();
+    bindOperatorUi();
+    window.addEventListener("message", function (e) {
+      var d = e.data || {};
+      if (d.type === "office:operator" && d.operator) { setOperator(d.operator); }
+    });
     renderSceneBar();
     setAgents(FALLBACK_AGENTS, FALLBACK_DEFAULTS);  // 로그인 전에도 칩·사옥 골격을 그린다
     fetchWeather();

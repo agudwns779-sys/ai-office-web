@@ -21,7 +21,7 @@
         <h1>데일리킷 AI 비서실</h1>
       </div>
     </div>
-    <p class="login-lead">7층 사옥에 AI 직원 25명을 세우고,<br />지시하면 회의해서 답을 가져옵니다</p>
+    <p class="login-lead">7층 사옥에 AI 직원 32명을 세우고,<br />지시하면 회의해서 답을 가져옵니다</p>
     <div id="login-chips" class="chips"></div>
     <div id="gsi-wrap" class="gsi-wrap">
       <button id="google-fallback" class="google-btn" type="button" hidden>
@@ -42,11 +42,18 @@
       <span class="logo-mark small" aria-hidden="true"></span>
       <div>
         <strong>데일리킷 AI 비서실</strong>
-        <span class="topbar-sub">대표 × 총괄관리자 × 부비서 × 팀장 23인</span>
+        <span class="topbar-sub">운영자 3인 × 총괄관리자 × 팀장 31인</span>
       </div>
     </div>
     <div class="topbar-user">
       <span id="user-email" class="user-email"></span>
+      <div class="op-switch" id="op-switch" role="group" aria-label="운영자 전환">
+        <button class="op-btn" type="button" data-op="ceo" aria-pressed="true">👑 <span class="op-long">손형준 </span>대표님</button>
+        <button class="op-btn" type="button" data-op="bangmijin" aria-pressed="false">💎 <span class="op-long">방미진 </span>사장님</button>
+        <button class="op-btn" type="button" data-op="grace" aria-pressed="false">✨ <span class="op-long">그레이스 </span>사장님</button>
+      </div>
+      <button id="op-key" class="ghost-btn op-util" type="button" title="내 API 키 설정 · 이 브라우저에만 저장됩니다">🔑<span class="op-long"> 내 API 키</span></button>
+      <button id="op-share" class="ghost-btn op-util" type="button" title="지금 선택한 운영자 전용 링크 복사">🔗<span class="op-long"> 공유 링크</span></button>
       <button id="logout" class="ghost-btn" type="button">로그아웃</button>
     </div>
   </header>
@@ -218,6 +225,20 @@
 </section>
 
 <script src="config.js"></script>
+<div id="op-key-modal" class="op-modal" hidden>
+  <div class="op-modal-card" role="dialog" aria-modal="true" aria-labelledby="op-key-title">
+    <h3 id="op-key-title">🔑 내 API 키</h3>
+    <p class="op-modal-desc">이 사람의 AI 호출을 <b>내 키</b>로 돌립니다. 키는 <b>이 브라우저에만</b> 저장되고 서버에는 저장·기록되지 않습니다. 비워 두면 서버 공용 키로 동작합니다.</p>
+    <label class="sr-only" for="op-key-input">API 키</label>
+    <input id="op-key-input" class="op-modal-input" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… (Gemini) / sk-… (OpenAI)" />
+    <div class="op-modal-actions">
+      <button id="op-key-save" class="primary-btn" type="button">저장</button>
+      <button id="op-key-clear" class="ghost-btn" type="button">삭제</button>
+      <button id="op-key-close" class="ghost-btn" type="button">닫기</button>
+    </div>
+    <p id="op-key-status" class="hint"></p>
+  </div>
+</div>
 <script src="app.js"></script>
 <script>
 /* 사옥 화면(iframe) 안의 결과물 보관함 열기 */
