@@ -2312,3 +2312,9 @@ body.chat-drawer-open { overflow: hidden; }
 .order-card .a.mdbox { white-space: normal; }
 .order-card .a.mdbox .md-p { white-space: pre-wrap; }
 .order-card .a.mdbox .md-table-wrap { background: #fff; }
+
+/* 스크롤 경계 페이드 (잘린 글자가 어색하지 않게) */
+#chat-feed.chat-feed {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 2px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 2px), transparent 100%);
+}
