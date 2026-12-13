@@ -282,7 +282,7 @@ html[data-motion="0"] .char .person, html[data-motion="0"] .char.walk{ animation
 .char .badge .ex{ font-style:normal; font-size:.78em; font-weight:800; color:#8a6212; background:#ffe9b8; border-radius:99px; padding:0 4px; }
 .char .badge .tk{ display:inline-flex; align-items:center; gap:2px; margin-left:2px; padding-left:4px; border-left:1.5px solid #c9d6e6; }
 .char .badge .tk em{ font-style:normal; font-size:.78em; font-weight:800; letter-spacing:0; color:#1d4ed8; white-space:nowrap; }
-.char .badge .tk .tb{ display:inline-block; width:1.7cqw; min-width:12px; height:4px; border-radius:99px; background:#dbe6f2; overflow:hidden; }
+.char .badge .tk .tb{ display:inline-block; flex:0 0 auto; width:1.7cqw; min-width:12px; height:4px; padding:0; border:0; border-radius:99px; background:#dbe6f2; overflow:hidden; }
 .char .badge .tk .tb i{ display:block; height:100%; background:#12b184; }
 .char .badge .tk.t-warn .tb i{ background:#f2a01d; }
 .char .badge .tk.t-bad .tb i{ background:#ef5a5a; }
@@ -293,6 +293,9 @@ html[data-motion="0"] .char .person, html[data-motion="0"] .char.walk{ animation
 .char.on .badge .tk em, .char.on .badge .tk b{ color:#fff; }
 .char.on .badge .tk{ border-left-color:#ffffff66; }
 .char.on .badge .tk .tb{ background:#ffffff44; }
+/* 임원실(어두운 배지)에서도 엔진 이름이 읽히게 — 파란 글자를 밝은 하늘색으로 */
+.char.exec .badge .tk em{ color:#a9c8ff; }
+.char.exec .badge .tk b{ color:#cfe3ff; }
 .char .tokchip{ display:none; }
 .room .char .tokchip{ display:none; }
 
