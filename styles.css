@@ -2343,6 +2343,7 @@ body.chat-drawer-open { overflow: hidden; }
   box-shadow: 0 1px 2px rgba(25, 25, 25, .12), 0 0 0 1px rgba(25, 25, 25, .06);
 }
 .op-util { white-space: nowrap; }
+.op-short { display: none; }
 .op-util.has-key { color: #0f5c41; border-color: rgba(15, 92, 65, .35); }
 
 .op-modal {
@@ -2376,10 +2377,13 @@ body.chat-drawer-open { overflow: hidden; }
   .user-email { display: none; }
 }
 @media (max-width: 560px) {
-  .topbar { padding: 10px 12px; }
+  .topbar { padding: 8px 12px; gap: 6px; }
+  .topbar-brand strong { font-size: 14px; }
   .op-switch { order: 3; width: 100%; justify-content: space-between; }
   .op-btn { flex: 1 1 0; text-align: center; padding: 8px 6px; font-size: 12px; }
-  .op-long { display: none; }
+  .op-full { display: none; }
+  .op-short { display: inline; }
+  .op-util-text { display: none; }
   .op-util { font-size: 12px; padding: 7px 9px; min-height: 34px; }
   .op-modal-card { padding: 16px 14px 12px; border-radius: 16px; }
   .op-modal-actions { display: grid; grid-template-columns: 1fr 1fr; }

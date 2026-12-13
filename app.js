@@ -523,6 +523,8 @@
     }
     syncOperatorBtn();
   }
+  // 로그인 화면에서도 지금 선택된 운영자가 보이도록 바로 한 번 묶는다.
+  bindOperatorUi();
 
   function api(path, options) {
     options = options || {};
