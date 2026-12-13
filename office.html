@@ -2197,7 +2197,7 @@ var ENGINE_DEF = {
   groq:    { key:'groq',    label:'Groq',         model:'openai/gpt-oss-20b', prov:'groq',         auto:true },
   gemini:  { key:'gemini',  label:'Gemini',       model:'gemini-flash-lite-latest', prov:'gemini_rest', auto:true },
   github:  { key:'github',  label:'GitHub Models', model:'gpt-4o-mini',        prov:'github_models', auto:true },
-  openrouter:{ key:'openrouter', label:'OpenRouter', model:'llama-3.3-70b:free', prov:'openrouter', auto:true },
+  openrouter:{ key:'openrouter', label:'OpenRouter', model:'meta-llama/llama-3.3-70b-instruct:free', prov:'openrouter', auto:true },
   claude:  { key:'claude',  label:'Claude',       model:'claude-sonnet-4-5',   prov:'anthropic',   auto:true, fallback:'gemini' },
   polling: { key:'polling', label:'폴링',          model:'사람·스크립트가 답',   prov:'polling',     auto:false },
   human:   { key:'human',   label:'사람',          model:'직접 운영',           prov:'human',       auto:false }
@@ -4659,7 +4659,10 @@ function engineBoard(){
   var groups = {};
   ORDER.forEach(function(id){ var e = engineOf(id); (groups[e.key] = groups[e.key] || []).push(id); });
   var icon = { gemini:'✨', claude:'✍️', polling:'🔁', groq:'⚡', github:'🐙', openrouter:'🔀', human:'👤' };
-  var rows = Object.keys(groups).map(function(k){
+  /* 읽는 순서 — AI 자동 답변 엔진을 먼저, 사람·폴링은 마지막 */
+  var boardOrder = ['gemini','groq','openrouter','github','claude','polling','human'];
+  Object.keys(groups).forEach(function(k){ if (boardOrder.indexOf(k) < 0) boardOrder.push(k); });
+  var rows = boardOrder.filter(function(k){ return groups[k]; }).map(function(k){
     var e = ENGINE_DEF[k], ids = groups[k], u = engUsage(e);
     return '<div class="pl eng" data-use="' + esc(ids[0]) + '" title="' + esc(u.title) + '">'
       + '<span class="pe">' + (icon[k] || '👤') + '</span>'
