@@ -1106,6 +1106,7 @@ button:focus-visible, textarea:focus-visible {
 .quota-badge.ok { color: #0a7a58; border-color: #a9e3cb; background: var(--mint); }
 .quota-badge.warn { color: #7a6410; border-color: #f0d97a; background: #fffbe0; }
 .quota-badge.low { color: #a52a20; border-color: #f0b6b0; background: #fdeceb; }
+.quota-badge.mute { color: #5d7191; border-color: #cfd9e6; background: #f2f5f9; }
 .side-quota-note { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
 
 /* 세무구간 카드 */

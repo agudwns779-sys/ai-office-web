@@ -2350,15 +2350,23 @@ function hairSVG(o, hair, c2) {
   ];
   var SEC_TASK = "보안팀장한테 1층 출입 통제랑 크몽·리틀리·인스타·스레드 계정 2단계 인증·금고 키·자료 무단복제 감시 상태 점검해서 이상 유무 보고하게 해 줘";
 
+  var PROV_CODE = { groq: "GRQ", github_models: "GHM", openrouter: "OR", anthropic: "CLD", gemini_rest: "GEM" };
+
   function ofQuota(agent) {
     if (!agent) return null;
     var v = agent.quota_remaining_pct;
-    if (typeof v === "number" && isFinite(v)) {
+    var src = agent.quota_source;
+    if (src !== "unavailable" && typeof v === "number" && isFinite(v)) {
       var pct = Math.max(0, Math.min(100, Math.round(v)));
-      return { t: pct + "%", c: pct >= 80 ? "#57e0a6" : pct >= 30 ? "#ffd166" : "#ff5f5f", live: true };
+      return { t: pct + "%", c: pct >= 80 ? "#57e0a6" : pct >= 30 ? "#ffd166" : "#ff5f5f", live: true, tone: "live" };
     }
-    if (agent.id === "pickle") return { t: "가용", c: "#57e0a6", live: false };
-    if (agent.id === "agent-room") return { t: "외부", c: "#93a9c4", live: false };
+    if (agent.id === "pickle") return { t: "가용", c: "#57e0a6", live: false, tone: "ok" };
+    if (agent.id === "agent-room") return { t: "외부", c: "#93a9c4", live: false, tone: "mute" };
+    var prov = String(agent.provider || "");
+    if (prov && prov !== "polling" && prov !== "human") {
+      /* 별도 크레딧 엔진(그록·GitHub Models·OpenRouter·키 없는 Claude) — 제미나이 %를 붙이지 않는다 */
+      return { t: (PROV_CODE[prov] || "AI") + " 별도", c: "#93a9c4", live: false, tone: "mute" };
+    }
     return null;
   }
 
@@ -3460,7 +3468,9 @@ function hairSVG(o, hair, c2) {
       if (q.live) {
         var num = parseInt(q.t, 10);
         qb.className = "quota-badge " + (num >= 80 ? "ok" : num >= 30 ? "warn" : "low");
-      } else if (q.t === "가용") qb.className = "quota-badge ok";
+      } else if (q.tone === "ok") qb.className = "quota-badge ok";
+      else if (q.tone === "mute") qb.className = "quota-badge mute";
+      qb.title = q.live ? "릴레이가 센 오늘 남은 제미나이 한도" : (q.tone === "mute" ? "이 엔진은 별도 크레딧이라 제미나이 잔여 %와 무관" : "릴레이 조회 없이 표시");
       card.appendChild(qb);
     }
     return card;

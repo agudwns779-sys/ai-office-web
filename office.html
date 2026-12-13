@@ -2170,10 +2170,12 @@ STAFF.bang.id = 'bang'; STAFF.grace.id = 'grace';
    1-2. 엔진 · 토큰 한도 — 누가 어느 AI 로 답하고, 오늘 얼마나 남았나
    ============================================================ */
 var ENGINE_DEF = {
-  groq:    { key:'groq',    label:'Groq',         model:'gpt-oss-20b',        prov:'groq',         auto:true },
+  /* ownQuota:true = 이 엔진은 릴레이가 세는 '제미나이 공용 한도'와 무관하다(전용 크레딧).
+     전용 키가 등록되기 전까지는 잔여 % 대신 엔진 코드 + '별도' 로 표시한다. */
+  groq:    { key:'groq',    label:'Groq',         model:'gpt-oss-20b',        prov:'groq',         auto:true, ownQuota:true },
   gemini:  { key:'gemini',  label:'Gemini',       model:'gemini-flash-lite-latest', prov:'gemini_rest', auto:true },
-  github:  { key:'github',  label:'GitHub Models', model:'gpt-4o-mini',        prov:'github_models', auto:true },
-  openrouter:{ key:'openrouter', label:'OpenRouter', model:'llama-3.3-70b:free', prov:'openrouter', auto:true },
+  github:  { key:'github',  label:'GitHub Models', model:'gpt-4o-mini',        prov:'github_models', auto:true, ownQuota:true },
+  openrouter:{ key:'openrouter', label:'OpenRouter', model:'llama-3.3-70b:free', prov:'openrouter', auto:true, ownQuota:true },
   claude:  { key:'claude',  label:'Claude',       model:'claude-sonnet-4-5',   prov:'anthropic',   auto:true, fallback:'gemini' },
   polling: { key:'polling', label:'폴링',          model:'사람·스크립트가 답',   prov:'polling',     auto:false },
   human:   { key:'human',   label:'사람',          model:'직접 운영',           prov:'human',       auto:false }
@@ -2199,15 +2201,24 @@ var QUOTA = {
   note:'429(한도 초과)는 아님 · gemini-flash-latest 가 503·시간초과로 응답 못 함'
 };
 function quotaLeft(){ return QUOTA.throttled ? 0 : clamp(Number(QUOTA.remaining_pct) || 0, 0, 100); }
-/* 직원 한 명의 토큰 게이지 — 자동 답변 엔진만 숫자가 있고, 폴링·사람은 한도 없음 */
+/* 직원 한 명의 토큰 게이지 — 제미나이 공용 한도를 쓰는 엔진만 숫자가 있고,
+   별도 크레딧 엔진(그록·GitHub Models·OpenRouter)은 '별도', 폴링·사람은 한도 없음 */
 function tokOf(id){
   var e = engineOf(id);
-  if (!e.auto) return { pct:100, auto:false, tone:'none', eng:e,
+  if (!e.auto) return { pct:100, auto:false, own:false, tone:'none', eng:e,
     title:e.label + ' · ' + e.model + ' — 일일 한도 없음' };
+  if (e.ownQuota) return { pct:null, auto:true, own:true, tone:'none', eng:e,
+    title:e.label + ' · ' + e.model + ' — 별도 한도(전용 키 미등록) · 제미나이 잔여 %와 무관' };
   var pct = quotaLeft(), tone = QUOTA.throttled ? 'bad' : pct <= 20 ? 'bad' : pct <= 50 ? 'warn' : 'good';
-  return { pct:pct, auto:true, tone:tone, eng:e,
+  return { pct:pct, auto:true, own:false, tone:tone, eng:e,
     title:e.label + ' · ' + e.model + ' — 오늘 남은 한도 ' + pct + '% (' + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + '회)'
       + (QUOTA.throttled ? ' · 429 한도 초과' : '') };
+}
+/* 토큰 게이지에 적는 글자 — 별도 크레딧은 '별도', 폴링·사람은 '수동'·'사람' */
+function tokLabel(e, t){
+  if (t.own) return '별도';
+  if (t.auto) return t.pct + '%';
+  return e.key === 'human' ? '사람' : '수동';
 }
 /* 엔진·한도 한 줄 배지 (좌석 · 카드 · 상세 패널 공용) */
 function tokChip(id, big){
@@ -2215,8 +2226,8 @@ function tokChip(id, big){
   var eng = {gemini:'GEM', claude:'CLD', polling:'POLL', human:'HUM', groq:'GRQ', github:'GHM', openrouter:'OR'}[e.key] || 'AI';
   return '<span class="tokchip' + (big ? ' lg' : '') + ' t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
     + '<i class="en">' + esc(eng) + '</i>'
-    + '<span class="tbar"><i data-bar style="width:' + t.pct + '%"></i></span>'
-    + '<b data-pct>' + (t.auto ? t.pct + '%' : (e.key === 'human' ? '사람' : '수동')) + '</b></span>';
+    + (t.own ? '' : '<span class="tbar"><i data-bar style="width:' + t.pct + '%"></i></span>')
+    + '<b data-pct>' + esc(tokLabel(e, t)) + '</b></span>';
 }
 /* ============================================================
    일상회의 중심 운영 — 사옥 AI 가 회의·초안·실행을 돌리고, 피클은 최종 실행·결재
@@ -2246,14 +2257,14 @@ function tokMini(id){
   var code = {gemini:'GEM', claude:'CLD', polling:'POLL', human:'HUM', groq:'GRQ', github:'GHM', openrouter:'OR'}[e.key] || 'AI';
   return '<span class="tk t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
     + '<em>' + code + '</em>'
-    + (t.auto ? '<span class="tb"><i data-bar style="width:' + t.pct + '%"></i></span><b data-pct>' + t.pct + '%</b>'
-              : '<b data-pct style="font-size:.82em;color:#5d7191">' + (e.key === 'human' ? '사람' : '수동') + '</b>')
+    + (t.auto && !t.own ? '<span class="tb"><i data-bar style="width:' + t.pct + '%"></i></span><b data-pct>' + t.pct + '%</b>'
+              : '<b data-pct style="font-size:.82em;color:#5d7191">' + esc(tokLabel(e, t)) + '</b>')
     + '</span>';
 }
 function paintTokens(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-tok]'), function(el){
     var id = el.getAttribute('data-tok'), t = tokOf(id), pct = el.querySelector('[data-pct]'), bar = el.querySelector('[data-bar]');
-    if (pct) pct.textContent = t.auto ? t.pct + '%' : (engineOf(id).key === 'human' ? '사람' : '수동');
+    if (pct) pct.textContent = tokLabel(engineOf(id), t);
     if (bar) bar.style.width = t.pct + '%';
     el.classList.remove('t-good', 't-warn', 't-bad', 't-none');
     el.classList.add('t-' + t.tone);
@@ -4437,14 +4448,16 @@ function watchReplies(){
 function engineCard(id){
   var e = engineOf(id), t = tokOf(id);
   var tone = t.tone, gcls = t.auto ? (tone === 'bad' ? 'bad' : tone === 'warn' ? 'warn' : '') : 'none';
-  var note = t.auto
+  var note = t.own
+    ? ('별도 한도 — ' + e.label + ' 전용 키가 아직 없어 이 자리는 릴레이 자동 답변에서 빠져 있습니다. 제미나이 공용 한도(' + quotaLeft() + '%)와 무관합니다')
+    : t.auto
     ? ('오늘 남은 한도 ' + t.pct + '% · ' + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + '회 · '
       + (QUOTA.throttled ? '429 한도 초과 상태' : '429 없음') + ' · ' + (QUOTA.live ? '실시간' : QUOTA.at))
     : '사람·스크립트가 답하는 자리라 일일 토큰 한도가 없습니다';
-  return '<section class="card"><h4>🧠 쓰는 엔진 · 토큰 소진바<span class="cnt">' + (e.auto ? '자동 답변' : '수동') + '</span></h4>'
+  return '<section class="card"><h4>🧠 쓰는 엔진 · 토큰 소진바<span class="cnt">' + (e.auto ? (t.own ? '별도 크레딧' : '자동 답변') : '수동') + '</span></h4>'
     + '<div class="engrow"><span class="badge">' + esc(e.label) + '</span><span class="model">' + esc(e.model) + '</span>'
     + (e.fallback ? '<span class="engnote">· 기본 키 없으면 ' + esc(ENGINE_DEF[e.fallback].label) + '로 답함</span>' : '') + '</div>'
-    + '<div class="gauge ' + gcls + '"><i data-bar style="width:' + t.pct + '%"></i></div>'
+    + (t.own ? '' : '<div class="gauge ' + gcls + '"><i data-bar style="width:' + t.pct + '%"></i></div>')
     + '<p class="engnote ' + (tone === 'bad' ? 'bad' : tone === 'warn' ? 'warn' : '') + '">' + esc(note) + '</p>'
     + (QUOTA.llm_status && QUOTA.llm_status.last_error
       ? '<p class="engnote ' + (/429|503|시간|timeout/i.test(String(QUOTA.llm_status.last_error.error)) ? 'bad' : '') + '" style="margin-top:4px">최근 오류 · '
@@ -4458,14 +4471,14 @@ function engineBoard(){
   ORDER.forEach(function(id){ var e = engineOf(id); (groups[e.key] = groups[e.key] || []).push(id); });
   var rows = Object.keys(groups).map(function(k){
     var e = ENGINE_DEF[k], ids = groups[k], t = tokOf(ids[0]);
-    return '<div class="pl"><span class="pe">' + (k === 'gemini' ? '✨' : k === 'claude' ? '✍️' : k === 'polling' ? '🔁' : '👤') + '</span>'
+    return '<div class="pl"><span class="pe">' + (k === 'gemini' ? '✨' : k === 'claude' ? '✍️' : k === 'polling' ? '🔁' : k === 'groq' ? '⚡' : k === 'github' ? '🐙' : k === 'openrouter' ? '🔀' : '👤') + '</span>'
       + '<b>' + esc(e.label) + '</b><span class="pv1">' + esc(e.model) + '</span>'
       + '<span class="pv2">' + ids.length + '명</span>' + tokChip(ids[0]) + '</div>';
   }).join('');
   return '<section class="card"><h4>🧠 엔진 · 토큰 현황<span class="cnt">' + esc(QUOTA.live ? '릴레이 실시간' : QUOTA.at) + '</span></h4>'
     + '<div class="plats">' + rows + '</div>'
     + '<p class="engnote" style="margin-top:6px">' + esc(relayStateText().t) + ' · 제미나이 공용 한도 ' + quotaLeft() + '% ('
-    + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + '회) · 직원별 호출 수는 릴레이가 따로 세지 않아 엔진별 공용 한도로 표시합니다.</p>'
+    + (QUOTA.daily_calls|0) + '/' + (QUOTA.daily_limit|0) + '회) · 직원별 호출 수는 릴레이가 따로 세지 않아 엔진별 공용 한도로 표시합니다. 그록·GitHub Models·OpenRouter 직원은 전용 키 등록 전이라 제미나이 %를 붙이지 않고 “별도”로 표시합니다.</p>'
     + '<button class="qbtn" type="button" data-rehealth="1" style="margin-top:6px">↻ 상태 새로고침</button></section>';
 }
 
