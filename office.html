@@ -2212,7 +2212,7 @@ function tokOf(id){
 /* 엔진·한도 한 줄 배지 (좌석 · 카드 · 상세 패널 공용) */
 function tokChip(id, big){
   var e = engineOf(id), t = tokOf(id);
-  var eng = e.key === 'gemini' ? 'GEM' : e.key === 'claude' ? 'CLD' : e.key === 'polling' ? 'POLL' : 'HUM';
+  var eng = {gemini:'GEM', claude:'CLD', polling:'POLL', human:'HUM', groq:'GRQ', github:'GHM', openrouter:'OR'}[e.key] || 'AI';
   return '<span class="tokchip' + (big ? ' lg' : '') + ' t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
     + '<i class="en">' + esc(eng) + '</i>'
     + '<span class="tbar"><i data-bar style="width:' + t.pct + '%"></i></span>'
@@ -2243,7 +2243,7 @@ function dailyOf(id){
 /* 좌석 배지 안에 들어가는 아주 작은 토큰 게이지 */
 function tokMini(id){
   var e = engineOf(id), t = tokOf(id);
-  var code = e.key === 'gemini' ? 'GEM' : e.key === 'claude' ? 'CLD' : e.key === 'polling' ? 'POLL' : 'HUM';
+  var code = {gemini:'GEM', claude:'CLD', polling:'POLL', human:'HUM', groq:'GRQ', github:'GHM', openrouter:'OR'}[e.key] || 'AI';
   return '<span class="tk t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
     + '<em>' + code + '</em>'
     + (t.auto ? '<span class="tb"><i data-bar style="width:' + t.pct + '%"></i></span><b data-pct>' + t.pct + '%</b>'
