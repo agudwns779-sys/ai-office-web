@@ -4189,7 +4189,7 @@ function boot(){
   try {
     var qs = location.search || '';
     if (/[?&](op|operator|role)=grace/.test(qs)) state.op = 'grace';
-    else if (/[?&](op|operator|role)=bang/.test(qs) || /[?&](operator|role)=president/.test(qs)) state.op = 'bang';
+    else if (/[?&](op|operator|role)=bang/.test(qs) || /[?&](op|operator|role)=bangmijin/.test(qs) || /[?&](operator|role)=president/.test(qs)) state.op = 'bang';
     else if (/[?&](op|operator|role)=ceo/.test(qs) || /[?&](operator|role)=chairman/.test(qs)) state.op = 'ceo';
   } catch(e){}
   applyOperator();
