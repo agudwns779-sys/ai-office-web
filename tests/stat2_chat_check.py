@@ -172,6 +172,18 @@ def office_checks(pw, base_url: str, label: str, width: int, height: int, prefix
     page.wait_for_timeout(600)
     SHOTS.mkdir(parents=True, exist_ok=True)
 
+    # 기본 화면은 8F 임원실 — 대표·이사 전용 층이 일반 직원층과 분리돼 있는지 먼저 본다
+    top8 = page.inner_text("#ftop")
+    check("임원실" in top8 and "EXECUTIVE" in top8.upper(), f"[{label}] 8F 임원실이 기본 화면", top8[:160])
+    check(len(page.query_selector_all('.room .char')) == 3, f"[{label}] 임원실 3자리(대표·방미진·손은혜)",
+          str(len(page.query_selector_all('.room .char'))))
+    check(len(page.query_selector_all('.room .char.exec')) == 3, f"[{label}] 임원 좌석 표시(임원 배지 클래스)",
+          str(len(page.query_selector_all('.room .char.exec'))))
+    check(len(page.query_selector_all('.room .char .badge .tk')) == 3, f"[{label}] 임원 좌석 엔진·토큰 표시")
+    check(len(page.query_selector_all('.room .char svg.person')) == 3, f"[{label}] 임원 좌석 캐릭터 렌더")
+    page.click('#rail [data-go="7"]')
+    page.wait_for_timeout(300)
+
     stat2 = page.inner_text("#stat2")
     check("유튜브 쇼츠 공개 업로드" in stat2, f"[{label}] 7F DONE 오늘 항목", stat2[:200])
     check("인스타 캐러셀 5장" not in stat2, f"[{label}] 옛 고정 DONE 문구 제거")
@@ -204,9 +216,9 @@ def office_checks(pw, base_url: str, label: str, width: int, height: int, prefix
         check(token in tr, f"[{label}] 트래픽 값 {token}", tr[:300])
     page.locator("#stat2").screenshot(path=str(SHOTS / f"{prefix}-stat2-all.png"))
     page.locator("#traffic").screenshot(path=str(SHOTS / f"{prefix}-traffic.png"))
-    page.click('#rail [data-go="7"]')
+    page.click('#rail [data-go="8"]')
     page.wait_for_timeout(250)
-    page.locator("#stat2").screenshot(path=str(SHOTS / f"{prefix}-stat2-7f.png"))
+    page.locator("#stat2").screenshot(path=str(SHOTS / f"{prefix}-stat2-8f.png"))
     page.locator("#traffic").screenshot(path=str(SHOTS / f"{prefix}-traffic-7f.png"))
     page.locator("#stat2").scroll_into_view_if_needed()
     page.wait_for_timeout(200)
