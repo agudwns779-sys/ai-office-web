@@ -4051,7 +4051,14 @@ function hairSVG(o, hair, c2) {
     bindOperatorUi();
     window.addEventListener("message", function (e) {
       var d = e.data || {};
-      if (d.type === "office:operator" && d.operator) { setOperator(d.operator); }
+      /* 사옥 iframe(office.html)이 자기 기본 운영자를 보내 상단 선택을 덮어쓰지 않게 무시한다.
+         운영자 선택은 이 화면(상단 전환·?operator=…)이 기준이다. */
+      if (d.type === "office:operator" && d.operator) {
+        var frame = document.getElementById("office-frame");
+        if (frame && frame.contentWindow) {
+          try { frame.contentWindow.postMessage({ type: "office:operator:set", operator: OPERATOR, operator_name: operatorName() }, "*"); } catch (e) {}
+        }
+      }
     });
     renderSceneBar();
     setAgents(FALLBACK_AGENTS, FALLBACK_DEFAULTS);  // 로그인 전에도 칩·사옥 골격을 그린다
