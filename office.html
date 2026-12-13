@@ -1464,7 +1464,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:none; }
 
   <div class="foot" id="foot">
     <span>데일리킷 AI 사옥</span><span>·</span>
-    <span>AI 직원 32명 · 임원 3명 포함 35명 · 8개 층 (8F 임원실 분리)</span><span>·</span>
+    <span>AI 직원 36명 · 임원 3명 포함 39명 · 8개 층 (8F 임원실 분리)</span><span>·</span>
     <span class="mono">층 카드를 누르면 바로 그 층으로</span>
   </div>
 
@@ -2219,12 +2219,12 @@ function tokChip(id, big){
     + '<b data-pct>' + (t.auto ? t.pct + '%' : (e.key === 'human' ? '사람' : '수동')) + '</b></span>';
 }
 /* ============================================================
-   일상회의 중심 운영 — 사옥 AI 가 회의·초안·실무를 돌리고, 피클은 최종 실행·결재
+   일상회의 중심 운영 — 사옥 AI 가 회의·초안·실행을 돌리고, 피클은 최종 실행·결재
    ============================================================ */
 var DAILY = {
   meet:     { t:'일상회의 진행', c:'#1d4ed8' },
   draft:    { t:'초안 작성',     c:'#7c3aed' },
-  work:     { t:'실무안 정리',   c:'#0f766e' },
+  work:     { t:'실행안 정리',   c:'#0f766e' },
   review:   { t:'검수 중',       c:'#b45309' },
   research: { t:'자료 조사',     c:'#0e7490' },
   upload:   { t:'업로드 준비',   c:'#be185d' },
@@ -4082,7 +4082,7 @@ function overviewBody(){
       + rows + '</section>'
     + '<section class="card"><h4>🗣 누가 무엇을 하나<span class="cnt">역할 분담</span></h4>'
       + '<div class="plats">'
-      + '<div class="pl"><span class="pe">🗣</span><b>사옥 AI 32명</b><span class="pv1">일상회의 · 초안 · 실무 논의</span><span class="pv2">메인</span></div>'
+      + '<div class="pl"><span class="pe">🗣</span><b>사옥 AI 36명</b><span class="pv1">일상회의 · 초안 · 실행 논의</span><span class="pv2">메인</span></div>'
       + '<div class="pl"><span class="pe">✅</span><b>피클 (COO)</b><span class="pv1">최종 실행 · 업로드 · 결재 요청</span><span class="pv2">실행</span></div>'
       + '<div class="pl"><span class="pe">👑</span><b>임원실 (8F)</b><span class="pv1">승인 · 방향 결정</span><span class="pv2">결재</span></div>'
       + '</div><p class="engnote" style="margin-top:6px">회의와 작업은 직원들이 직접 돌리고, 피클은 마무리(실행·업로드·결재 올리기)만 맡습니다.</p></section>'
@@ -4927,7 +4927,7 @@ function renderRail(){
 }
 /* 역할 분담 한 줄 — 일상회의는 사옥 AI, 최종 실행·결재는 피클 */
 function roleLine(){
-  return '<span class="rline" title="사옥 AI 32명이 일상회의·초안·실무 논의를 직접 돌리고, 피클(COO)은 최종 실행·업로드·결재만 맡습니다">'
+  return '<span class="rline" title="사옥 AI 36명이 일상회의·초안·실행 논의를 직접 돌리고, 피클(COO)은 최종 실행·업로드·결재만 맡습니다">'
     + '<b>🗣 일상회의 메인 · 사옥 AI ' + (ORDER.length - 1) + '명</b>'
     + '<i>→</i><b class="fin">✅ 최종 실행·업로드·결재 · 피클</b>'
     + '<i>→</i><b class="apr">👑 승인 · 임원실</b></span>';
