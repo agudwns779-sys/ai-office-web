@@ -1212,6 +1212,11 @@ body{ background:radial-gradient(120% 90% at 50% 0%,#fffdf7 0%,#f8f3e8 45%,#f2ec
 .llist button{ height:48px; border-radius:13px; font-size:calc(13.5px*var(--s)); font-weight:800; text-align:left; padding:0 14px;
   background:linear-gradient(180deg,#fffbef,#fdf2dc); border:1.5px solid #e6d3ac; color:#4a3b28; }
 .llist button:active{ transform:translateY(1px); }
+.lurls{ margin-top:10px; display:flex; flex-direction:column; gap:5px; }
+.lurls p{ display:flex; align-items:baseline; gap:7px; font-size:calc(10.6px*var(--s)); color:#6d5c42; }
+.lurls b{ flex:0 0 66px; font-weight:800; color:#4a3b28; }
+.lurls .u{ flex:1; min-width:0; font-family:var(--f-num); letter-spacing:.01em; color:#5b7a9a;
+  word-break:break-all; -webkit-user-select:text; user-select:text; }
 .app.v2 .hbtn.hop.grace{ background:linear-gradient(180deg,#efe6ff,#e0d2fb); border-color:#c9b6f0; color:#4b2f86; box-shadow:0 0 0 3px #f3ecff; }
 @media (max-width:939px){
   .opbar{ width:100%; display:grid; grid-template-columns:1.15fr 1fr 1fr; gap:6px; }
@@ -1299,6 +1304,11 @@ body{ background:radial-gradient(120% 90% at 50% 0%,#fffdf7 0%,#f8f3e8 45%,#f2ec
       <button type="button" data-copy-op="ceo">👑 대표님 링크 복사</button>
       <button type="button" data-copy-op="bang">💎 방미진 이사님 링크 복사</button>
       <button type="button" data-copy-op="grace">✨ 그레이스 이사님 링크 복사</button>
+    </div>
+    <div class="lurls" id="lurls">
+      <p><b>👑 대표님</b><span class="u" data-link="ceo"></span></p>
+      <p><b>💎 방미진</b><span class="u" data-link="bang"></span></p>
+      <p><b>✨ 그레이스</b><span class="u" data-link="grace"></span></p>
     </div>
   </div>
 </div>
@@ -3625,9 +3635,17 @@ function shareOffice(){ openLinkModal(true); }
 function openLinkModal(open){
   var m = $('lmodal'); if (!m) return;
   m.hidden = !open;
+  if (open){
+    Array.prototype.forEach.call(m.querySelectorAll('.u'), function(el){
+      var op = el.getAttribute('data-link');
+      el.textContent = opLink(op);
+    });
+  }
 }
 function copyOpLink(op){
   copyText(opLink(op));
+  var el = document.querySelector('.lurls .u[data-link="' + op + '"]');
+  if (el){ try { el.textContent = opLink(op); } catch(e){} }
   toast((OP_META[op] ? OP_META[op].ico + ' ' + OP_META[op].txt : '') + ' 전용 링크를 복사했습니다 · 받는 분 폰에서 열고 "홈 화면에 추가"를 누르면 앱처럼 쓸 수 있어요');
 }
 function promptText(id, text){
