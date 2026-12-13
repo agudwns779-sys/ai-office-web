@@ -487,6 +487,14 @@
     var status = document.getElementById("op-key-status");
     if (status) status.textContent = operatorName() + " 키를 삭제했습니다. 이제 서버 공용 키로 동작합니다.";
   }
+  function applyOperatorFromUrl() {
+    // ?operator=ceo|president|bangmijin|grace — 공유 링크로 들어오면 그 사람 모드로 시작한다.
+    var m = /[?&](?:operator|role)=([^&]+)/.exec(location.search || "");
+    if (m) {
+      var id = operatorFromParam(decodeURIComponent(m[1]));
+      setOperator(id);
+    }
+  }
   function bindOperatorUi() {
     var wrap = document.getElementById("op-switch");
     if (wrap && !wrap.dataset.bound) {
@@ -4047,8 +4055,8 @@ function hairSVG(o, hair, c2) {
   function boot() {
     if (state.booted) return;
     state.booted = true;
-    bind();
     bindOperatorUi();
+    applyOperatorFromUrl();
     window.addEventListener("message", function (e) {
       var d = e.data || {};
       /* 사옥 iframe(office.html)이 자기 기본 운영자를 보내 상단 선택을 덮어쓰지 않게 무시한다.
