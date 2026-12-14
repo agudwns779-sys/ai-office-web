@@ -1205,6 +1205,25 @@ body{ background:radial-gradient(120% 90% at 50% 0%,#fffdf7 0%,#f8f3e8 45%,#f2ec
 .traffic h4 .dt{ width:8px; height:8px; border-radius:50%; background:#3f6fd8; box-shadow:0 0 0 3px #dbe6fa; flex:0 0 auto; }
 .traffic h4 .stamp{ margin-left:auto; font-size:calc(9.6px*var(--s)); color:#a3947c; font-weight:800; white-space:nowrap; }
 .tgrid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+/* 채널 바로 열기 바 — 폰에서도 눌리는 실제 링크 */
+.chbar{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 10px; padding:8px 10px;
+  background:#fbf7ef; border:1.5px solid #eee2cb; border-radius:12px; }
+.chbar .chb-l{ font-size:calc(10.5px*var(--s)); font-weight:800; color:#8a6b3c; }
+.chbar a{ display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:999px;
+  background:#fff; border:1.5px solid #e3d8c4; color:#2f3d55; font-size:calc(11px*var(--s)); font-weight:800;
+  text-decoration:none; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+.chbar a:hover, .chbar a:focus-visible{ transform:translateY(-1px); box-shadow:0 4px 12px rgba(31,58,110,.14); border-color:#7fa4dc; outline:none; }
+/* 채널 링크 — 카드·타일·행 어디를 눌러도 새 창으로 (대표 지시 2026-12-14) */
+a.chlink{ display:block; text-decoration:none; color:inherit; cursor:pointer; outline:none;
+  transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease; }
+a.chlink:hover, a.chlink:focus-visible{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(31,58,110,.16); border-color:#7fa4dc; }
+a.chlink:active{ transform:translateY(0); box-shadow:none; }
+a.chlink .xgo{ margin-left:auto; font-size:calc(10px*var(--s)); color:#9aa9c2; font-weight:800; transition:color .12s ease; }
+a.chlink:hover .xgo, a.chlink:focus-visible .xgo{ color:#2f5aa8; }
+a.pl.chlink{ border-radius:8px; }
+a.ib-col .ch.chlink, .ib-col a.ch{ border-radius:8px 8px 0 0; }
+a.pc.chlink{ border-radius:10px; }
+@media (prefers-reduced-motion: reduce){ a.chlink, a.chlink:hover{ transition:none; transform:none; } }
 .tile{ min-width:0; background:#fbf7ef; border:1.5px solid #eee2cb; border-radius:12px; padding:7px 9px 8px; }
 .tile.on{ background:#f2f7ff; border-color:#7fa4dc; box-shadow:inset 0 0 0 2px #e2edfb; }
 .tile .th{ display:flex; align-items:center; gap:5px; font-size:calc(10.6px*var(--s)); font-weight:800; color:#5c4a31; }
@@ -1550,7 +1569,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:800">[중요]</b>
         게시 전 트래픽·간격·정책 데이터로 <b>안전성 자체 검증</b> 후 게시/보류 사유를 근거와 함께 보고. <b>API 키는 서버 금고·환경변수로만</b> 관리(코드·화면·로그 노출 금지), 모든 작업 착수 시 <b>예상 소요 시간</b> 보고.</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800">[일반]</b>
-        사옥 개편 — 무료 엔진 <b>3종(Groq·Gemini·OpenRouter)</b> 연동(종료된 GitHub Models 제외), 신입 <b>노션 아키텍트</b> 4층 배치, 엔진 분산(그로 12·오픈 3·재미 19명), <b>8F 임원실 분리·옥상 라운지 조경</b>, 명칭 <b>'데일리킷 AI 사옥'</b> 통일.</li>
+        사옥 개편 — 무료 엔진 <b>3종(Groq·Gemini·OpenRouter)</b> 연동(종료된 GitHub Models 제외), 신입 <b>전환 카피라이터</b>(5층·그로) <b>퍼널·이탈 분석가</b>(2층·재미) 배치 — 판매 0건 병목(클릭 12%·구매 0) 담당, 엔진 분산(그로 13·오픈 3·재미 20명), <b>8F 임원실 분리·옥상 라운지 조경</b>, 명칭 <b>'데일리킷 AI 사옥'</b> 통일.</li>
     </ul>
   </section>
 
@@ -1559,11 +1578,11 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       <div class="mark" aria-hidden="true">🏢</div>
       <div class="bt">
         <h1>데일리킷 AI 사옥</h1>
-        <p><b id="whoName">손형준 대표님</b> · AI 직원 37명 + 대표님 · <span id="clock">--:--</span> <span id="sceneNow">· 낮</span></p>
+        <p><b id="whoName">손형준 대표님</b> · AI 직원 39명 + 대표님 · <span id="clock">--:--</span> <span id="sceneNow">· 낮</span></p>
       </div>
     </div>
     <div class="hdr-ct">
-      <span class="hchip"><i aria-hidden="true">🏢</i><b>8개 층</b> · 40명</span>
+      <span class="hchip"><i aria-hidden="true">🏢</i><b>8개 층</b> · 42명</span>
       <span class="hchip" id="trChip" title="리틀리 방문자 · 오늘/누적 (매시간 자동 집계)"><i aria-hidden="true">📈</i><b>리틀리</b> 누적 <span id="trChipTotal">—</span> · 오늘 <span id="trChipToday">—</span></span>
       <span class="hchip wx" id="wxChip"><i id="wxIco" aria-hidden="true">☁️</i><span id="wxTxt">흐림</span></span>
       <button class="hbtn" id="btnScene" title="낮/노을/밤 · 자동"><span id="sceneIco" aria-hidden="true">☀️</span><span id="sceneTxt">낮</span></button>
@@ -1582,6 +1601,21 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       <button class="hbtn hbox" id="btnItems" title="우리가 만들고 파는 아이템 전체 현황판 (채널·상태·가격·파일)"><span aria-hidden="true">🗂️</span><span>아이템</span><b class="hbtn-n" id="btnItemsN">19</b></button>
     </div>
   </header>
+
+  <!-- 채널 바로 열기 — 파일에 직접 쓴 링크(폰 미니앱에서도 눌리게). 판매 5곳 · 홍보 4곳 (대표 지시 #33349) -->
+  <nav class="chbar" id="chbar" aria-label="판매·홍보 채널 바로 열기">
+    <span class="chb-l">🛒 판매 채널</span>
+    <a href="https://litt.ly/agudwns779_" target="_blank" rel="noopener noreferrer">🛍️ 리틀리</a>
+    <a href="https://kmong.com" target="_blank" rel="noopener noreferrer">🛒 크몽</a>
+    <a href="https://groble.im" target="_blank" rel="noopener noreferrer">🧾 그로블</a>
+    <a href="https://app.notion.com/p/OS-2027-Pass-Study-OS-2027-4360867272c281f4b5adf81ff7aade3c" target="_blank" rel="noopener noreferrer">🌍 노션 글로벌</a>
+    <a href="https://emoticonstudio.kakao.com" target="_blank" rel="noopener noreferrer">💬 카카오 이모티콘</a>
+    <span class="chb-l">📣 홍보 채널</span>
+    <a href="https://www.instagram.com/dailykit.kr/" target="_blank" rel="noopener noreferrer">📸 인스타</a>
+    <a href="https://www.threads.com/@dailykit.kr" target="_blank" rel="noopener noreferrer">🧵 스레드</a>
+    <a href="https://www.youtube.com/@dailykitnote" target="_blank" rel="noopener noreferrer">▶️ 유튜브</a>
+    <a href="https://dailykitnote.blogspot.com" target="_blank" rel="noopener noreferrer">📝 블로그</a>
+  </nav>
 
   <div class="main2">
     <aside class="rail" id="rail" aria-label="층 안내"></aside>
@@ -1608,7 +1642,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
 
   <div class="foot" id="foot">
     <span>데일리킷 AI 사옥</span><span>·</span>
-    <span>AI 직원 37명 · 임원 3명 포함 40명 · 8개 층 (8F 임원실 분리)</span><span>·</span>
+    <span>AI 직원 39명 · 임원 3명 포함 42명 · 8개 층 (8F 임원실 분리)</span><span>·</span>
     <span class="mono">층 카드를 누르면 바로 그 층으로</span>
   </div>
 
@@ -2081,6 +2115,14 @@ var STAFF = {
       ['📣 릴스 훅 3안','릴스 첫 줄 훅 3안 만들어서 비교해 줘'],
       ['🧵 스레드 5개','스레드 떡상 글 5개 더 써서 예약 발행해 줘'],
       ['📈 오늘 반응','인스타·스레드 오늘 반응과 유입 정리해 줘']] },
+  copy:{ name:'전환 카피라이터', short:'카피', title:'전환 카피라이터 · COPY', tag:'COPY', floor:5,
+    color:'#c2410c', look:{ hair:'bob', hairColor:'#2b2118', acc:'pen', female:true },
+    duty:'상세페이지 첫 3초 후킹·가격 프레이밍·구매 버튼 카피를 한/영 A/B 2안으로', work:'리틀리 상세 첫 3초 문구 A/B 2안', prog:58, state:'work',
+    kpis:[['카피','A/B 2안'],['CTA','3종'],['언어','EN/KR']],
+    presets:[
+      ['✒️ 첫 3초 문구','리틀리 2027 가계부 상세페이지 첫 3초 후킹 문구를 감정형·정보형 2안으로 써 줘'],
+      ['💳 가격 프레이밍','구성 가치를 먼저 보여 주는 가격 문구로 다시 써 줘 (근거 없는 최고·100% 금지)'],
+      ['🌐 한·영 카피','같은 상품 카피를 영어 구매자용으로 짧게 다시 써 줘']] },
   shorts:{ name:'숏츠 영상PD', short:'영상PD', title:'영상제작 PD', tag:'PD', floor:5,
     color:'#17a6cc', look:{ hair:'short', hairColor:'#232733', acc:'cap' },
     duty:'컷리스트·자막·CapCut/Vrew 편집', work:'릴스 3편 컷 편집·자막', prog:58, state:'work',
@@ -2097,6 +2139,14 @@ var STAFF = {
       ['🛡 보안 점검','보안 점검해서 이상 유무 보고해 줘'],
       ['🔐 2단계 인증','크몽·리틀리·인스타·카카오 계정 2단계 인증 켜져 있는지 점검해 줘'],
       ['🚪 출입 기록','오늘 1층 방문자 출입 기록이랑 정문 잠금 상태 확인해 줘']] },
+  funnel:{ name:'퍼널·이탈 분석가', short:'퍼널', title:'퍼널·이탈 분석가 · CRO', tag:'CRO', floor:2,
+    color:'#1d4ed8', look:{ hair:'short', hairColor:'#1f2430', acc:'glasses' },
+    duty:'채널별 클릭률 편차와 이탈 지점을 퍼널 표로 진단, 담당자별 수정 지시', work:'리틀리 169PV·클릭 12%·구매 0 이탈 지점 진단', prog:61, state:'work',
+    kpis:[['퍼널','5칸 표'],['편차','채널 5곳'],['지시','담당 4명']],
+    presets:[
+      ['🧪 퍼널 5칸 표','리틀리 방문·클릭·구매를 퍼널 5칸 표로 내고 가장 많이 새는 칸을 짚어 줘'],
+      ['📉 채널 편차','인스타·스레드·유튜브·페이스북 유입별 클릭률 차이와 원인 가설 3개 뽑아 줘'],
+      ['🎯 이탈 지시','이탈 원인별로 누가 무엇을 고칠지(카피·썸네일·상세·가격) 담당자까지 붙여 줘']] },
   tax:{ name:'세무·정산 매니저', short:'세무', title:'세무·정산 매니저', tag:'TAX', floor:2,
     color:'#6b7f99', look:{ hair:'short', hairColor:'#2a2f3a', acc:'glasses' },
     duty:'부가세·종합소득세·정산 검산 · 플랫폼 수수료 대조', work:'3분기 부가세·정산 검산', prog:68, state:'work',
@@ -2329,7 +2379,7 @@ var STAFF = {
       ['✨ 손은혜(그레이스) 모드','손은혜(그레이스) 이사님 모드로 전환해 줘'],
       ['🔗 전용 링크','손은혜(그레이스) 이사님 전용 링크를 복사해 줘']] }
 };
-var ORDER = ['ceo','secretary','deputy','briefing','pickle','kpi','gemini','idea','planning','growth','season','muse','viral','shorts','community','blog','youtube','claude','excel','ebook','kmong','notion','review','emoticon','goods','littly','motion','hunter','radar','trenddev','quant','tax','legal','security','cs','human','qa-ops','deliver'];
+var ORDER = ['ceo','secretary','deputy','briefing','pickle','kpi','gemini','idea','planning','growth','season','muse','copy','viral','shorts','community','blog','youtube','claude','excel','ebook','kmong','notion','review','emoticon','goods','littly','motion','hunter','quant','funnel','radar','trenddev','tax','legal','security','cs','human','qa-ops','deliver'];
 ORDER.forEach(function(k){ STAFF[k].id = k; });
 STAFF.bang.id = 'bang'; STAFF.grace.id = 'grace';
 
@@ -2359,12 +2409,12 @@ function engIcon(e){ return (e && ENG_ICON[e.key]) || '✨'; }
    대표 지시(2026-12-14): 종료된 깃(GitHub Models)에서 시즌을 빼고, 그로(일 1,000회)에 성장·마케팅·기획·트렌드 12명,
    오픈(일 50회)에 응대·커뮤니티 3명, 나머지는 재미(제미나이 1,500회)로 나눈다. */
 var ENGINE_OF = { pickle:'polling', muse:'polling', claude:'claude', ceo:'human', bang:'human', grace:'human',
-  /* ⚡ 그로 — 성장·마케팅·기획·트렌드 12명 */
+  /* ⚡ 그로 — 성장·마케팅·기획·트렌드 13명(+ 신입 전환 카피라이터) */
   growth:'groq', radar:'groq', season:'groq', hunter:'groq', viral:'groq', shorts:'groq',
-  blog:'groq', youtube:'groq', idea:'groq', planning:'groq', trenddev:'groq', review:'groq',
+  blog:'groq', youtube:'groq', idea:'groq', planning:'groq', trenddev:'groq', review:'groq', copy:'groq',
   /* 🔀 오픈 — 응대·커뮤니티 3명 */
   human:'openrouter', cs:'openrouter', community:'openrouter'
-  /* ✨ 재미 — 나머지 18명(비서·회계·법무·디자인·상품 등)은 gemini_rest 자동 답변 */
+  /* ✨ 재미 — 나머지 20명(비서·회계·법무·디자인·상품·퍼널 분석 등)은 gemini_rest 자동 답변 */
 };
 function engineOf(id){
   if (ENGINE_OF[id]) return ENGINE_DEF[ENGINE_OF[id]];
@@ -2670,7 +2720,8 @@ var RELAY = { ceo:'pickle', secretary:'secretary', deputy:'deputy', briefing:'br
   hunter:'trend-hunter', quant:'quant-cfo', viral:'viral-marketer', shorts:'shorts-pd',
   security:'security', cs:'cs-desk', 'qa-ops':'qa-ops', deliver:'deliver', emoticon:'emoticon-pd', tax:'tax-mgr', idea:'idea-lead', legal:'legal-mgr',
   kpi:'kpi', community:'community', excel:'excel', ebook:'ebook', kmong:'kmong', goods:'goods', littly:'littly', motion:'motion',
-  planning:'planning-lead', review:'data-reviewer', trenddev:'trend-dev', blog:'blog', youtube:'youtube' };
+  planning:'planning-lead', review:'data-reviewer', trenddev:'trend-dev', blog:'blog', youtube:'youtube',
+  copy:'conversion-copy', funnel:'funnel-cro' };
 
 /* ============================================================
    2. 층
@@ -2754,7 +2805,7 @@ var FLOORS = [
     ['🎬','릴스 3편 마무리','릴스 3편 편집 마무리하고 인스타에 업로드해 줘'],
     ['🧵','스레드 5개','스레드 떡상 글 5개 더 써서 예약 발행해 줘'],
     ['🖼','카드뉴스 다음 장','카드뉴스·캐러셀 다음 장 디자인 뽑아 줘']],
-  staff:['muse','viral','shorts','community','blog','youtube'],
+  staff:['muse','copy','viral','shorts','community','blog','youtube'],
   mat:'wood',
   wRoom:[{t:'neon',x:0.015,w:0.17,z:0.56,h:0.16,tx:'STUDIO',c:'#ff9ec9'},
     {t:'pin',x:0.205,w:0.15,z:0.34,h:0.44},{t:'win',x:0.375,w:0.29,z:0.20,h:0.64},
@@ -2823,7 +2874,7 @@ var FLOORS = [
     ['🔍','경쟁사 가격','크몽·리틀리 경쟁사 가격 다시 조사해서 표로 정리해 줘'],
     ['🧾','정산·세무','이번 달 수익 정산이랑 연 2,000만 세무구간 진행률 정리해 줘'],
     ['📈','뜨는 키워드','오늘 뜨는 키워드 뽑아서 5층에 전달해 줘']],
-  staff:['hunter','trenddev','quant','tax','legal','radar'],
+  staff:['hunter','quant','funnel','tax','legal','trenddev','radar'],
   mat:'wood',
   wRoom:[{t:'wb',x:0.015,w:0.24,z:0.30,h:0.50},{t:'board',x:0.275,w:0.28,z:0.26,h:0.44},
     {t:'clock',x:0.338,w:0.052,z:0.74,h:0.19},
@@ -2895,6 +2946,23 @@ var PLAT = [
   { key:'youtube', k:'유튜브', e:'▶️', g:'promo', st:'info', who:['youtube','shorts'] },
   { key:'blog', k:'블로그', e:'📝', g:'promo', st:'info', who:['blog'] }
 ];
+/* 채널 링크 — 대표 지시(2026-12-14 "[#33349] 판매채널 홍보채널링크열리게해서 적용시켜놔").
+   판매 채널·홍보 채널 카드/타일/아이템을 누르면 실제 채널이 새 창으로 열린다. */
+var CH_URL = {
+  store:'https://litt.ly/agudwns779_', littly:'https://litt.ly/agudwns779_',
+  kmong:'https://kmong.com', groble:'https://groble.im',
+  global:'https://app.notion.com/p/OS-2027-Pass-Study-OS-2027-4360867272c281f4b5adf81ff7aade3c',
+  kakao:'https://emoticonstudio.kakao.com',
+  insta:'https://www.instagram.com/dailykit.kr/', threads:'https://www.threads.com/@dailykit.kr',
+  youtube:'https://www.youtube.com/@dailykitnote', blog:'https://dailykitnote.blogspot.com'
+};
+function chHref(key){ return CH_URL[key] || ''; }
+function chA(key, inner, cls, title){
+  var u = chHref(key);
+  if (!u) return inner;
+  return '<a class="' + (cls ? cls + ' ' : '') + 'chlink" href="' + u + '" target="_blank" rel="noopener noreferrer"'
+    + ' title="' + esc(title || '새 창에서 열기') + '">' + inner + '</a>';
+}
 /* 사옥 화면의 오늘·누적 방문 보드. localStorage['traffic_stats'](매시간 자동 집계가 mini-app state set 으로 쓸어 넣는다)가 있으면 그 값이 우선한다. */
 function trafficData(){
   var t = {};
@@ -2947,10 +3015,11 @@ function renderTraffic(){
       var isMiss = (val === '집계중' || val === '—');
       return '<b' + (isMiss ? ' class="num-miss"' : '') + '><small>' + label + '</small>' + esc(val) + '</b>';
     };
-    return '<div class="tile' + (r.fl === cur ? ' on' : '') + '">'
-      + '<div class="th"><span aria-hidden="true">' + r.e + '</span><span class="pf">' + esc(r.k) + '</span><span class="fl">' + pad(r.fl) + 'F</span></div>'
+    return '<a class="tile chlink' + (r.fl === cur ? ' on' : '') + '" href="' + esc(chHref(r.key)) + '" target="_blank" rel="noopener noreferrer"'
+      + ' title="' + esc(r.k + ' · 새 창에서 열기') + '">'
+      + '<div class="th"><span aria-hidden="true">' + r.e + '</span><span class="pf">' + esc(r.k) + '</span><span class="fl">' + pad(r.fl) + 'F</span><span class="xgo" aria-hidden="true">↗</span></div>'
       + '<div class="nums">' + cell('오늘', r.today) + '<b class="tot"><small>누적</small>' + esc(r.total) + '</b></div>'
-      + '<div class="note">' + esc(r.note) + '</div></div>';
+      + '<div class="note">' + esc(r.note) + '</div></a>';
   };
   /* 🛒 판매 채널과 📣 홍보 채널을 두 묶음으로 그린다 — 한 표에 섞이지 않게. */
   var grp = function(k, label, sub){
@@ -4410,9 +4479,11 @@ function platRows(agent, subset){
     var r = null;
     d.rows.forEach(function(x){ if (!r && x.key === p.key) r = x; });
     r = r || { today:'—', total:'—' };
-    return '<div class="pl' + (on ? ' on' : '') + '"><span class="pe">' + p.e + '</span><b>' + esc(p.k) + '</b>'
+    return '<a class="pl chlink' + (on ? ' on' : '') + '" href="' + esc(chHref(p.key)) + '" target="_blank" rel="noopener noreferrer"'
+      + ' title="' + esc(p.k + ' · 새 창에서 열기') + '"><span class="pe">' + p.e + '</span><b>' + esc(p.k) + '</b>'
       + '<span class="pv1">오늘 ' + esc(r.today) + '</span><span class="pv2">누적 ' + esc(r.total) + '</span>'
-      + '<i class="ch ' + (p.st === 'ok' ? 'ok' : p.st === 'wait' ? 'wait' : 'info') + '">' + (p.st === 'ok' ? '정상' : p.st === 'wait' ? '대기' : '진행') + '</i></div>';
+      + '<i class="ch ' + (p.st === 'ok' ? 'ok' : p.st === 'wait' ? 'wait' : 'info') + '">' + (p.st === 'ok' ? '정상' : p.st === 'wait' ? '대기' : '진행') + '</i>'
+      + '<span class="xgo" aria-hidden="true">↗</span></a>';
   }).join('');
 }
 function platCard(agent){
@@ -4464,7 +4535,7 @@ function overviewBody(){
       + rows + '</section>'
     + '<section class="card"><h4>🗣 누가 무엇을 하나<span class="cnt">역할 분담</span></h4>'
       + '<div class="plats">'
-      + '<div class="pl"><span class="pe">🗣</span><b>사옥 AI 37명</b><span class="pv1">일상회의 · 초안 · 실행 논의</span><span class="pv2">메인</span></div>'
+      + '<div class="pl"><span class="pe">🗣</span><b>사옥 AI 39명</b><span class="pv1">일상회의 · 초안 · 실행 논의</span><span class="pv2">메인</span></div>'
       + '<div class="pl"><span class="pe">✅</span><b>피클 (COO)</b><span class="pv1">최종 실행 · 업로드 · 결재 요청</span><span class="pv2">실행</span></div>'
       + '<div class="pl"><span class="pe">👑</span><b>임원실 (8F)</b><span class="pv1">승인 · 방향 결정</span><span class="pv2">결재</span></div>'
       + '</div><p class="engnote" style="margin-top:6px">회의와 작업은 직원들이 직접 돌리고, 피클은 마무리(실행·업로드·결재 올리기)만 맡습니다.</p></section>'
@@ -5480,7 +5551,7 @@ function renderRail(){
 }
 /* 역할 분담 한 줄 — 일상회의는 사옥 AI, 최종 실행·결재는 피클 */
 function roleLine(){
-  return '<span class="rline" title="사옥 AI 37명이 일상회의·초안·실행 논의를 직접 돌리고, 피클(COO)은 최종 실행·업로드·결재만 맡습니다">'
+  return '<span class="rline" title="사옥 AI 39명이 일상회의·초안·실행 논의를 직접 돌리고, 피클(COO)은 최종 실행·업로드·결재만 맡습니다">'
     + '<b>🗣 일상회의 메인 · 사옥 AI ' + (ORDER.length - 1) + '명</b>'
     + '<i>→</i><b class="fin">✅ 최종 실행·업로드·결재 · 피클</b>'
     + '<i>→</i><b class="apr">👑 승인 · 임원실</b></span>';
@@ -5650,10 +5721,10 @@ var ITGROUPS = [
 ];
 /* 📣 홍보 채널 4곳 — 팔지 않고 사람을 모으는 곳. */
 var PROMOS = [
-  { e:'📸', k:'인스타그램', a:'@dailykit.kr', s:'릴스·캐러셀' },
-  { e:'🧵', k:'스레드', a:'@dailykit.kr', s:'글·영상' },
-  { e:'▶️', k:'유튜브', a:'@dailykitnote', s:'쇼츠 주 3편' },
-  { e:'📝', k:'블로그', a:'dailykitnote.blogspot.com', s:'검색 유입' }
+  { e:'📸', k:'인스타그램', a:'@dailykit.kr', s:'릴스·캐러셀', key:'insta' },
+  { e:'🧵', k:'스레드', a:'@dailykit.kr', s:'글·영상', key:'threads' },
+  { e:'▶️', k:'유튜브', a:'@dailykitnote', s:'쇼츠 주 3편', key:'youtube' },
+  { e:'📝', k:'블로그', a:'dailykitnote.blogspot.com', s:'검색 유입', key:'blog' }
 ];
 function itOf(ch){ return ITEMS.filter(function(x){ return x.ch === ch; }); }
 function itStat(){
@@ -5672,11 +5743,13 @@ function renderItems(){
         + '<span class="inm">' + esc(x.sh || x.nm) + '</span>'
         + '<span class="ipr">' + esc(x.p) + '</span></div>';
     }).join('');
-    return '<div class="ib-col"><div class="ch"><span aria-hidden="true">' + esc(g.e) + '</span>'
-      + '<span class="cn">' + esc(g.kn) + '</span><b>' + list.length + '</b></div>' + rows + '</div>';
+    return '<div class="ib-col"><a class="ch chlink" href="' + esc(chHref(g.key)) + '" target="_blank" rel="noopener noreferrer"'
+      + ' title="' + esc(g.kn + ' · 새 창에서 열기') + '"><span aria-hidden="true">' + esc(g.e) + '</span>'
+      + '<span class="cn">' + esc(g.kn) + '</span><b>' + list.length + '</b><span class="xgo" aria-hidden="true">↗</span></a>' + rows + '</div>';
   };
   var promoCards = PROMOS.map(function(p){
-    return '<div class="pc"><b>' + p.e + ' ' + esc(p.k) + '</b><span>' + esc(p.a) + '</span></div>';
+    return '<a class="pc chlink" href="' + esc(chHref(p.key)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(p.k + ' · 새 창에서 열기') + '">'
+      + '<b>' + p.e + ' ' + esc(p.k) + '</b><span>' + esc(p.a) + '</span><i class="xgo" aria-hidden="true">↗</i></a>';
   }).join('');
   el.innerHTML = '<h4><i class="dt"></i>아이템 현황판<span class="stamp">2026-12-14 기준 · ' + n + '건</span></h4>'
     + '<div class="ib-stat">' + ['sale','review','open','prep'].filter(function(k){ return itStat()[k] > 0; }).map(chip).join('')
@@ -5723,7 +5796,8 @@ function renderItemsModal(){
       + PROMOS.map(function(p){
           return '<div class="irow"><div class="inm">' + p.e + ' ' + esc(p.k) + '<i>홍보 채널</i></div>'
             + '<div class="ipr">—</div><div class="ifm">' + esc(p.a) + ' · ' + esc(p.s) + '</div>'
-            + '<div class="ist"><span class="ib-tag open">홍보</span></div><div class="ilk"></div></div>';
+            + '<div class="ist"><span class="ib-tag open">홍보</span></div>'
+            + '<div class="ilk"><a class="lk" href="' + esc(chHref(p.key)) + '" target="_blank" rel="noopener noreferrer">열기 ›</a></div></div>';
         }).join('') + '</div>'
     : '');
   var tt = $('itTotal'); if (tt) tt.textContent = ITEMS.length;

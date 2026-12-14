@@ -33,6 +33,8 @@
     { id: "claude", name: "클로드", emoji: "✍️", role: "카피·문서·코드 검수", title: "수석 카피·품질팀장 (QA)", rank: "lead", rank_label: "팀장", duty: "최종 품질(QA) 단일 창구 — 상세페이지 카피·공식 문서(경위서)·코드 검수, 통과한 것만 출고", floor: 4, color: "#fdebc8", ink: "#7a4a06", border: "#f6d79b", order: 40, mode: "auto", meeting: true, aliases: [] },
     { id: "trend-hunter", name: "트렌드 헌터", emoji: "🔍", role: "실시간 이슈·공모전 발굴", title: "리서치 팀장", rank: "lead", rank_label: "팀장", duty: "수집 담당 — 경쟁사 가격·스레드 키워드·공모전·체험단·실시간 이슈를 출처까지 모아 전달, 동종(디지털 상품·직장인 생산성)에서 터진 릴스·스레드 구조를 뜯어 5층 바이럴 마케터·숏츠 영상PD에 인계 (해석·전략 판정은 제미나이)", floor: 2, color: "#cdf3fa", ink: "#05505f", border: "#a5e7f2", order: 50, mode: "auto", meeting: true, aliases: [] },
     { id: "quant-cfo", name: "퀀트 재무이사", emoji: "📈", role: "매출·트래픽·전환율·가격 최적화", title: "재무·투자 본부장 (CFO)", rank: "lead", rank_label: "팀장", duty: "수익 검산 담당 — 플랫폼 수수료·실수령액·순이익 계산, 가격·묶음·할인 최적화 (세무·신고 기준은 세무·정산 매니저 담당)", floor: 2, color: "#cdefe0", ink: "#065f46", border: "#6ee7b7", order: 60, mode: "auto", meeting: true, aliases: [] },
+    { id: "conversion-copy", name: "전환 카피라이터", emoji: "✒️", role: "상세페이지·가격·구매 버튼 카피", title: "전환 카피라이터 (COPY)", rank: "lead", rank_label: "팀장", duty: "판매 카피 — 상세페이지 첫 3초 후킹 문구·가격 프레이밍·구매 버튼(CTA) 문구를 한/영 A/B 2안으로 쓴다 (유입 콘텐츠는 바이럴·숏츠, 채널 수치·이탈 지점은 퍼널·이탈 분석가)", floor: 5, color: "#ffe9dc", ink: "#8a3b12", border: "#f7d0b8", order: 65, mode: "auto", meeting: true, aliases: ["카피라이터", "copywriter", "conversion"] },
+    { id: "funnel-cro", name: "퍼널·이탈 분석가", emoji: "🧪", role: "채널별 클릭률·이탈 원인 분석", title: "퍼널·이탈 분석가 (CRO)", rank: "lead", rank_label: "팀장", duty: "퍼널 진단 — 리틀리·크몽·인스타·스레드·유튜브 수치를 시간대별로 대조해 노출→조회→클릭→구매 각 단계에서 몇 명이 멈췄는지 표로 내고, 담당자별 수정 지시를 붙인다 (가격 실험은 그로스 리드, 결산은 CFO)", floor: 2, color: "#dfe9ff", ink: "#1e3a8a", border: "#c3d3fb", order: 65, mode: "auto", meeting: true, aliases: ["퍼널분석", "이탈분석", "cro", "funnel"] },
     { id: "viral-marketer", name: "바이럴 마케터", emoji: "📣", role: "훅·전환율", title: "그로스 마케팅 팀장 (CMO)", rank: "lead", rank_label: "팀장", duty: "콘텐츠 기획·카피 총괄 — 후킹 공식 26개로 릴스·스레드 대본·첫 줄 작성, 데일리킷 인스타·스레드 프로필(소개글·링크·하이라이트) 전환 점검, 7일 업로드 캘린더, 크몽·리틀리 상세 문구 (전환율 수치 분석은 성과 매니저, 고객 응대는 소통 매니저·안내데스크, 컷 편집은 숏츠 영상PD)", floor: 5, color: "#fbdceb", ink: "#8a1352", border: "#f6bcd8", order: 70, mode: "auto", meeting: true, aliases: [] },
     { id: "growth-lead", name: "그로스 리드", emoji: "📈", role: "실제 판매 전환·퍼널·가격 실험", title: "그로스 리드 (GROWTH)", rank: "lead", rank_label: "팀장", duty: "구매 전환 — 관심을 실제 결제로 바꾸는 경로(상품 페이지 첫 화면·가격·쿠폰·구매 버튼·이탈 지점)를 설계하고, 주 1회 전환율 가설을 세워 A/B로 검증한다 (카피는 바이럴 마케터, 상품 등록은 크몽·리틀리 매니저, 매출 집계는 KPI)", floor: 6, color: "#e7f3e2", ink: "#1d4d2b", border: "#c6e3bd", order: 75, mode: "auto", meeting: true, aliases: [] },
     { id: "shorts-pd", name: "숏츠 영상PD", emoji: "🎬", role: "숏츠·릴스 영상 제작", title: "영상제작 PD", rank: "lead", rank_label: "팀장", duty: "영상 설계 담당 — 3초 훅 컷·자막, 15~30초 컷리스트, CapCut/Vrew 편집 설계, 터진 경쟁 릴스 구조(훅·리듬·CTA)를 데일리킷 제품 릴스 대본·콘티로 변환 (훅 문구 최종 카피는 바이럴 마케터, 썸네일 디자인은 메타 뮤즈)", floor: 5, color: "#ffe1d2", ink: "#8a3b16", border: "#f9c6ab", order: 80, mode: "auto", meeting: true, aliases: [] },
@@ -67,17 +69,17 @@
     participants: ["agent-room", "pickle"],
     coo: "pickle",
     coo_participants: ["pickle", "planning-lead", "data-reviewer", "kpi"],
-    coo_roster_all: ["pickle", "agent-room", "secretary", "deputy", "briefing", "gemini", "claude", "trend-hunter", "quant-cfo", "viral-marketer", "growth-lead", "shorts-pd", "season-planner", "cs-desk", "human-cs", "security", "qa-ops", "deliver", "emoticon-pd", "tax-mgr", "idea-lead", "legal-mgr", "kpi", "community", "excel", "ebook", "kmong", "goods", "notion-architect", "littly", "motion", "planning-lead", "data-reviewer", "trend-dev", "market-radar", "blog", "youtube"]
+    coo_roster_all: ["pickle", "agent-room", "secretary", "deputy", "briefing", "gemini", "claude", "trend-hunter", "quant-cfo", "conversion-copy", "funnel-cro", "viral-marketer", "growth-lead", "shorts-pd", "season-planner", "cs-desk", "human-cs", "security", "qa-ops", "deliver", "emoticon-pd", "tax-mgr", "idea-lead", "legal-mgr", "kpi", "community", "excel", "ebook", "kmong", "goods", "notion-architect", "littly", "motion", "planning-lead", "data-reviewer", "trend-dev", "market-radar", "blog", "youtube"]
   };
 
   /* ── 사옥 도면 (층 → 부서 → 직원). 원본과 100% 같게 생성된다 ── */
   var OFFICE_FLOORS = [
     { floor: 7, name: "대표실 지원실 · 비서·결재", icon: "👑", people: ["secretary", "deputy", "briefing"], ceo: true, role: "임원실(8F) 지원 — 손형준 대표님 · 방미진 이사 · 손은혜(그레이스) 이사" },
     { floor: 6, name: "총괄관리본부 · 기획전략실", icon: "👔", people: ["pickle", "gemini", "growth-lead", "season-planner", "idea-lead", "kpi", "planning-lead"], role: "기획 · 배분 · 전략 · KPI" },
-    { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "viral-marketer", "shorts-pd", "community", "blog", "youtube"], role: "릴스 · 카드뉴스 · 컷편집" },
+    { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "conversion-copy", "viral-marketer", "shorts-pd", "community", "blog", "youtube"], role: "릴스 · 카드뉴스 · 컷편집" },
     { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude", "excel", "ebook", "kmong", "notion-architect", "data-reviewer"], role: "전자책 · 엑셀 · QA" },
     { floor: 3, name: "리틀리 굿즈 · 디자인 스튜디오", icon: "🎨", people: ["emoticon-pd", "goods", "littly", "motion"], role: "브랜드 · 캐릭터 · 굿즈 디자인" },
-    { floor: 2, name: "시장 리서치 & 검수·정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo", "tax-mgr", "legal-mgr", "trend-dev", "market-radar"], role: "트렌드 개발 · 자료검수 · 정산 · 법무" },
+    { floor: 2, name: "시장 리서치 & 검수·정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo", "funnel-cro", "tax-mgr", "legal-mgr", "trend-dev", "market-radar"], role: "트렌드 개발 · 자료검수 · 정산 · 법무" },
     { floor: 1, name: "웰컴 로비 & 크리에이터 라운지", icon: "🚪", people: ["cs-desk", "human-cs", "security", "qa-ops", "deliver"], lobby: true, role: "CS · 보안 · 배포 QA · 발송" },
   ];
   var OF_ROLE = {
@@ -90,6 +92,8 @@
     "claude": "카피·문서·코드 검수",
     "trend-hunter": "실시간 이슈·공모전 발굴",
     "quant-cfo": "매출·트래픽·전환율·가격 최적화",
+    "conversion-copy": "상세페이지·가격·구매 버튼 카피",
+    "funnel-cro": "채널별 클릭률·이탈 원인 분석",
     "viral-marketer": "훅·전환율",
     "growth-lead": "실제 판매 전환·퍼널·가격 실험",
     "shorts-pd": "숏츠·릴스 영상 제작",
