@@ -5715,10 +5715,10 @@ function renderItemsModal(){
         + '<div class="ilk">' + (x.url ? '<a class="lk" href="' + esc(x.url) + '" target="_blank" rel="noopener">열기 ›</a>' : '') + '</div>'
         + '</div>';
     }).join('');
-    return '<div class="igrp"><div class="igh"><span class="gn"><i class="ib-sc sale" style="height:19px;padding:0 7px;margin-right:5px;font-size:9.4px">🛒 판매</i>' + esc(g.title) + '<span class="n">' + list.length + '건</span></span>'
+    return '<div class="igrp"><div class="igh"><span class="gn"><i class="ib-sc sale" style="height:21px;padding:0 8px;margin-right:6px;font-size:10px">🛒 판매</i>' + esc(g.title) + '<span class="n">' + list.length + '건</span></span>'
       + '<span class="sub">' + esc(g.sub) + '</span></div>' + rows + '</div>';
   }).join('') + (itState.cat === 'all'
-    ? '<div class="igrp"><div class="igh"><span class="gn"><i class="ib-sc open" style="height:19px;padding:0 7px;margin-right:5px;font-size:9.4px">📣 홍보</i>홍보 채널<span class="n">' + PROMOS.length + '곳</span></span>'
+    ? '<div class="igrp"><div class="igh"><span class="gn"><i class="ib-sc open" style="height:21px;padding:0 8px;margin-right:6px;font-size:10px">📣 홍보</i>홍보 채널<span class="n">' + PROMOS.length + '곳</span></span>'
       + '<span class="sub">파는 상품 없음 · 유입 전용</span></div>'
       + PROMOS.map(function(p){
           return '<div class="irow"><div class="inm">' + p.e + ' ' + esc(p.k) + '<i>홍보 채널</i></div>'
