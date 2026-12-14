@@ -1992,15 +1992,15 @@ var STAFF = {
     duty:'4대 사업 최종 의사결정·승인', work:'크몽 6건 · 카카오 이모티콘 승인 검토', prog:62, state:'work',
     kpis:[['크몽','6건 심사'],['리틀리','5종 공개'],['이모티콘','심사 대기']],
     presets:[
-      ['📊 4대 채널 브리핑','4대 채널(크몽·리틀리·인스타·카카오 이모티콘) 현황을 한 장으로 브리핑해 줘'],
-      ['👔 피클에게 일임','피클 본부장한테 이번 주 4대 채널 큰 업무 맡기고 팀별로 배분해서 진행하게 해 줘'],
+      ['📊 5대 채널 브리핑','5대 채널(크몽·리틀리·그로블·인스타·카카오 이모티콘) 현황을 한 장으로 브리핑해 줘'],
+      ['👔 피클에게 일임','피클 본부장한테 이번 주 5대 채널 큰 업무 맡기고 팀별로 배분해서 진행하게 해 줘'],
       ['✅ 승인 안건만','대표님 승인이 필요한 안건만 뽑아서 정리해 줘']] },
   pickle:{ name:'피클', short:'피클', title:'총괄 관리자 · COO', tag:'COO', floor:6,
     color:'#ef6a5b', look:{ hair:'short', hairColor:'#2b2f38', acc:'vest' },
-    duty:'부서 배분·일정·4대 채널 총괄', work:'4대 채널 업무 배분표 정리', prog:78, state:'work',
+    duty:'부서 배분·일정·5대 채널 총괄', work:'5대 채널 업무 배분표 정리', prog:78, state:'work',
     kpis:[['지휘','4개 팀'],['회의','16:30'],['보고','1장 취합']],
     presets:[
-      ['🗂 오늘 업무 배분','오늘 4대 채널 업무를 팀별로 나눠서 배분하고 진행 상황까지 챙겨 줘'],
+      ['🗂 오늘 업무 배분','오늘 5대 채널 업무를 팀별로 나눠서 배분하고 진행 상황까지 챙겨 줘'],
       ['🤝 올핸즈 회의','올핸즈 회의 열어서 임원 10명한테 이번 주 할 일 나눠 줘'],
       ['🧾 결과 취합','4개 팀 작업 결과를 한 장으로 취합해서 보고해 줘']] },
   muse:{ name:'메타 뮤즈', short:'뮤즈', title:'크리에이티브 디렉터 · CD', tag:'CD', floor:5,
@@ -2013,10 +2013,10 @@ var STAFF = {
       ['🖼 썸네일 2안','릴스 썸네일 A/B 2안 만들어 줘']] },
   gemini:{ name:'제미나이', short:'제미나이', title:'전략기획실장 · CSO', tag:'CSO', floor:6,
     color:'#7b61ff', look:{ hair:'short', hairColor:'#23263a', acc:'glasses' },
-    duty:'사업 전략·시장 데이터 검증', work:'4대 채널 전략 데이터 검증', prog:55, state:'work',
+    duty:'사업 전략·시장 데이터 검증', work:'5대 채널 전략 데이터 검증', prog:55, state:'work',
     kpis:[['검증','12항목'],['경쟁사','12곳'],['전략','1장']],
     presets:[
-      ['✨ 전략 검증','4대 채널 전략이랑 크몽 전자책 기획안 데이터로 검증해 줘'],
+      ['✨ 전략 검증','5대 채널 전략이랑 크몽 전자책 기획안 데이터로 검증해 줘'],
       ['📈 시장 데이터','카카오 이모티콘 시장 규모·경쟁작 데이터 정리해 줘'],
       ['🧭 대안 3개','지금 전략에서 빠진 위험과 대안 3개 짚어 줘']] },
   claude:{ name:'클로드', short:'클로드', title:'수석 카피·품질팀장 · QA', tag:'QA', floor:4,
@@ -2662,8 +2662,8 @@ var FLOORS = [
   done:[{ t:'임원실 전용 층 분리 완료' },{ t:'유튜브 영상 분석·방향 확정', who:'ceo' },{ t:'전 플랫폼 문구 통일' }],
   wait:['크몽 6건 (약 12-22)','카카오 심사 결과'],
   acts:[
-    ['⚡','4대 채널 브리핑','4대 채널 현황을 한 장으로 브리핑해 줘'],
-    ['👔','피클에게 일임','피클 본부장한테 이번 주 4대 채널 업무 배분해서 진행하게 해 줘'],
+    ['⚡','5대 채널 브리핑','5대 채널 현황을 한 장으로 브리핑해 줘'],
+    ['👔','피클에게 일임','피클 본부장한테 이번 주 5대 채널 업무 배분해서 진행하게 해 줘'],
     ['✅','승인 안건만','대표님 승인이 필요한 안건만 뽑아서 정리해 줘']],
   staff:['ceo','bang','grace'],
   mat:'wood',
@@ -2702,12 +2702,12 @@ var FLOORS = [
   rProps:[['sofa',2,81,8,8],['plant',94,72,3.5,15],['board',56,60,9,11],['coffee',24,50,7,10]] },
 { n:6, role:'총괄·전략', name:'총괄관리본부 · 전략회의실', en:'COO Office · Strategy Board', st:'배분·취합 중', ok:'info',
   acc:'#7b61ff', acc2:'#5538d6', wall:'#ece5ff', floorCol:'#d8d0f2', rug:'#d3c8fb',
-  goal:'부서 배분·지휘·취합 — 4대 채널을 하나의 흐름으로',
-  doing:[['👔','방미진·손은혜 인계 절차 정리','70%','pickle'],['📊','4대 채널 주간 실적 취합','62%','kpi']],
+  goal:'부서 배분·지휘·취합 — 5대 채널을 하나의 흐름으로',
+  doing:[['👔','방미진·손은혜 인계 절차 정리','70%','pickle'],['📊','5대 채널 주간 실적 취합','62%','kpi']],
   done:[{ t:'유튜브 영상 분석 전 직원 회의', who:'pickle' },{ t:'1소재→4포맷 배분표 확정', who:'planning' },{ t:'신규 직원 13명 릴레이 배포' }],
   wait:['회의록 자동 취합'],
   acts:[
-    ['👔','피클에게 일임','피클 본부장한테 오늘 4대 채널 큰 업무 통째로 맡기고 팀장들한테 나눠서 진행하게 해 줘'],
+    ['👔','피클에게 일임','피클 본부장한테 오늘 5대 채널 큰 업무 통째로 맡기고 팀장들한테 나눠서 진행하게 해 줘'],
     ['🗣','올핸즈 회의','올핸즈 회의 열어서 임원 10명한테 이번 주 할 일 나눠 줘'],
     ['🧾','결과 취합','4개 팀 작업 결과 한 번에 정리해 줘']],
   staff:['pickle','gemini','idea','planning','kpi','growth','season'],
@@ -2724,7 +2724,7 @@ var FLOORS = [
   rProps:[['table',34,77,15,11],['board',5,66,8,12],['rack',86,64,5,24],['plant',20,72,4,16],['coffee',8,76,8,12]] },
 { n:5, role:'콘텐츠', name:'인스타 · 블로그 · 유튜브 스튜디오', en:'Content Studio · Insta · Blog · YouTube', st:'게시·운영 중', ok:'info',
   acc:'#e8478f', acc2:'#b32a68', wall:'#ffe3ef', floorCol:'#eccfe0', rug:'#fbc0da',
-  goal:'릴스·카드뉴스·스레드로 4대 채널 유입 만들기',
+  goal:'릴스·카드뉴스·스레드로 5대 채널 유입 만들기',
   doing:[['🔁','1소재→4포맷 전환 운영','72%','viral'],['📈','트래픽 1시간 자동 집계 (리틀리 PV 105)','가동','viral'],['🎬','릴스·쇼츠 컷 편집','58%','shorts']],
   done:[{ t:'재고조사 내레이션 쇼츠 게시', who:'shorts' },{ t:'블로거 글 15편·서치콘솔 완료', who:'blog' },{ t:'리틀리·인스타·스레드 문구 통일', who:'viral' }],
   wait:['썸네일 문구 검수'],
@@ -2794,7 +2794,7 @@ var FLOORS = [
 { n:2, role:'리서치·정산', name:'트렌드 리서치 · 정산·법무실', en:'Trend Research · Settlement & Legal', st:'조사 중', ok:'info',
   acc:'#3f6fd8', acc2:'#23479e', wall:'#e3ebff', floorCol:'#cfdcf5', rug:'#c2d2f7',
   goal:'경쟁사·트렌드 조사와 수익 정산으로 판매 구조 점검',
-  doing:[['📈','4대 채널 매출 시뮬레이션','66%','quant'],['🧾','이번 달 정산·세무구간 검산','74%','tax'],['⚖️','카카오 심사 약관·저작권 검토','52%','legal']],
+  doing:[['📈','5대 채널 매출 시뮬레이션','66%','quant'],['🧾','이번 달 정산·세무구간 검산','74%','tax'],['⚖️','카카오 심사 약관·저작권 검토','52%','legal']],
   done:[{ t:'이모티콘 상위권 트렌드 조사', who:'hunter' },{ t:'웨딩플래너 상품 시장조사', who:'hunter' },{ t:'유튜브 "2달 1억" 팩트체크', who:'quant' }],
   wait:['정산 0원 · 입금 대기'],
   acts:[
@@ -2845,7 +2845,7 @@ FLOORS.forEach(function(f){ F[f.n] = f; });
    ============================================================ */
 var MEET = {
   room:'6층 전략회의실',
-  topic:'올핸즈 — 12월 2주 4대 채널 배분',
+  topic:'올핸즈 — 12월 2주 5대 채널 배분',
   at:'12-12 16:30', who:'임원 10명',
   sum:[
     '크몽 6건 심사 → 4층 클로드가 계속 관리, 승인은 약 12-22 예상',
@@ -2853,7 +2853,7 @@ var MEET = {
     '구매 문의·파일 재발송 → 1층 하나가 단일 창구로 전담'
   ],
   lines:[
-    ['pickle','이번 주는 4대 채널을 한 줄기로 묶습니다. 크몽·리틀리는 4층, 이모티콘은 3층, 유입은 5층입니다.'],
+    ['pickle','이번 주는 5대 채널을 한 줄기로 묶습니다. 크몽·리틀리는 4층, 이모티콘은 3층, 유입은 5층입니다.'],
     ['emoticon','「하트토끼의 하루」는 12-12에 제안서를 넣었고 심사 대기입니다. 2탄 8종은 이번 주 안에 컷 구성까지 끝내겠습니다.'],
     ['cs','리틀리 문의 3건, 재발송 2건 접수했습니다. 답변 문구는 4층 검수본을 쓰고 있습니다.'],
     ['gemini','이모티콘은 심사 통과 후 2주가 첫 매출 구간입니다. 그때 리틀리 굿즈와 같이 노출하는 편이 좋습니다.']
@@ -3827,7 +3827,7 @@ function wallDecor(G, f, mode){
   var BW = G.BW, wh = G.wallH, s = '', i, it;
   if (mode === 'band') {
     s += wallWindow(G, f, BW * 0.03, wh * 0.30, BW * 0.20, wh * 0.50);
-    s += wallBoard(G, f, BW * 0.36, wh * 0.26, BW * 0.30, wh * 0.56, '4대 채널 상황판');
+    s += wallBoard(G, f, BW * 0.36, wh * 0.26, BW * 0.30, wh * 0.56, '5대 채널 상황판');
     s += wallClock(G, BW * 0.795, wh * 0.70, wh * 0.115, f.acc);
     s += onWall(G, BW * 0.865, wh * 0.24, BW * 0.105, wh * 0.34, '#ffffff', 'ln', ' rx="1"');
     s += onWall(G, BW * 0.882, wh * 0.28, BW * 0.071, wh * 0.10, f.acc, '', ' rx="1"');
@@ -3849,7 +3849,7 @@ function wallDecor(G, f, mode){
     var X = BW * it.x, Z = wh * it.z, Wd = BW * it.w, Ht = wh * it.h;
     if (it.t === 'win') s += wallWindow(G, f, X, Z, Wd, Ht);
     else if (it.t === 'clock') s += wallClock(G, X + Wd / 2, Z + Ht / 2, Math.min(Wd, Ht) / 2, f.acc);
-    else if (it.t === 'board') s += wallBoard(G, f, X, Z, Wd, Ht, f.boardTitle || '4대 채널 상황판');
+    else if (it.t === 'board') s += wallBoard(G, f, X, Z, Wd, Ht, f.boardTitle || '5대 채널 상황판');
     else if (it.t === 'media') s += wallMedia(G, X, Z, Wd, Ht, it.tx || 'DAILYKIT', it.sub || 'WELCOME', f.acc);
     else if (it.t === 'neon') s += wallNeon(G, X, Z, Wd, Ht, it.tx || 'DAILYKIT', it.c || f.acc);
     else if (it.t === 'frames') s += wallFrames(G, X, Z, Wd, Ht, it.n || 3, f.acc);
@@ -5535,7 +5535,7 @@ var ICH = {
   littly:{ k:'리틀리', e:'🛍️', kn:'리틀리 스토어', sub:'litt.ly/agudwns779_ · 결제 즉시 자동발송' },
   kmong:{ k:'크몽', e:'📚', kn:'크몽', sub:'판매자 현장패스랩 · 승인 12-22 전후 예상' },
   global:{ k:'노션·글로벌', e:'🌍', kn:'노션·글로벌', sub:'DailyKit · 노션 마켓·Gumroad·Payhip 검토' },
-  groble:{ k:'그로블', e:'🛒', kn:'그로블', sub:'groble.im · 입점 준비' },
+  groble:{ k:'그로블', e:'🛒', kn:'그로블', sub:'groble.im · 무료 4.84% · 상품 8종 준비' },
   kakao:{ k:'카카오 이모티콘', e:'💬', kn:'카카오 이모티콘', sub:'이모티콘 스튜디오 · 심사 대기' }
 };
 var IST = { sale:{ t:'판매 중' }, review:{ t:'심사 대기' }, open:{ t:'공개 완료' }, prep:{ t:'준비 중' } };
@@ -5582,11 +5582,11 @@ var ITEMS = [
     fmt:'캔바 캐러셀 템플릿 12종', memo:'A와 구성 같아 한 건만 남길 예정' },
   { ch:'kmong', st:'review', no:'#910295', nm:'하트토끼 스티커 팩 12종', price:'9,000원~', p:'9,000원~',
     fmt:'PNG 12종 · A4 PDF', memo:'12-12 재제출 · 영업일 7일' },
-  { ch:'global', st:'open', nm:'DailyKit Subscription & Life Cashflow OS', price:'판매가 미정', p:'가격 미정',
-    fmt:'노션 템플릿 (영문 · DB 3개 · 샘플 17행)', memo:'9/14/19달러 후보 · 페이지 완성 · 웹에 게시 설정만 남음',
+  { ch:'global', st:'prep', nm:'구독·고정비·생활현금흐름 올인원 노션 템플릿 (Subscription & Life Cashflow OS)', sh:'구독·현금흐름 노션 템플릿 (Subscription & Life Cashflow OS)', price:'판매가 미정', p:'가격 미정',
+    fmt:'노션 템플릿 · 한·영 병기 (DB 3개 · 샘플 17행 · 한국어 가이드)', memo:'9/14/19달러 후보 · 제목 한·영 병기 · 웹에 게시만 남음',
     url:'https://app.notion.com/p/DailyKit-Subscription-Life-Cashflow-OS-4360867272c281e1b4f9f06588fbf9e8' },
-  { ch:'groble', st:'prep', nm:'그로블 입점 패키지 7종', price:'동일가', p:'동일가',
-    fmt:'상품설명 · 대표이미지 · 원본 파일 묶음', memo:'리틀리와 동일가 · 생활비컷·연차·만다라트·통장·볼따구·유통·물류', url:'https://groble.im' },
+  { ch:'groble', st:'prep', nm:'그로블 입점 상품 7종 + 노션 템플릿', price:'동일가', p:'동일가',
+    fmt:'상품설명 · 대표이미지 · 원본 파일 묶음 (상품명 한·영 병기)', memo:'리틀리와 동일가 · 생활비컷·연차·만다라트·통장·볼따구·유통·물류 + 노션 8번째', url:'https://groble.im' },
   { ch:'kakao', st:'review', nm:'하트토끼의 하루 이모티콘 1탄', price:'판매가 미정', p:'—',
     fmt:'이모티콘 24종 (360×360 투명 PNG)', memo:'제안 완료 · 심사 대기 · 2탄 시안 준비',
     url:'https://emoticonstudio.kakao.com' }
@@ -5612,17 +5612,17 @@ function renderItems(){
     var multi = g.chs.length > 1;
     var rows = list.map(function(x){
       return '<div class="ib-item"><i class="ib-dot ' + x.st + '" aria-hidden="true"></i>'
-        + '<span class="inm">' + esc(x.nm) + (multi ? '<i>' + esc(ICH[x.ch].k) + ' · ' + esc(IST[x.st].t) + '</i>' : '') + '</span>'
+        + '<span class="inm">' + esc(x.sh || x.nm) + (multi ? '<i>' + esc(ICH[x.ch].k) + ' · ' + esc(IST[x.st].t) + '</i>' : '') + '</span>'
         + '<span class="ipr">' + esc(x.p) + '</span></div>';
     }).join('');
     return '<div class="ib-col"><div class="ch"><span aria-hidden="true">' + esc(g.e) + '</span>'
       + '<span class="cn">' + esc(g.kn) + '</span><b>' + list.length + '</b></div>' + rows + '</div>';
   };
   el.innerHTML = '<h4><i class="dt"></i>아이템 현황판<span class="stamp">2026-12-14 기준 · ' + n + '건</span></h4>'
-    + '<div class="ib-stat">' + chip('sale') + chip('review') + chip('open') + chip('prep')
+    + '<div class="ib-stat">' + ['sale','review','open','prep'].filter(function(k){ return itStat()[k] > 0; }).map(chip).join('')
     + '<span class="ib-sc tot">전체 <b>' + n + '</b></span></div>'
     + '<div class="ib-cols">' + ITGROUPS.map(colOf).join('') + '</div>'
-    + '<div class="ib-foot"><span class="fnote">리틀리 ' + s.sale + '건은 지금 결제 가능 · 크몽 ' + itOf('kmong').length + '건은 승인 대기 · 지금까지 판매 0건·수익 0원 (12-14 집계)</span>'
+    + '<div class="ib-foot"><span class="fnote">리틀리 ' + s.sale + '건은 지금 결제 가능 · 크몽 ' + itOf('kmong').length + '건은 승인 대기 · 그로블 ' + itOf('groble').length + '건은 입점 준비 · 지금까지 판매 0건·수익 0원 (12-14 집계)</span>'
     + '<button class="ib-more" type="button" data-ipen="1">전체 ' + n + '건 표로 보기 ›</button></div>';
   var bn = $('btnItemsN'); if (bn) bn.textContent = n;
 }
