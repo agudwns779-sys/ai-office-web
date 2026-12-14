@@ -1433,6 +1433,85 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
   .chatp{ right:8px; left:8px; width:auto; bottom:calc(70px + env(safe-area-inset-bottom)); height:min(76vh, 640px); border-radius:16px; }
   .chatfab{ right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); height:46px; padding:0 15px; font-size:calc(14px*var(--s)); }
 }
+/* ============================================================
+   아이템 현황판 — 사업 상품·아이템 전체(채널·상태·가격·파일)
+   ============================================================ */
+.iboard{ background:#fffdf9; border:1.5px solid #ece0c8; border-radius:16px; padding:10px 11px 9px;
+  box-shadow:0 8px 20px -20px #7a5a2f88; }
+.iboard[hidden]{ display:none; }
+.iboard h4{ display:flex; align-items:center; gap:6px; font-size:calc(11.6px*var(--s)); font-weight:800; color:#5c4a31; margin-bottom:8px; }
+.iboard h4 .dt{ width:8px; height:8px; border-radius:50%; background:#12b184; box-shadow:0 0 0 3px #d6f2e6; flex:0 0 auto; }
+.iboard h4 .stamp{ margin-left:auto; font-size:calc(9.6px*var(--s)); color:#a3947c; font-weight:800; white-space:nowrap; }
+.ib-stat{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+.ib-sc{ display:inline-flex; align-items:center; gap:5px; height:23px; padding:0 9px; border-radius:99px;
+  border:1.5px solid #e6d8bd; background:#fff; font-size:calc(10.2px*var(--s)); font-weight:800; color:#6a5638; white-space:nowrap; }
+.ib-sc b{ font-family:var(--f-num); font-size:1.2em; font-weight:800; }
+.ib-sc.sale{ border-color:#a9dcbf; background:#eefaf3; color:#11764a; }
+.ib-sc.review{ border-color:#f0d29a; background:#fff8e9; color:#8a5a12; }
+.ib-sc.open{ border-color:#b6cdf0; background:#f1f6ff; color:#2a4f92; }
+.ib-sc.prep{ border-color:#dcd2e8; background:#f7f3fd; color:#5f4a80; }
+.ib-sc.tot{ border-color:#e0cfa8; background:#fbf5e7; color:#7a5418; }
+.ib-cols{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.ib-col{ min-width:0; background:#fbf7ef; border:1.5px solid #eee2cb; border-radius:12px; padding:8px 9px 7px;
+  display:flex; flex-direction:column; gap:5px; }
+.ib-col .ch{ display:flex; align-items:center; gap:5px; font-size:calc(10.8px*var(--s)); font-weight:800; color:#5c4a31; min-width:0; }
+.ib-col .ch .cn{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ib-col .ch b{ margin-left:auto; flex:0 0 auto; font-family:var(--f-num); font-size:calc(11.4px*var(--s)); color:#8a6b3c; }
+.ib-item{ display:flex; align-items:flex-start; gap:5px; font-size:calc(10.4px*var(--s)); color:#3f3222; line-height:1.32;
+  border-top:1px dashed #eaddc4; padding-top:4px; min-width:0; }
+.ib-item:first-of-type{ border-top:0; padding-top:0; }
+.ib-item .inm{ min-width:0; flex:1; font-weight:800; overflow-wrap:anywhere; }
+.ib-item .inm i{ display:block; font-style:normal; font-size:calc(9.2px*var(--s)); font-weight:800; color:#8a795e; }
+.ib-item .ipr{ flex:0 0 auto; font-family:var(--f-num); font-size:calc(10px*var(--s)); font-weight:800; color:#b3690a; white-space:nowrap; padding-top:1px; }
+.ib-dot{ width:7px; height:7px; border-radius:50%; flex:0 0 auto; margin-top:5px; background:#b9c6d8; }
+.ib-dot.sale{ background:#12b184; }
+.ib-dot.review{ background:#f2a01d; }
+.ib-dot.open{ background:#3f6fd8; }
+.ib-dot.prep{ background:#8a6bc0; }
+.ib-foot{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; padding-top:7px; border-top:1.5px solid #efe4cd; }
+.ib-foot .fnote{ min-width:0; flex:1; font-size:calc(10px*var(--s)); color:#8a795e; font-weight:800; line-height:1.35; }
+.ib-more{ flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 12px; border-radius:99px;
+  background:linear-gradient(180deg,#ffd88a,#f2a01d); border:1.5px solid #dd9020; color:#3d2a06;
+  font-size:calc(10.8px*var(--s)); font-weight:800; box-shadow:0 4px 10px -8px #7a5a20aa; }
+.ib-more:hover{ background:linear-gradient(180deg,#ffdf9f,#f7ae33); }
+.hbtn-n{ display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:17px; padding:0 5px;
+  border-radius:99px; background:#f2a01d; color:#3d2a06; font-family:var(--f-num); font-size:calc(10.2px*var(--s)); font-weight:800; }
+@media (max-width:939px){ .ib-cols{ grid-template-columns:1fr; } .ib-foot .ib-more{ order:-1; } }
+/* 아이템 현황판 모달 */
+.ibox-card{ width:min(1080px,100%); max-height:min(90vh,940px); }
+.ib-tabs{ display:flex; align-items:center; gap:5px; padding:9px 11px; overflow-x:auto; scrollbar-width:none;
+  background:#fff; border-bottom:2px solid #e1eaf5; }
+.ib-tabs::-webkit-scrollbar{ display:none; }
+.ib-tabs .tb-sp{ flex:1 0 8px; }
+@media (min-width:940px){ .ib-tabs{ flex-wrap:wrap; row-gap:5px; } .ib-tabs .tb-sp{ display:none; } }
+.ibody{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 11px 12px;
+  display:flex; flex-direction:column; gap:12px; background:#f7fafd; }
+.igrp{ min-width:0; }
+.igrp .igh{ display:flex; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap; }
+.igrp .igh .gn{ font-size:calc(12px*var(--s)); font-weight:800; color:#16233a; }
+.igrp .igh .gn .n{ font-family:var(--f-num); margin-left:4px; color:#b3690a; }
+.igrp .igh .sub{ margin-left:auto; font-size:calc(9.8px*var(--s)); color:#8497b1; font-weight:800; }
+.irow{ display:grid; grid-template-areas:"nm pr fm st lk";
+  grid-template-columns:minmax(0,1.4fr) 120px minmax(0,1.4fr) 82px 84px; gap:8px; align-items:center;
+  padding:7px 9px; background:#fff; border:1.5px solid #e2ebf6; border-radius:11px; margin-bottom:6px; min-width:0; }
+.irow .inm{ grid-area:nm; min-width:0; font-size:calc(11.6px*var(--s)); font-weight:800; color:#16233a; line-height:1.3; overflow-wrap:anywhere; }
+.irow .inm i{ display:block; font-style:normal; font-size:calc(9.4px*var(--s)); font-weight:800; color:#8497b1; }
+.irow .ipr{ grid-area:pr; font-family:var(--f-num); font-size:calc(11.2px*var(--s)); font-weight:800; color:#b3690a; line-height:1.3; overflow-wrap:anywhere; }
+.irow .ifm{ grid-area:fm; min-width:0; font-size:calc(10.4px*var(--s)); color:#5d7191; line-height:1.35; overflow-wrap:anywhere; }
+.irow .ist{ grid-area:st; display:flex; justify-content:flex-start; }
+.irow .ilk{ grid-area:lk; display:flex; justify-content:flex-end; }
+.ib-tag{ display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:99px; border:1.5px solid;
+  font-size:calc(9.8px*var(--s)); font-weight:800; white-space:nowrap; }
+.ib-tag.sale{ border-color:#a9dcbf; background:#eefaf3; color:#11764a; }
+.ib-tag.review{ border-color:#f0d29a; background:#fff8e9; color:#8a5a12; }
+.ib-tag.open{ border-color:#b6cdf0; background:#f1f6ff; color:#2a4f92; }
+.ib-tag.prep{ border-color:#dcd2e8; background:#f7f3fd; color:#5f4a80; }
+@media (max-width:760px){
+  .irow{ grid-template-areas:"nm nm" "pr st" "fm lk"; grid-template-columns:minmax(0,1fr) auto; row-gap:4px; }
+  .irow .ist{ justify-content:flex-end; }
+  .irow .ilk{ justify-content:flex-end; align-self:end; }
+  .ib-tabs .tb{ height:28px; }
+}
 </style>
 </head>
 <body>
@@ -1478,6 +1557,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
         <button class="hbtn hkey" id="btnApiKey" title="내 API 키 설정 · 릴레이 호출 헤더"><span aria-hidden="true">🔑</span><span>API 키</span></button>
       </div>
       <button class="hbtn hbox" id="btnBox" title="지금까지 만든 결과물 보관함"><span aria-hidden="true">📦</span><span>보관함</span></button>
+      <button class="hbtn hbox" id="btnItems" title="우리가 만들고 파는 아이템 전체 현황판 (채널·상태·가격·파일)"><span aria-hidden="true">🗂️</span><span>아이템</span><b class="hbtn-n" id="btnItemsN">19</b></button>
     </div>
   </header>
 
@@ -1496,6 +1576,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       </div>
       <div class="stat2" id="stat2"></div>
       <div class="traffic" id="traffic"></div>
+      <section class="iboard" id="iboard" aria-label="아이템 현황판"></section>
       <div class="pans" id="pans">
         <div class="dk-body" id="dkBody"></div>
         <div class="dk-foot" id="dkFoot"></div>
@@ -1869,6 +1950,19 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       <p class="box-empty" id="boxEmpty" hidden>이 조건에는 아직 결과물이 없습니다.</p>
     </div>
     <div class="box-foot"><span>파일은 GitHub Pages(<b>agudwns779-sys.github.io/ai-office-web</b>)에서 바로 열립니다 · 폰에서는 브라우저로 열려요</span></div>
+  </div>
+</div>
+
+<div class="box" id="ibox" hidden>
+  <div class="box-card ibox-card" role="dialog" aria-label="아이템 현황판">
+    <div class="box-head">
+      <span class="box-em">🗂️</span>
+      <div class="box-tt"><b>아이템 현황판</b><i>데일리킷이 만들고 파는 상품·아이템 전체 <b id="itTotal">19</b>건 · 채널 5곳 · 기준 2026-12-14</i></div>
+      <button class="box-x" id="itX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="ib-tabs" id="itTabs"></div>
+    <div class="ibody" id="itBody"></div>
+    <div class="box-foot"><span>상태는 <b>판매 중 · 심사 대기 · 공개 완료 · 준비 중</b> 네 가지로만 적습니다 · 가격은 기본가 / 상위 옵션 기준 · 링크는 실제 열리는 주소만</span></div>
   </div>
 </div>
 
@@ -5166,6 +5260,11 @@ function bindGlobal(){
     if (t.id === 'mClose') { closeMeet(); return; }
     if (t.id === 'modal') { closeMeet(); return; }
     if (t.closest && t.closest('#btnBox, #boxFab')) { openBox({}); return; }
+    if (t.closest && t.closest('#btnItems, [data-ipen]')) { openItems(); return; }
+    if (t.closest && t.closest('#itX')) { closeItems(); return; }
+    if (t.id === 'ibox') { closeItems(); return; }
+    var ic = t.closest ? t.closest('[data-icat]') : null;
+    if (ic) { itState.cat = ic.getAttribute('data-icat'); renderItemsModal(); return; }
     if (t.closest && t.closest('#btnOperator')) { setOperator(state.op === 'ceo' ? 'bang' : state.op === 'bang' ? 'grace' : 'ceo'); return; }
     if (t.closest && t.closest('#btnShare')) { shareOffice(); return; }
     if (t.closest && t.closest('#btnApiKey')) { openKeyModal(true); return; }
@@ -5196,7 +5295,7 @@ function bindGlobal(){
     if (e.target && e.target.id === 'cpInput'){ var pl = $('cpPlink'); if (pl){ var v = e.target.value.trim(); pl.setAttribute('href', 'prompt:' + promptText(chatTarget(), v || '사옥 전체 현황 알려줘')); } }
   });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape') { closeMeet(); closeBox(); openKeyModal(false); openLinkModal(false); if ($('chatp') && !$('chatp').hidden) openChat(false); }
+    if (e.key === 'Escape') { closeMeet(); closeBox(); closeItems(); openKeyModal(false); openLinkModal(false); if ($('chatp') && !$('chatp').hidden) openChat(false); }
     if (e.target && e.target.id === 'cpTo') return;
     if (e.target && /^(cmd|mon|floor|agent|cp)Input$/.test(e.target.id)){
       if (e.key === 'Enter' && !e.shiftKey){
@@ -5424,9 +5523,148 @@ function renderV2(){
   renderRail();
   renderTop();
   renderTraffic();
+  renderItems();
   if (state.view === 'floor') renderStat(F[state.floor]);
   else renderStatAll();
 }
+
+/* ============================================================
+   12-0. 아이템 현황판 — 채널 · 상태 · 가격 · 받는 파일
+   ============================================================ */
+var ICH = {
+  littly:{ k:'리틀리', e:'🛍️', kn:'리틀리 스토어', sub:'litt.ly/agudwns779_ · 결제 즉시 자동발송' },
+  kmong:{ k:'크몽', e:'📚', kn:'크몽', sub:'판매자 현장패스랩 · 승인 12-22 전후 예상' },
+  global:{ k:'노션·글로벌', e:'🌍', kn:'노션·글로벌', sub:'DailyKit · 노션 마켓·Gumroad·Payhip 검토' },
+  groble:{ k:'그로블', e:'🛒', kn:'그로블', sub:'groble.im · 입점 준비' },
+  kakao:{ k:'카카오 이모티콘', e:'💬', kn:'카카오 이모티콘', sub:'이모티콘 스튜디오 · 심사 대기' }
+};
+var IST = { sale:{ t:'판매 중' }, review:{ t:'심사 대기' }, open:{ t:'공개 완료' }, prep:{ t:'준비 중' } };
+var ITEMS = [
+  { ch:'littly', st:'sale', nm:'10초 생활비 컷 계산기', price:'3,900 / 7,900원', p:'3,900원~',
+    fmt:'HTML 계산기 · 체크리스트 PDF 2쪽 (풀패키지 엑셀 3시트)', auto:'자동발송', memo:'스토어 1위 · 12-13 공개',
+    url:'https://litt.ly/agudwns779_/sale/q8AoBJ1' },
+  { ch:'littly', st:'sale', nm:'2027 연차 꿀조합 플래너', price:'3,900 / 5,900원', p:'3,900원~',
+    fmt:'HTML 계산기 · 인쇄 계획표 A4 1장 · 가이드 PDF 4쪽', auto:'자동발송', memo:'12-14 공개',
+    url:'https://litt.ly/agudwns779_/sale/wToMgY8' },
+  { ch:'littly', st:'sale', nm:'볼따구의 회사생활 스티커 32종', price:'5,900 / 9,900원', p:'5,900원~',
+    fmt:'PNG 32종 (512×512 투명) · 한눈에 보기 시트', auto:'자동발송', memo:'기본 16종 / 풀팩 32종',
+    url:'https://litt.ly/agudwns779_/sale/S6fE3cM' },
+  { ch:'littly', st:'sale', nm:'하트토끼 스티커 팩 12종', price:'9,000 ~ 25,000원', p:'9,000원~',
+    fmt:'PNG 시트 2장 · A4 PDF 1개', auto:'자동발송', memo:'3옵션 — 기본 / 스티커+포스터·가이드 / 맞춤 문구',
+    url:'https://litt.ly/agudwns779_/sale/Y1sYKly' },
+  { ch:'littly', st:'sale', nm:'하트토끼 2027 만다라트 대시보드', price:'9,900 / 16,900원', p:'9,900원~',
+    fmt:'엑셀 9시트 · 인쇄팩 PDF 12쪽 · 가이드 PDF 4쪽', auto:'자동발송', memo:'프로필 상단 노출 여부 결정 대기',
+    url:'https://litt.ly/agudwns779_/sale/tCWaOd6' },
+  { ch:'littly', st:'sale', nm:'2027 가계부 엑셀 자동계산', price:'9,900 / 14,900원', p:'9,900원~',
+    fmt:'엑셀 7시트 · 월별·연간 자동 집계', auto:'자동발송', memo:'DELUXE는 통장 쪼개기 배분표 포함',
+    url:'https://litt.ly/agudwns779_/sale/WsiELp8' },
+  { ch:'littly', st:'sale', nm:'하트토끼 2027 탁상달력', price:'7,900 / 11,900원', p:'7,900원~',
+    fmt:'PDF 14쪽 (A4 가로)', auto:'자동발송', memo:'음력·24절기·공휴일 표시',
+    url:'https://litt.ly/agudwns779_/sale/iZNREUz' },
+  { ch:'littly', st:'sale', nm:'텍티컬 2027 탁상달력', price:'7,900 / 11,900원', p:'7,900원~',
+    fmt:'PDF 14쪽 · DELUXE 배경화면 PNG 3종', auto:'자동발송', memo:'블랙·옐로우 밀리터리',
+    url:'https://litt.ly/agudwns779_/sale/lTaJ0BC' },
+  { ch:'littly', st:'sale', nm:'디지털명함 템플릿 PPT 12종', price:'12,900 / 19,900원', p:'12,900원~',
+    fmt:'PPT 24장 (앞·뒤 12쌍) · 가이드 PDF 4쪽', auto:'자동발송', memo:'DELUXE는 PNG 미리보기 24장',
+    url:'https://litt.ly/agudwns779_/sale/k8Gdxls' },
+  { ch:'littly', st:'sale', nm:'2.2% 통장 프리랜서 정산', price:'9,900 / 16,900원', p:'9,900원~',
+    fmt:'HTML 계산기 · 가이드 PDF 4쪽 · 풀팩 엑셀 6시트', auto:'자동발송', memo:'2027 원천징수 3.3→2.2%',
+    url:'https://litt.ly/agudwns779_/sale/fVw5zo0' },
+  { ch:'kmong', st:'review', no:'#906953', nm:'2027 유통관리사 2급 핵심 PDF+웹학습지', price:'19,000원', p:'19,000원',
+    fmt:'PDF 62쪽 · 학습웹 301KB · 맛보기 8쪽', memo:'12-10 제출' },
+  { ch:'kmong', st:'review', no:'#907118', nm:'2027 물류관리사 단기합격 PDF+웹학습지', price:'29,000원', p:'29,000원',
+    fmt:'PDF 92쪽 · 웹학습지 151KB', memo:'승인 후 21,900원 인하 예정' },
+  { ch:'kmong', st:'review', no:'#907815', nm:'창고·재고·입출고 관리 엑셀 패키지', price:'19,000원~', p:'19,000원~',
+    fmt:'엑셀 10+13시트 · 계산기 HTML · PDF 36쪽', memo:'12-11 16:56 제출 (전자책)' },
+  { ch:'kmong', st:'review', no:'#908601', nm:'인스타 캐러셀 템플릿 12종 (A)', price:'25,000원~', p:'25,000원~',
+    fmt:'캔바 캐러셀 템플릿 12종', memo:'뮤즈 협업 · B와 중복 정리 예정' },
+  { ch:'kmong', st:'review', no:'#908602', nm:'인스타 캐러셀 템플릿 12종 (B)', price:'25,000원~', p:'25,000원~',
+    fmt:'캔바 캐러셀 템플릿 12종', memo:'A와 구성 같아 한 건만 남길 예정' },
+  { ch:'kmong', st:'review', no:'#910295', nm:'하트토끼 스티커 팩 12종', price:'9,000원~', p:'9,000원~',
+    fmt:'PNG 12종 · A4 PDF', memo:'12-12 재제출 · 영업일 7일' },
+  { ch:'global', st:'open', nm:'DailyKit Subscription & Life Cashflow OS', price:'판매가 미정', p:'가격 미정',
+    fmt:'노션 템플릿 (영문 · DB 3개 · 샘플 17행)', memo:'9/14/19달러 후보 · 페이지 완성 · 웹에 게시 설정만 남음',
+    url:'https://app.notion.com/p/DailyKit-Subscription-Life-Cashflow-OS-4360867272c281e1b4f9f06588fbf9e8' },
+  { ch:'groble', st:'prep', nm:'그로블 입점 패키지 7종', price:'동일가', p:'동일가',
+    fmt:'상품설명 · 대표이미지 · 원본 파일 묶음', memo:'리틀리와 동일가 · 생활비컷·연차·만다라트·통장·볼따구·유통·물류', url:'https://groble.im' },
+  { ch:'kakao', st:'review', nm:'하트토끼의 하루 이모티콘 1탄', price:'판매가 미정', p:'—',
+    fmt:'이모티콘 24종 (360×360 투명 PNG)', memo:'제안 완료 · 심사 대기 · 2탄 시안 준비',
+    url:'https://emoticonstudio.kakao.com' }
+];
+var ITGROUPS = [
+  { key:'littly', chs:['littly'], e:'🛍️', kn:'리틀리 스토어', title:'🛍️ 리틀리 스토어', sub:'공개 판매 중 · 결제 즉시 자동발송' },
+  { key:'kmong', chs:['kmong'], e:'📚', kn:'크몽', title:'📚 크몽', sub:'판매자 현장패스랩 · 승인은 12-22 전후 예상' },
+  { key:'ext', chs:['global','groble','kakao'], e:'🌍', kn:'확장 채널', title:'🌍 확장 채널', sub:'노션·글로벌 · 그로블 · 카카오 이모티콘' }
+];
+function itOf(ch){ return ITEMS.filter(function(x){ return x.ch === ch; }); }
+function itStat(){
+  var s = { sale:0, review:0, open:0, prep:0 };
+  ITEMS.forEach(function(x){ if (s[x.st] !== undefined) s[x.st]++; });
+  return s;
+}
+function renderItems(){
+  var el = $('iboard'); if (!el) return;
+  var s = itStat(), n = ITEMS.length;
+  var chip = function(k){ return '<span class="ib-sc ' + k + '">' + IST[k].t + ' <b>' + s[k] + '</b></span>'; };
+  var colOf = function(g){
+    var list = [];
+    g.chs.forEach(function(c){ itOf(c).forEach(function(x){ list.push(x); }); });
+    var multi = g.chs.length > 1;
+    var rows = list.map(function(x){
+      return '<div class="ib-item"><i class="ib-dot ' + x.st + '" aria-hidden="true"></i>'
+        + '<span class="inm">' + esc(x.nm) + (multi ? '<i>' + esc(ICH[x.ch].k) + ' · ' + esc(IST[x.st].t) + '</i>' : '') + '</span>'
+        + '<span class="ipr">' + esc(x.p) + '</span></div>';
+    }).join('');
+    return '<div class="ib-col"><div class="ch"><span aria-hidden="true">' + esc(g.e) + '</span>'
+      + '<span class="cn">' + esc(g.kn) + '</span><b>' + list.length + '</b></div>' + rows + '</div>';
+  };
+  el.innerHTML = '<h4><i class="dt"></i>아이템 현황판<span class="stamp">2026-12-14 기준 · ' + n + '건</span></h4>'
+    + '<div class="ib-stat">' + chip('sale') + chip('review') + chip('open') + chip('prep')
+    + '<span class="ib-sc tot">전체 <b>' + n + '</b></span></div>'
+    + '<div class="ib-cols">' + ITGROUPS.map(colOf).join('') + '</div>'
+    + '<div class="ib-foot"><span class="fnote">리틀리 ' + s.sale + '건은 지금 결제 가능 · 크몽 ' + itOf('kmong').length + '건은 승인 대기 · 지금까지 판매 0건·수익 0원 (12-14 집계)</span>'
+    + '<button class="ib-more" type="button" data-ipen="1">전체 ' + n + '건 표로 보기 ›</button></div>';
+  var bn = $('btnItemsN'); if (bn) bn.textContent = n;
+}
+var itState = { cat:'all' };
+function renderItemsModal(){
+  var tabs = $('itTabs'), body = $('itBody'); if (!tabs || !body) return;
+  var ext = ITEMS.length - itOf('littly').length - itOf('kmong').length;
+  var tabsDef = [['all', '전체', ITEMS.length], ['littly', '🛍️ 리틀리', itOf('littly').length],
+    ['kmong', '📚 크몽', itOf('kmong').length], ['ext', '🌍 확장 채널', ext]];
+  tabs.innerHTML = tabsDef.map(function(t){
+    return '<button class="tb' + (itState.cat === t[0] ? ' on' : '') + '" type="button" data-icat="' + t[0] + '">'
+      + esc(t[1]) + ' <b>' + t[2] + '</b></button>';
+  }).join('') + '<span class="tb-sp" aria-hidden="true"></span>';
+  var groups = ITGROUPS.filter(function(g){ return itState.cat === 'all' || g.key === itState.cat; });
+  body.innerHTML = groups.map(function(g){
+    var list = [];
+    g.chs.forEach(function(c){ itOf(c).forEach(function(x){ list.push(x); }); });
+    var rows = list.map(function(x){
+      var meta = [];
+      if (x.no) meta.push(x.no);
+      if (x.auto) meta.push(x.auto);
+      if (x.memo) meta.push(x.memo);
+      return '<div class="irow">'
+        + '<div class="inm">' + esc(x.nm) + '<i>' + esc(ICH[x.ch].k) + (meta.length ? ' · ' + esc(meta.join(' · ')) : '') + '</i></div>'
+        + '<div class="ipr">' + esc(x.price) + '</div>'
+        + '<div class="ifm">' + esc(x.fmt) + '</div>'
+        + '<div class="ist"><span class="ib-tag ' + x.st + '">' + esc(IST[x.st].t) + '</span></div>'
+        + '<div class="ilk">' + (x.url ? '<a class="lk" href="' + esc(x.url) + '" target="_blank" rel="noopener">열기 ›</a>' : '') + '</div>'
+        + '</div>';
+    }).join('');
+    return '<div class="igrp"><div class="igh"><span class="gn">' + esc(g.title) + '<span class="n">' + list.length + '건</span></span>'
+      + '<span class="sub">' + esc(g.sub) + '</span></div>' + rows + '</div>';
+  }).join('');
+  var tt = $('itTotal'); if (tt) tt.textContent = ITEMS.length;
+}
+function openItems(cat){
+  if (cat) itState.cat = cat;
+  renderItemsModal();
+  $('ibox').hidden = false;
+  var b = $('itBody'); if (b) b.scrollTop = 0;
+}
+function closeItems(){ var m = $('ibox'); if (m) m.hidden = true; }
 
 /* ============================================================
    12-1. 결과물 보관함
@@ -5506,6 +5744,7 @@ function boot(){
   setTimeout(function(){ window.scrollTo(0, 0); }, 120);
   if (EMBED) { try { parent.postMessage({ type:'office:hello' }, '*'); } catch(e){} }
   if (location.search.indexOf('box') >= 0) setTimeout(function(){ openBox({}); }, 350);
+  if (location.search.indexOf('items') >= 0) setTimeout(function(){ openItems(); }, 350);
   if (window.matchMedia('(max-width:939px)').matches) { /* 시트는 접힌 채로 시작 */ }
 }
 boot();
