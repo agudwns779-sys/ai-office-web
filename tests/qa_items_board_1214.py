@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""아이템 현황판 검수 (2026-12-14 갱신판) — 판매 채널 5곳 · 아이템 34건 기준.
+"""아이템 현황판 검수 (2026-12-14 갱신판) — 판매 채널 5곳 · 아이템 40건 기준.
 
 검사:
  1) 콘솔 오류 0 / 페이지 오류 0
  2) 문서 가로 넘침 0
- 3) 대시보드 패널: 채널 칸 5개 · 아이템 34개 · 가로 넘침 0 · 이름/가격 글자 잘림 0
- 4) 모달: 열림 · 38행(판매 34 + 홍보 4) · 탭 6개 · 그룹 6개 · 가로 넘침 0 · 세로 스크롤 · 마지막 행 도달
- 5) 탭 전환: 리틀리 15행 · 그로블 11행
+ 3) 대시보드 패널: 채널 칸 5개 · 아이템 40개 · 가로 넘침 0 · 이름/가격 글자 잘림 0
+ 4) 모달: 열림 · 44행(판매 40 + 홍보 4) · 탭 6개 · 그룹 6개 · 가로 넘침 0 · 세로 스크롤 · 마지막 행 도달
+ 5) 탭 전환: 리틀리 18행 · 그로블 14행
  6) 스크린샷 저장(패널·모달 상단/하단·탭별)
 """
 from __future__ import annotations
@@ -21,9 +21,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path("/workspace/downloads/ai-office-web")
-EXPECT_ITEMS = 34
-EXPECT_LITTLY = 15
-EXPECT_GROBLE = 11
+EXPECT_ITEMS = 40
+EXPECT_LITTLY = 18
+EXPECT_GROBLE = 14
 
 
 class Quiet(SimpleHTTPRequestHandler):
