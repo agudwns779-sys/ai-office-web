@@ -67,14 +67,24 @@ def run(p, base, tag, width, height, mobile):
           let overlap = 0;
           for (let i = 1; i < seats.length; i++) if (seats[i].x < seats[i-1].x + seats[i-1].w - 1) overlap++;
           const tk = el ? el.querySelector('.tk') : null;
+          const badges = [...room.querySelectorAll('.char .badge')].map(n => {
+            const r = n.getBoundingClientRect(); return {x: r.x, r: r.right, w: r.width, y: Math.round(r.y / 6)};
+          });
+          // 같은 높이(줄)에 있는 뱃지만 서로 겹치면 안 된다 — 홀·짝 줄은 일부러 어긋나 있다.
+          let bOverlap = 0;
+          for (const row of [...new Set(badges.map(b => b.y))]) {
+            const line = badges.filter(b => b.y === row).sort((p, q) => p.x - q.x);
+            for (let i = 1; i < line.length; i++) if (line[i].x < line[i-1].r - 2) bOverlap++;
+          }
           return {
             found: !!el,
             aria: el ? el.getAttribute('aria-label') : '',
-            badge: el ? el.querySelector('.badge').innerText : '',
-            tok: tk ? tk.innerText : '',
+            badge: el ? (el.querySelector('.badge').textContent || '') : '',
+            tok: tk ? (tk.textContent || '') : '',
             bar: tk ? !!tk.querySelector('.tb i') : false,
             count: seats.length,
             overlap,
+            bOverlap,
             ids: seats.map(s => s.id),
             roomOver: room.scrollWidth - room.clientWidth
           };
@@ -84,10 +94,14 @@ def run(p, base, tag, width, height, mobile):
     chk(f5["found"], f"[{tag}] 5층 전환 카피라이터 좌석 렌더", str(f5.get("ids")))
     chk("전환 카피라이터" in f5["aria"] and "COPY" in f5["aria"], f"[{tag}] 5층 좌석 aria(직책)", f5["aria"])
     chk("카피" in f5["badge"], f"[{tag}] 5층 좌석 뱃지(짧은 이름)", f5["badge"])
-    chk("그로" in f5["tok"] and "⚡" in f5["tok"], f"[{tag}] 5층 엔진 뱃지(⚡ 그로)", f5["tok"])
+    if tag == "pc":
+        chk("그로" in f5["tok"] and "⚡" in f5["tok"], f"[{tag}] 5층 엔진 뱃지(⚡ 그로)", f5["tok"])
+    else:
+        chk("⚡" in f5["tok"], f"[{tag}] 5층 엔진 아이콘(⚡ · 글씨는 상세 창)", f5["tok"])
     chk(f5["bar"], f"[{tag}] 5층 토큰바", f5["tok"])
     chk(f5["count"] == 7, f"[{tag}] 5층 좌석 7석(신입 포함)", str(f5["count"]))
     chk(f5["overlap"] == 0, f"[{tag}] 5층 좌석 겹침 0", str(f5["overlap"]))
+    chk(f5["bOverlap"] == 0, f"[{tag}] 5층 이름 뱃지 겹침 0", f"겹친 뱃지 {f5['bOverlap']}쌍")
     chk(f5["roomOver"] <= 2, f"[{tag}] 5층 방 가로 넘침 없음", str(f5["roomOver"]))
     pg.screenshot(path=str(OUT / f"floor5_{tag}.png"))
     pg.evaluate("""(a) => {const el = [...document.querySelectorAll('.char[data-agent="'+a+'"]')].find(n => n.offsetParent !== null); if (el) el.click();}""", "copy")
@@ -105,10 +119,14 @@ def run(p, base, tag, width, height, mobile):
     chk(f2["found"], f"[{tag}] 2층 퍼널·이탈 분석가 좌석 렌더", str(f2.get("ids")))
     chk("퍼널·이탈 분석가" in f2["aria"] and "CRO" in f2["aria"], f"[{tag}] 2층 좌석 aria(직책)", f2["aria"])
     chk("퍼널" in f2["badge"], f"[{tag}] 2층 좌석 뱃지(짧은 이름)", f2["badge"])
-    chk("재미" in f2["tok"] and "✨" in f2["tok"], f"[{tag}] 2층 엔진 뱃지(✨ 재미)", f2["tok"])
+    if tag == "pc":
+        chk("재미" in f2["tok"] and "✨" in f2["tok"], f"[{tag}] 2층 엔진 뱃지(✨ 재미)", f2["tok"])
+    else:
+        chk("✨" in f2["tok"], f"[{tag}] 2층 엔진 아이콘(✨ · 글씨는 상세 창)", f2["tok"])
     chk(f2["bar"], f"[{tag}] 2층 토큰바", f2["tok"])
     chk(f2["count"] == 7, f"[{tag}] 2층 좌석 7석(신입 포함)", str(f2["count"]))
     chk(f2["overlap"] == 0, f"[{tag}] 2층 좌석 겹침 0", str(f2["overlap"]))
+    chk(f2["bOverlap"] == 0, f"[{tag}] 2층 이름 뱃지 겹침 0", f"겹친 뱃지 {f2['bOverlap']}쌍")
     chk(f2["roomOver"] <= 2, f"[{tag}] 2층 방 가로 넘침 없음", str(f2["roomOver"]))
     pg.screenshot(path=str(OUT / f"floor2_{tag}.png"))
     pg.evaluate("""(a) => {const el = [...document.querySelectorAll('.char[data-agent="'+a+'"]')].find(n => n.offsetParent !== null); if (el) el.click();}""", "funnel")

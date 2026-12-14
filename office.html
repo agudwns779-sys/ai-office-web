@@ -247,6 +247,25 @@ html[data-scene="night"] .skyband .sun{ background:radial-gradient(circle at 38%
 .char .badge b{ font-weight:800; }
 .char .badge i{ font-style:normal; font-size:.85em; color:var(--muted); font-weight:700; }
 .char .badge{ flex-direction:column; gap:0; padding:0 6px; line-height:1.35; border-radius:8px; }
+/* 7석 층(2·5·6층) — 좌석 간격이 좁아 뱃지가 옆 좌석을 덮지 않게 글씨·토큰바를 줄인다. */
+.room[data-seats="7"] .char .badge{ font-size:calc(11px * var(--s)); padding:0 4px; }
+/* 폰(≤560px) 7석 층 — 좌석 간격이 34px 남짓이라 이름·엔진 아이콘만 남기고 태그·퍼센트 글씨는 접는다(상세 창에서 다 보인다). */
+@media (max-width: 560px){
+  /* 좌석 간격 34px — 이름 뱃지 폭을 그 안에 맞춘다(8.6px·여백 2px). 자세한 직책·엔진·토큰은 좌석을 눌러 연 업무 보드에 다 나온다. */
+  .room[data-seats="7"] .char .badge{ font-size:calc(8.6px * var(--s)); padding:0 2px; gap:0; letter-spacing:-.02em; }
+  .room[data-seats="7"] .char .badge .r1 i,
+  .room[data-seats="7"] .char .badge .tk em,
+  .room[data-seats="7"] .char .badge .r2 b{ display:none; }
+  .room[data-seats="7"] .char .badge .tk{ gap:1px; }
+  .room[data-seats="7"] .char .badge .tk .tb{ width:9px; min-width:9px; }
+  .room[data-seats="7"] .char .bubble{ max-width:120px; font-size:calc(9.5px * var(--s)); }
+}
+.room[data-seats="7"] .char .badge .r1{ gap:2px; }
+.room[data-seats="7"] .char .badge .tk{ gap:1px; }
+.room[data-seats="7"] .char .badge .tk em{ font-size:.72em; }
+.room[data-seats="7"] .char .badge .tk .tb{ width:10px; min-width:10px; height:3px; }
+.room[data-seats="7"] .char .badge .r2 b{ font-size:.8em; }
+.room[data-seats="7"] .char .bubble{ max-width:132px; font-size:calc(11px * var(--s)); }
 .char .badge .r1{ display:flex; align-items:center; gap:3px; }
 .char .badge .r2{ display:flex; align-items:center; }
 .char .badge .r2 .tk{ margin-left:0; padding-left:0; border-left:0; }
@@ -4203,6 +4222,8 @@ function renderRoom(n){
     + '<div class="signplate"><span class="no">' + pad(f.n) + '</span><div class="tx"><b>' + esc(f.name) + '</b><i>' + esc(f.en) + '</i></div></div>'
     + '<div class="roombtns"><button type="button" data-back="1">🏢 전체 빌딩</button><button type="button" data-meet="1">💬 회의록</button></div>';
   el.classList.toggle('exec', !!f.exec);
+  /* 좌석 수를 CSS 에 알린다 — 7석 층은 뱃지 글씨를 줄여 옆 좌석과 겹치지 않게 한다. */
+  el.dataset.seats = String(f.staff.length);
   paintRoom();
 }
 function repaintScene(){
