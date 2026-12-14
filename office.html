@@ -1337,10 +1337,28 @@ body{ background:radial-gradient(120% 90% at 50% 0%,#fffdf7 0%,#f8f3e8 45%,#f2ec
   background:var(--paper); border:2px solid var(--line2); border-radius:18px; overflow:hidden;
   box-shadow:0 24px 60px -20px #16203aff, 0 2px 0 #cfd9e7; }
 .chatp[hidden]{ display:none; }
+/* ── 끌어 옮기기(마우스·터치) ── 대표 지시 2026-12-14: 지시 대화창을 움직이게 */
+.chatp.dragfree{ right:auto; bottom:auto; }
+.chatp-h{ cursor:grab; touch-action:none; }
+.chatp.dragging .chatp-h, .chatp-h:active{ cursor:grabbing; }
+.chatp.dragging, .chatfab.dragging{ transition:none; }
+.chatfab{ touch-action:none; cursor:grab; }
+.chatfab.dragfree{ right:auto; bottom:auto; }
+body.chatdrag, body.chatdrag *{ user-select:none !important; -webkit-user-select:none !important; }
+.chatp-h .cp-key{ margin-left:auto; width:30px; height:30px; border-radius:9px; background:#ffffff1f; color:#fff; font-size:14px; line-height:1;
+  border:1.5px solid #ffffff2e; }
+.chatp-h .cp-key.on{ background:#12b18455; border-color:#12b184aa; }
+.chatp-note{ margin:0; padding:7px 11px; background:#fff5e2; border-bottom:1px solid #f0dcb4;
+  font-size:calc(11.4px*var(--s)); font-weight:800; color:#8a5a10; line-height:1.45; }
+.chatp-note[hidden]{ display:none; }
+.chatp-note a{ color:#1d4ed8; text-decoration:underline; }
+.chatp-st .wt{ font-family:var(--f-num); color:#1d4ed8; letter-spacing:.02em; }
+.chatp-st .seat{ color:#8a5a10; }
+.tokchip .eni, .tk .eni{ margin-right:2px; font-style:normal; }
 .chatp-h{ display:flex; align-items:center; gap:8px; padding:10px 12px; background:linear-gradient(160deg,#2b3550,#16203a); color:#fff; }
 .chatp-h b{ font-size:calc(15px*var(--s)); }
 .chatp-h .cp-sub{ font-size:calc(11.5px*var(--s)); opacity:.8; font-weight:700; }
-.chatp-h .cp-x{ margin-left:auto; width:30px; height:30px; border-radius:9px; background:#ffffff1f; color:#fff; font-size:15px; }
+.chatp-h .cp-x{ margin-left:6px; width:30px; height:30px; border-radius:9px; background:#ffffff1f; color:#fff; font-size:15px; }
 .chatp-st{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:7px 11px; background:#f3f7fd; border-bottom:1px solid var(--line);
   font-size:calc(11.4px*var(--s)); font-weight:800; color:var(--ink2); }
 .chatp-st .st{ display:inline-flex; align-items:center; gap:5px; }
@@ -1365,7 +1383,8 @@ body{ background:radial-gradient(120% 90% at 50% 0%,#fffdf7 0%,#f8f3e8 45%,#f2ec
 .chatp-f #cpSend:active{ transform:translateY(2px); box-shadow:0 1px 0 #b96c05; }
 .chatp-f .cp-plink{ display:block; margin-top:6px; text-align:center; font-size:calc(11px*var(--s)); font-weight:800; color:#4b3a86;
   background:#f3f0ff; border:1.5px dashed #cfc4f2; border-radius:9px; padding:5px; }
-html[data-embed="1"] .chatp-f .cp-plink{ display:none; }
+/* 앱(폰) 화면에서도 '피클에게 직접 전달'은 남긴다 — 릴레이에 못 붙는 폰의 실제 전달 경로 */
+html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
 
 .rline{ display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; margin-left:4px; }
 .rline b{ font-size:calc(11px*var(--s)); font-weight:800; color:#1d4ed8; background:#e8f0ff; border:1.5px solid #c9d9f6;
@@ -1524,12 +1543,14 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:none; }
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button class="boxfab" id="boxFab" type="button"><span aria-hidden="true">📦</span> 결과물 보관함</button>
-<button class="chatfab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatp" aria-label="지시 대화창 열기"><span class="dot" aria-hidden="true"></span>💬 지시 대화창</button>
+<button class="chatfab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatp" aria-label="지시 대화창 열기" title="끌어서 위치를 옮길 수 있습니다"><span class="dot" aria-hidden="true"></span>💬 지시 대화창</button>
 <section class="chatp" id="chatp" hidden aria-label="지시 대화창">
-  <header class="chatp-h">
+  <header class="chatp-h" id="cpHead" title="헤더를 잡고 끌면 창을 옮길 수 있습니다">
     <b>💬 지시 대화창</b><span class="cp-sub" id="cpSub">피클(COO)에게</span>
+    <button class="cp-key" id="cpKey" type="button" aria-label="릴레이 키 설정" title="릴레이 키 · 연결 상태">🔑</button>
     <button class="cp-x" id="cpClose" type="button" aria-label="닫기">✕</button>
   </header>
+  <p class="chatp-note" id="cpNote" hidden></p>
   <div class="chatp-st" id="cpSt"></div>
   <div class="chatp-feed" id="cpFeed"></div>
   <footer class="chatp-f">
@@ -2207,9 +2228,20 @@ var ENGINE_DEF = {
 var ENG_NAME = { groq:'그로', gemini:'재미', github:'깃', openrouter:'오픈', claude:'클로', polling:'폴링', human:'사람' };
 function engName(e){ return (e && ENG_NAME[e.key]) || (e ? e.label : ''); }
 function engFull(e){ var n = engName(e); return (!e || n === e.label) ? n : n + ' · ' + e.label; }
-/* agents.py 의 provider 를 그대로 옮긴 것 — 나머지 직원은 전부 gemini_rest 자동 답변(폴백 체인) */
+/* 엔진 아이콘 — 좌석 배지·토큰 칩에서 색만이 아니라 그림으로도 구분한다(대표 지시 2026-12-14) */
+var ENG_ICON = { gemini:'✨', groq:'⚡', openrouter:'🔀', github:'🐙', claude:'✍️', polling:'🔁', human:'👤' };
+function engIcon(e){ return (e && ENG_ICON[e.key]) || '✨'; }
+/* agents.py 의 provider 를 그대로 옮긴 것 — 나머지 직원은 전부 gemini_rest 자동 답변(폴백 체인).
+   대표 지시(2026-12-14): 종료된 깃(GitHub Models)에서 시즌을 빼고, 그로(일 1,000회)에 성장·마케팅·기획·트렌드 12명,
+   오픈(일 50회)에 응대·커뮤니티 3명, 나머지는 재미(제미나이 1,500회)로 나눈다. */
 var ENGINE_OF = { pickle:'polling', muse:'polling', claude:'claude', ceo:'human', bang:'human', grace:'human',
-  growth:'groq', radar:'groq', season:'github', human:'openrouter' };
+  /* ⚡ 그로 — 성장·마케팅·기획·트렌드 12명 */
+  growth:'groq', radar:'groq', season:'groq', hunter:'groq', viral:'groq', shorts:'groq',
+  blog:'groq', youtube:'groq', idea:'groq', planning:'groq', trenddev:'groq', review:'groq',
+  /* 🔀 오픈 — 응대·커뮤니티 3명 */
+  human:'openrouter', cs:'openrouter', community:'openrouter'
+  /* ✨ 재미 — 나머지 18명(비서·회계·법무·디자인·상품 등)은 gemini_rest 자동 답변 */
+};
 function engineOf(id){
   if (ENGINE_OF[id]) return ENGINE_DEF[ENGINE_OF[id]];
   if (STAFF[id] && STAFF[id].human) return ENGINE_DEF.human;
@@ -2397,7 +2429,7 @@ function tokChip(id, big){
   var e = engineOf(id), t = tokOf(id);
   var eng = engName(e) || 'AI', lab = tokLabel(e, t);
   return '<span class="tokchip' + (big ? ' lg' : '') + ' t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
-    + '<i class="en">' + esc(eng) + '</i>'
+    + '<i class="en"><span class="eni" aria-hidden="true">' + esc(engIcon(e)) + '</span>' + esc(eng) + '</i>'
     + (t.showBar ? '<span class="tbar"><i data-bar style="width:' + t.pct + '%"></i></span>' : '')
     + (lab === eng ? '' : '<b data-pct>' + esc(lab) + '</b>') + '</span>';
 }
@@ -2428,7 +2460,7 @@ function tokMini(id){
   var e = engineOf(id), t = tokOf(id);
   var code = engName(e) || 'AI', lab = tokLabel(e, t);
   return '<span class="tk t-' + t.tone + '" data-tok="' + id + '" title="' + esc(t.title) + '">'
-    + '<em>' + esc(code) + '</em>'
+    + '<em><span class="eni" aria-hidden="true">' + esc(engIcon(e)) + '</span>' + esc(code) + '</em>'
     + (t.showBar ? '<span class="tb"><i data-bar style="width:' + t.pct + '%"></i></span><b data-pct>' + t.pct + '%</b>'
               : (lab === code ? '' : '<b data-pct style="font-size:.82em;color:#5d7191">' + esc(lab) + '</b>'))
     + '</span>';
@@ -3816,6 +3848,8 @@ function charHTML(id, xPct, t, G, big, idx, tX){
    5. 상태
    ============================================================ */
 var EMBED = (function(){ try{ return location.search.indexOf('embed') >= 0; }catch(e){ return false; } })();
+/* 앱(폰) 안에서 도는 화면인가 — 부모(Pickle 앱)가 있거나 embed 표시가 있으면 앱 화면으로 본다 */
+var IN_APP = (function(){ try { return EMBED || window.self !== window.top; } catch(e){ return true; } })();
 var WIDE = window.matchMedia('(min-width:940px)');
 var state = {
   view:'all', floor:null, agent:null,
@@ -4401,22 +4435,25 @@ function openKeyModal(open){
 }
 function saveKey(){
   var i = $('kInput'); var v = i ? String(i.value || '').trim() : '';
-  if (!v){ toast('API 키를 붙여넣어 주세요'); if (i) i.focus(); return; }
-  lsSet('ai_office_operator_key', v);
-  var rk = $('kRelay');
-  if (rk && String(rk.value || '').trim()){ lsSet('ai_relay_key', String(rk.value).trim()); rk.value = ''; }
-  try { parent.postMessage({ type:'office:api-key', has: true }, '*'); } catch(e){}
+  var rk = $('kRelay'); var rv = rk ? String(rk.value || '').trim() : '';
+  if (!v && !rv){ toast('릴레이 키(또는 제미나이 개인 키)를 붙여넣어 주세요'); if (i) i.focus(); return; }
+  if (v) lsSet('ai_office_operator_key', v);
+  if (rv) lsSet('ai_relay_key', rv);
+  try { parent.postMessage({ type:'office:api-key', has: !!v }, '*'); } catch(e){}
   if (i) i.value = '';
+  if (rk) rk.value = '';
   keyNote();
-  toast('API 키를 저장했습니다 · 이 화면에만 보관됩니다');
-  setTimeout(function(){ openKeyModal(false); }, 300);
+  chatSeatNote();
+  toast(rv ? '릴레이 키를 저장했습니다 · 이제 대화창에서 바로 답합니다' : 'API 키를 저장했습니다 · 이 화면에만 보관됩니다');
+  setTimeout(function(){ openKeyModal(false); if (rv && $('chatp') && !$('chatp').hidden) chatStatusPaint(); }, 300);
 }
 function clearKey(){
   lsSet('ai_office_operator_key', '');
   lsSet('ai_relay_key', '');
   try { parent.postMessage({ type:'office:api-key', has: false }, '*'); } catch(e){}
   keyNote();
-  toast('저장된 API 키를 삭제했습니다');
+  chatSeatNote();
+  toast('저장된 키를 삭제했습니다');
 }
 function opLink(op){ return SHARE_URL + '?operator=' + (op === 'grace' ? 'grace' : op === 'bang' ? 'bang' : 'ceo'); }
 function shareOffice(){ openLinkModal(true); }
@@ -4462,25 +4499,24 @@ function sendCmd(text, agentId, srcEl){
   feedClearPend(id);
   feedPush(id, { who:'me', text:text, at:nowHM() });
   state._dirty = 1;
-  if (EMBED) {
+  if (IN_APP) {
     var sent = false;
     try { parent.postMessage({ type:'office:command', agent: RELAY[id] || 'pickle', localId:id, text:text }, '*'); sent = true; } catch(e){ sent = false; }
     if (sent){
-      feedPush(id, { who:'pend', text:'답변을 기다리는 중…', at:nowHM(), ts:Date.now() });
+      feedPush(id, { who:'pend', text:'앱이 답을 준비하고 있어요…', at:nowHM(), ts:Date.now() });
       toast(STAFF[id].short + '에게 보냈습니다 · 답변이 오면 피드에 뜹니다');
+      chatNote('폰·앱 화면에서는 사옥 서버(릴레이)에 직접 붙지 않습니다. 답이 오지 않으면 아래 <b>📨 피클에게 직접 전달</b>을 누르세요 — 답변은 피클 채팅에 옵니다. PC 웹은 <a href="' + esc(location.href.split('?')[0]) + '" target="_blank" rel="noopener">이 화면</a>에서 답니다.');
     } else {
       feedPush(id, { who:'err', text:'화면 연결이 끊겨 지시를 보내지 못했습니다. 새로고침(F5) 후 다시 보내 주세요.', at:nowHM() });
     }
   } else if (relayKey()) {
     relaySend(text, id);
   } else {
-    var link = $('sendLink');
-    if (link){
-      link.setAttribute('href', 'prompt:' + promptText(id, text));
-      try { link.click(); } catch(e){}
-    }
-    feedPush(id, { who:'pend', text:'피클이 받아 처리하고 있어요…', at:nowHM(), ts:Date.now() });
-    toast('피클에게 지시를 보냈습니다');
+    /* PC 웹 · 이 브라우저에 릴레이 키가 없다 — 예전에는 화면 밖 prompt: 링크를 눌러 아무 일도 없었다 */
+    feedClearPend(id);
+    feedPush(id, { who:'err', text:'이 브라우저에 릴레이 키가 없어 사옥 서버로 보내지 못했습니다. 위 🔑 를 눌러 "릴레이 키"를 넣으면 이 창에서 바로 답합니다.', at:nowHM() });
+    toast('릴레이 키가 없습니다 · 위 🔑 에서 등록해 주세요');
+    openKeyModal(true);
   }
   var keep = input && input.id ? input.id : '';
   if (input){ input.value = ''; growTa(input); }
@@ -4508,6 +4544,11 @@ function fillChatTo(){
   }).join('');
   sel.value = chatTarget();
 }
+function chatNote(text){
+  var el = $('cpNote'); if (!el) return;
+  if (!text){ el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false; el.innerHTML = text;
+}
 function openChat(open){
   var p = $('chatp'), f = $('chatFab');
   if (!p) return;
@@ -4516,19 +4557,36 @@ function openChat(open){
   if (open){
     fillChatTo();
     chatRender();
+    if (p.classList.contains('dragfree')) reclampWin(p, 'of_chat_pos');
+    resumeWaits();
+    chatSeatNote();
     setTimeout(function(){ var i = $('cpInput'); if (i) { try { i.focus(); } catch(e){} } }, 60);
     if (!QUOTA.live && !QUOTA.busy) refreshHealth();
+  }
+}
+/* 이 화면에서 답이 오는 경로를 숨기지 않고 적는다 — 키 없음·폰 미니앱 제약 */
+function chatSeatNote(){
+  var kb = $('cpKey');
+  if (kb) kb.classList.toggle('on', !!relayKey());
+  if (relayKey()){ chatNote(''); return; }
+  if (IN_APP){
+    chatNote('폰·앱 화면에서는 사옥 서버(릴레이)에 직접 붙지 않습니다. 답이 오지 않으면 아래 <b>📨 피클에게 직접 전달</b>을 누르세요 — 답변은 피클 채팅에 옵니다. PC 웹은 <a href="' + esc(location.href.split('?')[0]) + '" target="_blank" rel="noopener">PC 화면</a>에서 바로 답니다.');
+  } else {
+    chatNote('이 브라우저에 <b>릴레이 키</b>가 없어 지시가 서버로 가지 않습니다. 오른쪽 위 <b>🔑</b> 를 눌러 릴레이 키를 넣으면 여기서 바로 답합니다.');
   }
 }
 function chatStatusPaint(){
   var el = $('cpSt'); if (!el) return;
   var st = relayStateText(), t = tokOf(chatTarget());
   var lim = engineShortText();
+  var seat = engineOf(chatTarget());
   el.innerHTML = '<span class="st k-' + st.k + '"><i></i>' + esc(st.t) + '</span>'
     + '<span class="lim">' + lim + '</span>'
     + (QUOTA.throttled ? '<span class="st k-bad"><i></i>429</span>' : '<span class="st k-ok"><i></i>429 없음</span>')
+    + (seat.key === 'polling' ? '<span class="seat">' + esc(STAFF[chatTarget()] ? STAFF[chatTarget()].short : '') + ' 자리는 폴링 — 12초 넘으면 서버가 대신 답합니다</span>' : '')
     + '<button class="rst" id="cpRst" type="button">새로고침</button>'
     + (QUOTA.live ? '' : '<span style="width:100%;font-weight:700;color:#5d7191">' + esc(QUOTA.note) + '</span>');
+  waitNote();
   var f = $('chatFab');
   if (f){ f.classList.remove('bad', 'warn'); if (st.k === 'bad') f.classList.add('bad'); else if (st.k === 'warn' || st.k === 'off') f.classList.add('warn'); }
 }
@@ -4584,39 +4642,80 @@ function relaySend(text, id){
 function relayErrText(code, body){
   var msg = '';
   try { var d = JSON.parse(body); msg = d && (d.detail || d.message) || ''; } catch(e){ msg = String(body || '').slice(0, 120); }
-  if (code === 401) return '릴레이 키가 맞지 않습니다(401) · API 키 화면에서 릴레이 키를 다시 넣어 주세요';
+  if (code === 401) return '릴레이 키가 맞지 않습니다(401) · 🔑 에서 릴레이 키를 다시 넣어 주세요';
   if (code === 429) return '요청이 너무 많습니다(429) · 잠시 뒤 다시 보내 주세요';
   if (code === 422) return '받을 직원을 찾지 못했습니다(422) · 대상 직원을 다시 골라 주세요';
   if (code >= 500) return '릴레이·엔진 오류(' + code + ') · ' + (msg || '서버가 답을 만들지 못했습니다');
   return '전송 실패(' + code + ') · ' + (msg || '잠시 뒤 다시 시도해 주세요');
 }
-/* 보낸 항목의 답변이 릴레이 피드에 뜨면 대화창에 붙인다 */
-function pollReply(itemId, localId, since){
-  var tries = 0, key = relayKey();
+/* ── 답변 기다리기 ── 대표 지시 2026-12-14: 폴링 자리(피클)는 답이 5분 뒤에 왔다.
+   화면이 90초 만에 포기해 '답변이 없다'로 보였으므로 9분까지 기다리고, 그 사이 서버가 다리를 놓는다. */
+var WAIT = {};
+var WAIT_MAX_MS = 9 * 60000;
+function waitText(ms){
+  var s = Math.max(0, Math.floor(ms / 1000));
+  return Math.floor(s / 60) + ':' + pad(s % 60);
+}
+function waitNote(){
+  var el = $('cpSt'); if (!el) return;
+  var id = chatTarget(), w = WAIT[id], sp = el.querySelector('.wt');
+  if (w){
+    var txt = '답변 대기 ' + waitText(Date.now() - w.at);
+    if (!sp){ sp = document.createElement('span'); sp.className = 'wt'; el.appendChild(sp); }
+    sp.textContent = txt;
+  } else if (sp) sp.remove();
+}
+function setWait(id, w){
+  if (w) WAIT[id] = w; else delete WAIT[id];
+  lsSet('of_wait_' + id, w ? JSON.stringify(w) : '');
+  waitNote();
+}
+function resumeWaits(){
+  Object.keys(STAFF).forEach(function(id){
+    var raw = lsGet('of_wait_' + id, ''), w = null;
+    if (!raw) return;
+    try { w = JSON.parse(raw); } catch(e){ w = null; }
+    if (!w || !w.itemId || !w.at){ lsSet('of_wait_' + id, ''); return; }
+    if (Date.now() - Number(w.at) > WAIT_MAX_MS){ setWait(id, null); return; }
+    if (WAIT[id]) return;
+    pollReply(w.itemId, id, w.since, Number(w.at));
+  });
+}
+/* 보낸 항목의 답변이 릴레이 피드에 뜨면 대화창에 붙인다 — 3초 간격, 최장 9분 */
+function pollReply(itemId, localId, since, startedAt){
+  var key = relayKey();
   if (!key) return;
+  var started = Number(startedAt) || Date.now();
+  setWait(localId, { itemId:itemId, since:since, at:started });
   var tick = function(){
-    if (++tries > 20) {
+    var w = WAIT[localId];
+    if (!w || w.itemId !== itemId) return;  /* 다른 답변이 먼저 왔거나 감시가 끝났다 */
+    if (Date.now() - started > WAIT_MAX_MS){
+      setWait(localId, null);
       feedClearPend(localId);
-      feedPush(localId, { who:'err', text:'아직 답변이 없습니다 · 엔진이 응답하지 않으면 새로고침으로 상태를 확인하세요', at:nowHM() });
+      feedPush(localId, { who:'err', text:'9분이 지나도 답이 없습니다 · 🔑 릴레이 키와 ↻ 상태를 확인해 주세요', at:nowHM() });
       chatRender(); refreshHealth();
       return;
     }
-    fetch(QUOTA.relay + '/api/muse-chat/replies?limit=30&since=' + encodeURIComponent(since), { headers:{ 'X-API-Key':key }, cache:'no-store' })
+    waitNote();
+    fetch(QUOTA.relay + '/api/muse-chat/replies?limit=40&since=' + encodeURIComponent(since), { headers:{ 'X-API-Key':key }, cache:'no-store' })
       .then(function(r){ return r.json(); })
       .then(function(d){
+        if (d && d.ok === false) throw new Error('relay');
         var hit = null;
         (d && d.items || []).forEach(function(i){ if (i && i.id === itemId) hit = i; });
         if (hit && hit.reply){
+          setWait(localId, null);
           feedClearPend(localId);
           feedPush(localId, { who:'ai', name: (STAFF[localId] ? STAFF[localId].name : 'AI'), text: hit.reply, at: nowHM() });
           chatRender(); refreshHealth();
           return;
         }
-        setTimeout(tick, 4500);
+        setTimeout(tick, 3000);
       })
       .catch(function(){ setTimeout(tick, 6000); });
   };
-  setTimeout(tick, 2500);
+  setTimeout(tick, 1200);
 }
 var WATCH_FEED = {};
 function watchReplies(){
@@ -4719,6 +4818,82 @@ function makeDraggable(win, handle, enabled){
   }
   handle.addEventListener('pointerup', end);
   handle.addEventListener('pointercancel', end);
+}
+/* ============================================================
+   9-0. 창을 끌어 옮기기 — 지시 대화창·플로팅 버튼 (대표 지시 2026-12-14)
+   마우스·터치 모두 pointer 이벤트로 처리하고, 화면 밖으로는 나가지 않게 가된다.
+   ============================================================ */
+var DRAG_GUARD = null;
+function dragJustEnded(el){ return !!(DRAG_GUARD && DRAG_GUARD.el === el && Date.now() - DRAG_GUARD.at < 400); }
+function clampWinPos(win, l, t){
+  var r = win.getBoundingClientRect();
+  var w = Math.min(r.width || 240, window.innerWidth);
+  var h = Math.min(r.height || 56, window.innerHeight);
+  return { l: clamp(l, 4, Math.max(4, window.innerWidth - w - 4)),
+           t: clamp(t, 4, Math.max(4, window.innerHeight - h - 4)) };
+}
+function placeWin(win, pos){
+  win.style.position = 'fixed';
+  win.style.left = Math.round(pos.l) + 'px';
+  win.style.top = Math.round(pos.t) + 'px';
+  win.style.right = 'auto';
+  win.style.bottom = 'auto';
+}
+function reclampWin(win, storeKey){
+  if (!win) return;
+  var r = win.getBoundingClientRect();
+  if (!r.width) return;
+  var pos = clampWinPos(win, r.left, r.top);
+  placeWin(win, pos);
+  if (storeKey) lsSet(storeKey, JSON.stringify({ l: Math.round(pos.l), t: Math.round(pos.t) }));
+}
+function restoreWinPos(win, storeKey){
+  var p = null;
+  try { p = JSON.parse(lsGet(storeKey, 'null')); } catch(e){ p = null; }
+  if (!p || p.l == null || p.t == null) return false;
+  win.classList.add('dragfree');
+  if (win.getBoundingClientRect().width) placeWin(win, clampWinPos(win, p.l, p.t));
+  else { win.style.left = Math.round(p.l) + 'px'; win.style.top = Math.round(p.t) + 'px'; win.style.right = 'auto'; win.style.bottom = 'auto'; }
+  return true;
+}
+function makeMovable(win, handle, storeKey, onEnd){
+  if (!win || !handle) return;
+  var st = null, moved = false, pid = null;
+  /* 포인터 캡처를 쓰지 않는다 — 캡처가 남으면 그 뒤 버튼 탭이 헤더로 빨려 가 클릭이 죽는다(폰 실측). */
+  handle.addEventListener('pointerdown', function(e){
+    if (e.button != null && e.button !== 0) return;
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (btn && btn !== handle) return;              /* 닫기·새로고침·🔑 같은 버튼은 끌기에서 뺀다 */
+    if (e.target.closest && e.target.closest('select, textarea, input, a')) return;
+    var r = win.getBoundingClientRect();
+    st = { x:e.clientX, y:e.clientY, l:r.left, t:r.top };
+    moved = false;
+    pid = e.pointerId;
+    win.classList.add('dragging');
+    document.body.classList.add('chatdrag');
+  });
+  window.addEventListener('pointermove', function(e){
+    if (!st || (pid != null && e.pointerId !== pid)) return;
+    if (!moved && Math.abs(e.clientX - st.x) < 4 && Math.abs(e.clientY - st.y) < 4) return;
+    if (!moved){ moved = true; win.classList.add('dragfree'); }
+    try { e.preventDefault(); } catch(err){}
+    placeWin(win, clampWinPos(win, st.l + (e.clientX - st.x), st.t + (e.clientY - st.y)));
+  }, { passive:false });
+  function end(e){
+    if (!st || (pid != null && e && e.pointerId != null && e.pointerId !== pid)) return;
+    st = null; pid = null;
+    win.classList.remove('dragging');
+    document.body.classList.remove('chatdrag');
+    if (!moved) return;
+    var r = win.getBoundingClientRect();
+    var pos = clampWinPos(win, r.left, r.top);
+    placeWin(win, pos);
+    DRAG_GUARD = { el: win, at: Date.now() };
+    if (storeKey) lsSet(storeKey, JSON.stringify({ l: Math.round(pos.l), t: Math.round(pos.t) }));
+    if (onEnd) onEnd();
+  }
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
 }
 function floatDock(){
   var d = $('dock');
@@ -4945,7 +5120,8 @@ function bindGlobal(){
       if (ch.closest('.room') && !(STAFF[aid] && STAFF[aid].human)) openMonitor(aid);
       return;
     }
-    if (t.closest && t.closest('#chatFab')) { openChat($('chatp').hidden); return; }
+    if (t.closest && t.closest('#chatFab')) { if (dragJustEnded($('chatFab'))) return; openChat($('chatp').hidden); return; }
+    if (t.closest && t.closest('#cpKey')) { openKeyModal(true); return; }
     if (t.closest && t.closest('#cpClose')) { openChat(false); return; }
     if (t.closest && t.closest('#cpSend')) { var ci = $('cpInput'); sendCmd(ci ? ci.value : '', chatTarget(), ci); return; }
     if (t.closest && t.closest('#cpRst, [data-rehealth]')) { QUOTA.manual = 1; refreshHealth(function(ok){ toast(ok ? '릴레이 상태를 새로 읽었습니다' : '릴레이에 닿지 않아 저장된 상태를 보여 줍니다'); }); return; }
@@ -5045,10 +5221,17 @@ function bindGlobal(){
   $('dkGrab').addEventListener('click', function(){ openSheet(!$('dock').classList.contains('open')); });
   makeDraggable($('dock'), $('dkHead'), function(){ return WIDE.matches && $('dock').classList.contains('floating'); });
   makeDraggable($('mbox'), $('mhead'), function(){ return true; });
+  /* ── 지시 대화창·플로팅 버튼 끌어 옮기기 ── */
+  makeMovable($('chatp'), $('cpHead') || document.querySelector('#chatp .chatp-h'), 'of_chat_pos', function(){ chatStatusPaint(); });
+  makeMovable($('chatFab'), $('chatFab'), 'of_chatfab_pos');
+  restoreWinPos($('chatp'), 'of_chat_pos');
+  restoreWinPos($('chatFab'), 'of_chatfab_pos');
   var rz = null;
   window.addEventListener('resize', function(){
     if (WIDE.matches) closeSheet();
     renderDock();
+    reclampWin($('chatp'), 'of_chat_pos');
+    reclampWin($('chatFab'), 'of_chatfab_pos');
     clearTimeout(rz);
     rz = setTimeout(function(){ fitTower(); if (state.view === 'all') renderTower(); markSel(); if (state.view === 'floor') paintRoom(); }, 160);
   });
@@ -5304,6 +5487,8 @@ function boot(){
   renderV2();
   bindGlobal();
   fillChatTo();
+  chatSeatNote();
+  resumeWaits();
   refreshHealth();
   watchReplies();
   setInterval(function(){ if (!QUOTA.busy) refreshHealth(); }, 90000);
