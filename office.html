@@ -1449,7 +1449,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:800">[중요]</b>
         게시 전 트래픽·간격·정책 데이터로 <b>안전성 자체 검증</b> 후 게시/보류 사유를 근거와 함께 보고. <b>API 키는 서버 금고·환경변수로만</b> 관리(코드·화면·로그 노출 금지), 모든 작업 착수 시 <b>예상 소요 시간</b> 보고.</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800">[일반]</b>
-        사옥 개편 — 무료 엔진 3종(<b>Groq·OpenRouter·GitHub Models</b>) 연동, 신입 4명(그로스·시즌·응대·레이더) 배치·교육, <b>8F 임원실 분리·옥상 라운지 조경</b>, 명칭 <b>'데일리킷 AI 사옥'</b> 통일.</li>
+        사옥 개편 — 무료 엔진 <b>3종(Groq·Gemini·OpenRouter)</b> 연동(종료된 GitHub Models 제외), 신입 <b>노션 아키텍트</b> 4층 배치, 엔진 분산(그로 12·오픈 3·재미 19명), <b>8F 임원실 분리·옥상 라운지 조경</b>, 명칭 <b>'데일리킷 AI 사옥'</b> 통일.</li>
     </ul>
   </section>
 
@@ -1458,11 +1458,11 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       <div class="mark" aria-hidden="true">🏢</div>
       <div class="bt">
         <h1>데일리킷 AI 사옥</h1>
-        <p><b id="whoName">손형준 대표님</b> · AI 직원 36명 + 대표님 · <span id="clock">--:--</span> <span id="sceneNow">· 낮</span></p>
+        <p><b id="whoName">손형준 대표님</b> · AI 직원 37명 + 대표님 · <span id="clock">--:--</span> <span id="sceneNow">· 낮</span></p>
       </div>
     </div>
     <div class="hdr-ct">
-      <span class="hchip"><i aria-hidden="true">🏢</i><b>8개 층</b> · 39명</span>
+      <span class="hchip"><i aria-hidden="true">🏢</i><b>8개 층</b> · 40명</span>
       <span class="hchip" id="trChip" title="리틀리 방문자 · 오늘/누적 (매시간 자동 집계)"><i aria-hidden="true">📈</i><b>리틀리</b> 누적 <span id="trChipTotal">—</span> · 오늘 <span id="trChipToday">—</span></span>
       <span class="hchip wx" id="wxChip"><i id="wxIco" aria-hidden="true">☁️</i><span id="wxTxt">흐림</span></span>
       <button class="hbtn" id="btnScene" title="낮/노을/밤 · 자동"><span id="sceneIco" aria-hidden="true">☀️</span><span id="sceneTxt">낮</span></button>
@@ -1505,7 +1505,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
 
   <div class="foot" id="foot">
     <span>데일리킷 AI 사옥</span><span>·</span>
-    <span>AI 직원 36명 · 임원 3명 포함 39명 · 8개 층 (8F 임원실 분리)</span><span>·</span>
+    <span>AI 직원 37명 · 임원 3명 포함 40명 · 8개 층 (8F 임원실 분리)</span><span>·</span>
     <span class="mono">층 카드를 누르면 바로 그 층으로</span>
   </div>
 
@@ -2093,6 +2093,14 @@ var STAFF = {
       ['🛒 심사 6건 상태','크몽 승인 대기 6건 심사 상태 확인해서 정리해 줘'],
       ['🔍 키워드 SEO','상품 제목·태그 키워드 SEO 점검해서 다시 잡아 줘'],
       ['📝 반려 대응 문구','반려 사유별 대응 문구 만들어서 재심사 넣어 줘']] },
+  notion:{ name:'노션 아키텍트', short:'노션', title:'노션 아키텍트 · NOTION', tag:'노션', floor:4,
+    color:'#4b4b4b', look:{ hair:'side', hairColor:'#1f1f1f', acc:'glasses' },
+    duty:'글로벌 판매용 노션 템플릿 제작(무료 노션+무료 AI 기준), 사내 노션 운영 허브 동기화', work:'노션 템플릿 2종 구조 설계·사내 허브 최신화', prog:52, state:'work',
+    kpis:[['템플릿','2종'],['허브','동기화'],['언어','EN/KR']],
+    presets:[
+      ['📓 노션 템플릿 설계','글로벌 판매용 노션 템플릿 1종 구조(속성·뷰·수식·사용법)를 무료 플랜 기준으로 설계해 줘'],
+      ['🔄 사내 허브 동기화','사내 노션 운영 허브를 릴레이 /api/agents·사옥 화면 숫자와 맞춰 동기화해 줘'],
+      ['🔍 템플릿 QA','템플릿 복제 후 첫 화면·사용법 3단계·영문 표기를 검수해 줘']] },
   goods:{ name:'굿즈 디자이너', short:'굿즈', title:'굿즈·스티커 디자이너 · GOODS', tag:'굿즈', floor:3,
     color:'#a95bd0', look:{ hair:'bob', hairColor:'#3a2a22', acc:'', female:true },
     duty:'굿노트 스티커·디지털 문구·탁상달력·캐릭터 굿즈 제작', work:'데일리킷 굿즈·스티커 신규 라인업 시안', prog:58, state:'work',
@@ -2205,7 +2213,7 @@ var STAFF = {
       ['✨ 손은혜(그레이스) 모드','손은혜(그레이스) 이사님 모드로 전환해 줘'],
       ['🔗 전용 링크','손은혜(그레이스) 이사님 전용 링크를 복사해 줘']] }
 };
-var ORDER = ['ceo','secretary','deputy','briefing','pickle','kpi','gemini','idea','planning','growth','season','muse','viral','shorts','community','blog','youtube','claude','excel','ebook','kmong','review','emoticon','goods','littly','motion','hunter','radar','trenddev','quant','tax','legal','security','cs','human','qa-ops','deliver'];
+var ORDER = ['ceo','secretary','deputy','briefing','pickle','kpi','gemini','idea','planning','growth','season','muse','viral','shorts','community','blog','youtube','claude','excel','ebook','kmong','notion','review','emoticon','goods','littly','motion','hunter','radar','trenddev','quant','tax','legal','security','cs','human','qa-ops','deliver'];
 ORDER.forEach(function(k){ STAFF[k].id = k; });
 STAFF.bang.id = 'bang'; STAFF.grace.id = 'grace';
 
@@ -2653,7 +2661,7 @@ var FLOORS = [
     ['📕','원고 최종 검수','전자책 원고 목차·본문 최종 검수하고 크몽에 재제출해 줘'],
     ['🧮','엑셀 수식 점검','판매·정산 엑셀 템플릿 수식·자동화 점검해 줘'],
     ['📦','심사 상태 정리','크몽 6건 심사 상태 확인해서 정리해 줘']],
-  staff:['claude','excel','ebook','review','kmong'],
+  staff:['claude','excel','ebook','review','kmong','notion'],
   mat:'wood',
   wRoom:[{t:'shelf',x:0.015,w:0.13,z:0.34,h:0.46},{t:'wb',x:0.18,w:0.26,z:0.30,h:0.50},
     {t:'win',x:0.45,w:0.27,z:0.20,h:0.64},
@@ -2662,8 +2670,8 @@ var FLOORS = [
     {t:'door',x:0.935,w:0.04,z:0,h:0.50}],
   tKit:[['shelf',1,0.66],['plant',93,0.60]],
   rKit:[['shelf',1,0.64],['shelf',14,0.64],['sofa',44,0.46],['coffee',56,0.44],['printer',88,0.56],['monstera',95,0.52]],
-  tPos:[{ id:'claude', x:13, d:0.44 },{ id:'excel', x:34, d:0.46 },{ id:'ebook', x:55, d:0.44 },{ id:'review', x:74, d:0.50 },{ id:'kmong', x:88, d:0.46 }],
-  rPos:[{ id:'claude', x:11, d:0.66 },{ id:'excel', x:34, d:0.64, walk:1 },{ id:'ebook', x:55, d:0.66 },{ id:'review', x:72, d:0.58 },{ id:'kmong', x:86, d:0.64 }],
+  tPos:[{ id:'claude', x:12, d:0.44 },{ id:'excel', x:30, d:0.46 },{ id:'ebook', x:47, d:0.44 },{ id:'review', x:62, d:0.50 },{ id:'kmong', x:76, d:0.46 },{ id:'notion', x:90, d:0.44 }],
+  rPos:[{ id:'claude', x:10, d:0.66 },{ id:'excel', x:28, d:0.64, walk:1 },{ id:'ebook', x:45, d:0.66 },{ id:'notion', x:60, d:0.64 },{ id:'review', x:75, d:0.58 },{ id:'kmong', x:88, d:0.64 }],
   tProps:[['shelf',6,38,6,54],['board',76,34,8,22],['plant',90,48,4.5,48]],
   rProps:[['shelf',5,62,6,26],['board',28,66,9,12],['plant',88,72,4,16]] },
 { n:3, role:'리틀리·굿즈', name:'리틀리 굿즈 · 카카오 이모티콘 연구소', en:'Litt.ly Goods & Kakao Emoticon Lab', st:'판매 중', ok:'ok',
@@ -4313,7 +4321,7 @@ function overviewBody(){
       + rows + '</section>'
     + '<section class="card"><h4>🗣 누가 무엇을 하나<span class="cnt">역할 분담</span></h4>'
       + '<div class="plats">'
-      + '<div class="pl"><span class="pe">🗣</span><b>사옥 AI 36명</b><span class="pv1">일상회의 · 초안 · 실행 논의</span><span class="pv2">메인</span></div>'
+      + '<div class="pl"><span class="pe">🗣</span><b>사옥 AI 37명</b><span class="pv1">일상회의 · 초안 · 실행 논의</span><span class="pv2">메인</span></div>'
       + '<div class="pl"><span class="pe">✅</span><b>피클 (COO)</b><span class="pv1">최종 실행 · 업로드 · 결재 요청</span><span class="pv2">실행</span></div>'
       + '<div class="pl"><span class="pe">👑</span><b>임원실 (8F)</b><span class="pv1">승인 · 방향 결정</span><span class="pv2">결재</span></div>'
       + '</div><p class="engnote" style="margin-top:6px">회의와 작업은 직원들이 직접 돌리고, 피클은 마무리(실행·업로드·결재 올리기)만 맡습니다.</p></section>'
@@ -5324,7 +5332,7 @@ function renderRail(){
 }
 /* 역할 분담 한 줄 — 일상회의는 사옥 AI, 최종 실행·결재는 피클 */
 function roleLine(){
-  return '<span class="rline" title="사옥 AI 36명이 일상회의·초안·실행 논의를 직접 돌리고, 피클(COO)은 최종 실행·업로드·결재만 맡습니다">'
+  return '<span class="rline" title="사옥 AI 37명이 일상회의·초안·실행 논의를 직접 돌리고, 피클(COO)은 최종 실행·업로드·결재만 맡습니다">'
     + '<b>🗣 일상회의 메인 · 사옥 AI ' + (ORDER.length - 1) + '명</b>'
     + '<i>→</i><b class="fin">✅ 최종 실행·업로드·결재 · 피클</b>'
     + '<i>→</i><b class="apr">👑 승인 · 임원실</b></span>';

@@ -52,6 +52,7 @@
     { id: "ebook", name: "편집 디자이너", emoji: "📖", role: "전자책·PDF 편집", title: "전자책·PDF 편집 디자이너 (PUB)", rank: "lead", rank_label: "팀장", duty: "PDF 조판 담당 — 전자책 PDF·인쇄팩·가이드북·상세페이지 이미지 제작 (상품 등록·심사는 크몽 매니저, 원고 최종 검수는 클로드)", floor: 4, color: "#f3e6d3", ink: "#5f3b14", border: "#e2caa9", order: 170, mode: "auto", meeting: true, aliases: [] },
     { id: "kmong", name: "크몽 매니저", emoji: "🛒", role: "크몽 등록·심사", title: "크몽 등록·심사 매니저 (KMONG)", rank: "lead", rank_label: "팀장", duty: "크몽 등록·심사 담당 — 상품 등록, 반려 대응·문구 수정, 썸네일·키워드 SEO (썸네일 디자인은 메타 뮤즈, 문구 최종 검수는 클로드)", floor: 4, color: "#ffe8d6", ink: "#7a3a06", border: "#f8caa4", order: 180, mode: "auto", meeting: true, aliases: [] },
     { id: "goods", name: "굿즈 디자이너", emoji: "🎀", role: "굿즈·스티커 디자인", title: "굿즈·스티커 디자이너 (GOODS)", rank: "lead", rank_label: "팀장", duty: "디자인 담당 — 굿노트 스티커·디지털 문구·탁상달력·캐릭터 굿즈 시안 제작 (파일 등록·자동발송은 리틀리 매니저, PDF 조판은 편집 디자이너)", floor: 3, color: "#ffe0f0", ink: "#80134d", border: "#f9bfd9", order: 190, mode: "auto", meeting: true, aliases: [] },
+    { id: "notion-architect", name: "노션 아키텍트", emoji: "📓", role: "노션 템플릿·운영 허브", title: "노션 아키텍트 (NOTION)", rank: "lead", rank_label: "팀장", duty: "노션 설계 — 글로벌 판매용 노션 템플릿(가계부·프로젝트·습관·지원금 캘린더) 제작과 사내 노션 운영 허브(4대 채널·직원·상품 현황) 동기화 (상품 기획은 아이디어·기획팀장, 문서 조판은 편집 디자이너, 최종 QA는 클로드)", floor: 4, color: "#ededed", ink: "#2f2f2f", border: "#d6d6d6", order: 195, mode: "auto", meeting: true, aliases: ["노션", "notion"] },
     { id: "littly", name: "리틀리 매니저", emoji: "🛍️", role: "리틀리 스토어 운영", title: "리틀리·스토어 운영 매니저 (STORE)", rank: "lead", rank_label: "팀장", duty: "리틀리 등록·운영 담당 — 상품 등록, 자동발송·결제 모달 검수, 링크 전환 최적화 (상품 디자인은 굿즈 디자이너, 전환율 수치 분석은 성과 매니저)", floor: 3, color: "#d8f2f0", ink: "#0d5350", border: "#aee4e0", order: 200, mode: "auto", meeting: true, aliases: [] },
     { id: "motion", name: "모션 PD", emoji: "🎞️", role: "움티콘·모션 제작", title: "움티콘·모션 애니메이터 (MOTION)", rank: "lead", rank_label: "팀장", duty: "움직이는 이모티콘(움티콘) 24종 프레임·애니메이션·투명 PNG 제작", floor: 3, color: "#e7e1ff", ink: "#3a2a86", border: "#cbc0fb", order: 210, mode: "auto", meeting: true, aliases: [] },
     { id: "planning-lead", name: "기획팀장", emoji: "🧭", role: "상품·사업 기획 총괄", title: "기획팀장 (PLANNING LEAD)", rank: "lead", rank_label: "팀장", duty: "기획 총괄 — 대표님·피클이 정한 방향을 '무엇을, 언제, 어떤 순서로'까지 쪼개 상품·콘텐츠 기획서(목표·타깃·구성·일정·필요 인력·확인 필요 사항)로 만든다 (신상품 후보 발굴은 아이디어 팀장, 디자인 실행은 메타 뮤즈, 등록·심사는 크몽·리틀리 매니저)", floor: 6, color: "#e6f2df", ink: "#2c4a1b", border: "#c8e3bb", order: 220, mode: "auto", meeting: true, aliases: [] },
@@ -66,7 +67,7 @@
     participants: ["agent-room", "pickle"],
     coo: "pickle",
     coo_participants: ["pickle", "planning-lead", "data-reviewer", "kpi"],
-    coo_roster_all: ["pickle", "agent-room", "secretary", "deputy", "briefing", "gemini", "claude", "trend-hunter", "quant-cfo", "viral-marketer", "growth-lead", "shorts-pd", "season-planner", "cs-desk", "human-cs", "security", "qa-ops", "deliver", "emoticon-pd", "tax-mgr", "idea-lead", "legal-mgr", "kpi", "community", "excel", "ebook", "kmong", "goods", "littly", "motion", "planning-lead", "data-reviewer", "trend-dev", "market-radar", "blog", "youtube"]
+    coo_roster_all: ["pickle", "agent-room", "secretary", "deputy", "briefing", "gemini", "claude", "trend-hunter", "quant-cfo", "viral-marketer", "growth-lead", "shorts-pd", "season-planner", "cs-desk", "human-cs", "security", "qa-ops", "deliver", "emoticon-pd", "tax-mgr", "idea-lead", "legal-mgr", "kpi", "community", "excel", "ebook", "kmong", "goods", "notion-architect", "littly", "motion", "planning-lead", "data-reviewer", "trend-dev", "market-radar", "blog", "youtube"]
   };
 
   /* ── 사옥 도면 (층 → 부서 → 직원). 원본과 100% 같게 생성된다 ── */
@@ -74,7 +75,7 @@
     { floor: 7, name: "대표실 지원실 · 비서·결재", icon: "👑", people: ["secretary", "deputy", "briefing"], ceo: true, role: "임원실(8F) 지원 — 손형준 대표님 · 방미진 이사 · 손은혜(그레이스) 이사" },
     { floor: 6, name: "총괄관리본부 · 기획전략실", icon: "👔", people: ["pickle", "gemini", "growth-lead", "season-planner", "idea-lead", "kpi", "planning-lead"], role: "기획 · 배분 · 전략 · KPI" },
     { floor: 5, name: "인스타 · 스레드 바이럴 스튜디오", icon: "🎨", people: ["agent-room", "viral-marketer", "shorts-pd", "community", "blog", "youtube"], role: "릴스 · 카드뉴스 · 컷편집" },
-    { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude", "excel", "ebook", "kmong", "data-reviewer"], role: "전자책 · 엑셀 · QA" },
+    { floor: 4, name: "크몽 전자책 · 템플릿 개발실", icon: "✍️", people: ["claude", "excel", "ebook", "kmong", "notion-architect", "data-reviewer"], role: "전자책 · 엑셀 · QA" },
     { floor: 3, name: "리틀리 굿즈 · 디자인 스튜디오", icon: "🎨", people: ["emoticon-pd", "goods", "littly", "motion"], role: "브랜드 · 캐릭터 · 굿즈 디자인" },
     { floor: 2, name: "시장 리서치 & 검수·정산실", icon: "🔍", people: ["trend-hunter", "quant-cfo", "tax-mgr", "legal-mgr", "trend-dev", "market-radar"], role: "트렌드 개발 · 자료검수 · 정산 · 법무" },
     { floor: 1, name: "웰컴 로비 & 크리에이터 라운지", icon: "🚪", people: ["cs-desk", "human-cs", "security", "qa-ops", "deliver"], lobby: true, role: "CS · 보안 · 배포 QA · 발송" },
@@ -108,6 +109,7 @@
     "ebook": "전자책·PDF 편집",
     "kmong": "크몽 등록·심사",
     "goods": "굿즈·스티커 디자인",
+    "notion-architect": "노션 템플릿·운영 허브",
     "littly": "리틀리 스토어 운영",
     "motion": "움티콘·모션 제작",
     "planning-lead": "상품·사업 기획 총괄",

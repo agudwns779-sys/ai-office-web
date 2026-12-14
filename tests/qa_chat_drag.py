@@ -209,6 +209,7 @@ def main() -> int:
         check("⚡" in badges.get("season", ""), "시즌 좌석 배지에 ⚡ 그로(깃 종료 반영)",
               f"season={badges.get('season', '-')!r} / 수집 {len(badges)}명")
         check("🔀" in badges.get("cs", ""), "응대 좌석 배지에 🔀 오픈", badges.get("cs", "-"))
+        check("✨" in badges.get("notion", ""), "신입 노션 아키텍트 좌석 배지에 ✨ 재미", badges.get("notion", "-"))
         check("✨" in badges.get("kpi", ""), "재미 좌석 배지에 ✨", badges.get("kpi", "-"))
         check(not any("깃" in v for v in badges.values()), "종료된 깃 배지 없음", str([k for k, v in badges.items() if "깃" in v]))
         check(not overflow, "좌석 배지 글자 잘림 0건", "; ".join(overflow[:4]))
