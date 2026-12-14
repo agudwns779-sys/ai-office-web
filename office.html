@@ -1216,6 +1216,16 @@ body{ background:radial-gradient(120% 90% at 50% 0%,#fffdf7 0%,#f8f3e8 45%,#f2ec
 .tile .nums b.tot{ color:#8a6b3c; }
 .tile .nums b.num-miss{ font-family:var(--f-body); font-size:calc(11.5px*var(--s)); color:#a3947c; font-weight:800; }
 .tile .note{ margin-top:4px; font-size:calc(9.8px*var(--s)); color:#8a795e; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* 채널 보드 — 🛒 판매 채널 · 📣 홍보 채널 구분 */
+.tgrp{ margin-bottom:9px; min-width:0; }
+.tgrp:last-of-type{ margin-bottom:0; }
+.tgh{ display:flex; align-items:center; gap:6px; margin:0 0 6px; min-width:0; }
+.tgh .bd{ display:inline-flex; align-items:center; gap:4px; flex:0 0 auto; height:21px; padding:0 9px; border-radius:99px; border:1.5px solid;
+  font-size:calc(9.9px*var(--s)); font-weight:800; letter-spacing:.01em; white-space:nowrap; }
+.tgh .sub{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:calc(9.4px*var(--s)); color:#a3947c; font-weight:800; }
+.tgh .n{ margin-left:auto; flex:0 0 auto; font-family:var(--f-num); font-size:calc(9.6px*var(--s)); color:#a3947c; font-weight:800; }
+.tgh.sell .bd{ border-color:#a9dcbf; background:#eefaf3; color:#11764a; }
+.tgh.promo .bd{ border-color:#b6cdf0; background:#f1f6ff; color:#2a4f92; }
 /* 지시 전달 실패 */
 .fmsg.err{ --mc:#d9534f; }
 .fmsg.err .fx{ background:#fff2f0; border-color:#f3cfca; color:#8d2f2b; }
@@ -1451,7 +1461,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
 .ib-sc.open{ border-color:#b6cdf0; background:#f1f6ff; color:#2a4f92; }
 .ib-sc.prep{ border-color:#dcd2e8; background:#f7f3fd; color:#5f4a80; }
 .ib-sc.tot{ border-color:#e0cfa8; background:#fbf5e7; color:#7a5418; }
-.ib-cols{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.ib-cols{ display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:8px; align-items:start; }
 .ib-col{ min-width:0; background:#fbf7ef; border:1.5px solid #eee2cb; border-radius:12px; padding:8px 9px 7px;
   display:flex; flex-direction:column; gap:5px; }
 .ib-col .ch{ display:flex; align-items:center; gap:5px; font-size:calc(10.8px*var(--s)); font-weight:800; color:#5c4a31; min-width:0; }
@@ -1476,6 +1486,18 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
 .ib-more:hover{ background:linear-gradient(180deg,#ffdf9f,#f7ae33); }
 .hbtn-n{ display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:17px; padding:0 5px;
   border-radius:99px; background:#f2a01d; color:#3d2a06; font-family:var(--f-num); font-size:calc(10.2px*var(--s)); font-weight:800; }
+/* 아이템 현황판 — 🛒 판매 채널 칸 + 📣 홍보 채널 줄 */
+.ibgh{ display:flex; align-items:center; gap:6px; margin:0 0 7px; flex-wrap:wrap; min-width:0; }
+.ibgh .bd{ display:inline-flex; align-items:center; gap:4px; flex:0 0 auto; height:21px; padding:0 9px; border-radius:99px; border:1.5px solid;
+  font-size:calc(9.9px*var(--s)); font-weight:800; white-space:nowrap; }
+.ibgh.sell .bd{ border-color:#a9dcbf; background:#eefaf3; color:#11764a; }
+.ibgh.promo .bd{ border-color:#b6cdf0; background:#f1f6ff; color:#2a4f92; }
+.ibgh .sub{ min-width:0; font-size:calc(9.4px*var(--s)); color:#8a795e; font-weight:800; }
+.ib-promo{ margin-top:9px; padding-top:8px; border-top:1.5px solid #efe4cd; }
+.ib-promo .pcs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:5px; }
+.ib-promo .pc{ display:flex; align-items:baseline; gap:5px; min-width:0; background:#f1f6ff; border:1.5px solid #dbe6fa; border-radius:9px; padding:5px 8px; }
+.ib-promo .pc b{ flex:0 0 auto; font-size:calc(10.2px*var(--s)); font-weight:800; color:#2a4f92; white-space:nowrap; }
+.ib-promo .pc span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:calc(9.4px*var(--s)); color:#5d7191; font-weight:800; }
 @media (max-width:939px){ .ib-cols{ grid-template-columns:1fr; } .ib-foot .ib-more{ order:-1; } }
 /* 아이템 현황판 모달 */
 .ibox-card{ width:min(1080px,100%); max-height:min(90vh,940px); }
@@ -1957,7 +1979,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
   <div class="box-card ibox-card" role="dialog" aria-label="아이템 현황판">
     <div class="box-head">
       <span class="box-em">🗂️</span>
-      <div class="box-tt"><b>아이템 현황판</b><i>데일리킷이 만들고 파는 상품·아이템 전체 <b id="itTotal">19</b>건 · 채널 5곳 · 기준 2026-12-14</i></div>
+      <div class="box-tt"><b>아이템 현황판</b><i>데일리킷이 만들고 파는 상품·아이템 전체 <b id="itTotal">19</b>건 · 🛒 판매 5곳 · 📣 홍보 4곳 · 기준 2026-12-14</i></div>
       <button class="box-x" id="itX" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="ib-tabs" id="itTabs"></div>
@@ -1992,15 +2014,15 @@ var STAFF = {
     duty:'4대 사업 최종 의사결정·승인', work:'크몽 6건 · 카카오 이모티콘 승인 검토', prog:62, state:'work',
     kpis:[['크몽','6건 심사'],['리틀리','5종 공개'],['이모티콘','심사 대기']],
     presets:[
-      ['📊 5대 채널 브리핑','5대 채널(크몽·리틀리·그로블·인스타·카카오 이모티콘) 현황을 한 장으로 브리핑해 줘'],
-      ['👔 피클에게 일임','피클 본부장한테 이번 주 5대 채널 큰 업무 맡기고 팀별로 배분해서 진행하게 해 줘'],
+      ['📊 판매·홍보 채널 브리핑','🛒 판매(리틀리·크몽·그로블·노션 글로벌·카카오 이모티콘)과 📣 홍보(인스타·스레드·유튜브·블로그)로 나눠서 현황을 한 장으로 브리핑해 줘'],
+      ['👔 피클에게 일임','피클 본부장한테 이번 주 판매·홍보 채널 큰 업무 맡기고 팀별로 배분해서 진행하게 해 줘'],
       ['✅ 승인 안건만','대표님 승인이 필요한 안건만 뽑아서 정리해 줘']] },
   pickle:{ name:'피클', short:'피클', title:'총괄 관리자 · COO', tag:'COO', floor:6,
     color:'#ef6a5b', look:{ hair:'short', hairColor:'#2b2f38', acc:'vest' },
-    duty:'부서 배분·일정·5대 채널 총괄', work:'5대 채널 업무 배분표 정리', prog:78, state:'work',
+    duty:'부서 배분·일정·판매·홍보 채널 총괄', work:'판매·홍보 채널 업무 배분표 정리', prog:78, state:'work',
     kpis:[['지휘','4개 팀'],['회의','16:30'],['보고','1장 취합']],
     presets:[
-      ['🗂 오늘 업무 배분','오늘 5대 채널 업무를 팀별로 나눠서 배분하고 진행 상황까지 챙겨 줘'],
+      ['🗂 오늘 업무 배분','오늘 판매·홍보 채널 업무를 팀별로 나눠서 배분하고 진행 상황까지 챙겨 줘'],
       ['🤝 올핸즈 회의','올핸즈 회의 열어서 임원 10명한테 이번 주 할 일 나눠 줘'],
       ['🧾 결과 취합','4개 팀 작업 결과를 한 장으로 취합해서 보고해 줘']] },
   muse:{ name:'메타 뮤즈', short:'뮤즈', title:'크리에이티브 디렉터 · CD', tag:'CD', floor:5,
@@ -2013,10 +2035,10 @@ var STAFF = {
       ['🖼 썸네일 2안','릴스 썸네일 A/B 2안 만들어 줘']] },
   gemini:{ name:'제미나이', short:'제미나이', title:'전략기획실장 · CSO', tag:'CSO', floor:6,
     color:'#7b61ff', look:{ hair:'short', hairColor:'#23263a', acc:'glasses' },
-    duty:'사업 전략·시장 데이터 검증', work:'5대 채널 전략 데이터 검증', prog:55, state:'work',
+    duty:'사업 전략·시장 데이터 검증', work:'판매·홍보 채널 전략 데이터 검증', prog:55, state:'work',
     kpis:[['검증','12항목'],['경쟁사','12곳'],['전략','1장']],
     presets:[
-      ['✨ 전략 검증','5대 채널 전략이랑 크몽 전자책 기획안 데이터로 검증해 줘'],
+      ['✨ 전략 검증','판매·홍보 채널 전략이랑 크몽 전자책 기획안 데이터로 검증해 줘'],
       ['📈 시장 데이터','카카오 이모티콘 시장 규모·경쟁작 데이터 정리해 줘'],
       ['🧭 대안 3개','지금 전략에서 빠진 위험과 대안 3개 짚어 줘']] },
   claude:{ name:'클로드', short:'클로드', title:'수석 카피·품질팀장 · QA', tag:'QA', floor:4,
@@ -2662,8 +2684,8 @@ var FLOORS = [
   done:[{ t:'임원실 전용 층 분리 완료' },{ t:'유튜브 영상 분석·방향 확정', who:'ceo' },{ t:'전 플랫폼 문구 통일' }],
   wait:['크몽 6건 (약 12-22)','카카오 심사 결과'],
   acts:[
-    ['⚡','5대 채널 브리핑','5대 채널 현황을 한 장으로 브리핑해 줘'],
-    ['👔','피클에게 일임','피클 본부장한테 이번 주 5대 채널 업무 배분해서 진행하게 해 줘'],
+    ['⚡','판매·홍보 채널 브리핑','판매·홍보 채널 현황을 한 장으로 브리핑해 줘'],
+    ['👔','피클에게 일임','피클 본부장한테 이번 주 판매·홍보 채널 업무 배분해서 진행하게 해 줘'],
     ['✅','승인 안건만','대표님 승인이 필요한 안건만 뽑아서 정리해 줘']],
   staff:['ceo','bang','grace'],
   mat:'wood',
@@ -2702,12 +2724,12 @@ var FLOORS = [
   rProps:[['sofa',2,81,8,8],['plant',94,72,3.5,15],['board',56,60,9,11],['coffee',24,50,7,10]] },
 { n:6, role:'총괄·전략', name:'총괄관리본부 · 전략회의실', en:'COO Office · Strategy Board', st:'배분·취합 중', ok:'info',
   acc:'#7b61ff', acc2:'#5538d6', wall:'#ece5ff', floorCol:'#d8d0f2', rug:'#d3c8fb',
-  goal:'부서 배분·지휘·취합 — 5대 채널을 하나의 흐름으로',
-  doing:[['👔','방미진·손은혜 인계 절차 정리','70%','pickle'],['📊','5대 채널 주간 실적 취합','62%','kpi']],
+  goal:'부서 배분·지휘·취합 — 판매·홍보 채널을 하나의 흐름으로',
+  doing:[['👔','방미진·손은혜 인계 절차 정리','70%','pickle'],['📊','판매·홍보 채널 주간 실적 취합','62%','kpi']],
   done:[{ t:'유튜브 영상 분석 전 직원 회의', who:'pickle' },{ t:'1소재→4포맷 배분표 확정', who:'planning' },{ t:'신규 직원 13명 릴레이 배포' }],
   wait:['회의록 자동 취합'],
   acts:[
-    ['👔','피클에게 일임','피클 본부장한테 오늘 5대 채널 큰 업무 통째로 맡기고 팀장들한테 나눠서 진행하게 해 줘'],
+    ['👔','피클에게 일임','피클 본부장한테 오늘 판매·홍보 채널 큰 업무 통째로 맡기고 팀장들한테 나눠서 진행하게 해 줘'],
     ['🗣','올핸즈 회의','올핸즈 회의 열어서 임원 10명한테 이번 주 할 일 나눠 줘'],
     ['🧾','결과 취합','4개 팀 작업 결과 한 번에 정리해 줘']],
   staff:['pickle','gemini','idea','planning','kpi','growth','season'],
@@ -2724,7 +2746,7 @@ var FLOORS = [
   rProps:[['table',34,77,15,11],['board',5,66,8,12],['rack',86,64,5,24],['plant',20,72,4,16],['coffee',8,76,8,12]] },
 { n:5, role:'콘텐츠', name:'인스타 · 블로그 · 유튜브 스튜디오', en:'Content Studio · Insta · Blog · YouTube', st:'게시·운영 중', ok:'info',
   acc:'#e8478f', acc2:'#b32a68', wall:'#ffe3ef', floorCol:'#eccfe0', rug:'#fbc0da',
-  goal:'릴스·카드뉴스·스레드로 5대 채널 유입 만들기',
+  goal:'릴스·카드뉴스·스레드로 판매·홍보 채널 유입 만들기',
   doing:[['🔁','1소재→4포맷 전환 운영','72%','viral'],['📈','트래픽 1시간 자동 집계 (리틀리 PV 105)','가동','viral'],['🎬','릴스·쇼츠 컷 편집','58%','shorts']],
   done:[{ t:'재고조사 내레이션 쇼츠 게시', who:'shorts' },{ t:'블로거 글 15편·서치콘솔 완료', who:'blog' },{ t:'리틀리·인스타·스레드 문구 통일', who:'viral' }],
   wait:['썸네일 문구 검수'],
@@ -2794,7 +2816,7 @@ var FLOORS = [
 { n:2, role:'리서치·정산', name:'트렌드 리서치 · 정산·법무실', en:'Trend Research · Settlement & Legal', st:'조사 중', ok:'info',
   acc:'#3f6fd8', acc2:'#23479e', wall:'#e3ebff', floorCol:'#cfdcf5', rug:'#c2d2f7',
   goal:'경쟁사·트렌드 조사와 수익 정산으로 판매 구조 점검',
-  doing:[['📈','5대 채널 매출 시뮬레이션','66%','quant'],['🧾','이번 달 정산·세무구간 검산','74%','tax'],['⚖️','카카오 심사 약관·저작권 검토','52%','legal']],
+  doing:[['📈','판매·홍보 채널 매출 시뮬레이션','66%','quant'],['🧾','이번 달 정산·세무구간 검산','74%','tax'],['⚖️','카카오 심사 약관·저작권 검토','52%','legal']],
   done:[{ t:'이모티콘 상위권 트렌드 조사', who:'hunter' },{ t:'웨딩플래너 상품 시장조사', who:'hunter' },{ t:'유튜브 "2달 1억" 팩트체크', who:'quant' }],
   wait:['정산 0원 · 입금 대기'],
   acts:[
@@ -2845,7 +2867,7 @@ FLOORS.forEach(function(f){ F[f.n] = f; });
    ============================================================ */
 var MEET = {
   room:'6층 전략회의실',
-  topic:'올핸즈 — 12월 2주 5대 채널 배분',
+  topic:'올핸즈 — 12월 2주 판매·홍보 채널 배분',
   at:'12-12 16:30', who:'임원 10명',
   sum:[
     '크몽 6건 심사 → 4층 클로드가 계속 관리, 승인은 약 12-22 예상',
@@ -2853,7 +2875,7 @@ var MEET = {
     '구매 문의·파일 재발송 → 1층 하나가 단일 창구로 전담'
   ],
   lines:[
-    ['pickle','이번 주는 5대 채널을 한 줄기로 묶습니다. 크몽·리틀리는 4층, 이모티콘은 3층, 유입은 5층입니다.'],
+    ['pickle','이번 주는 판매·홍보 채널을 한 줄기로 묶습니다. 크몽·리틀리는 4층, 이모티콘은 3층, 유입은 5층입니다.'],
     ['emoticon','「하트토끼의 하루」는 12-12에 제안서를 넣었고 심사 대기입니다. 2탄 8종은 이번 주 안에 컷 구성까지 끝내겠습니다.'],
     ['cs','리틀리 문의 3건, 재발송 2건 접수했습니다. 답변 문구는 4층 검수본을 쓰고 있습니다.'],
     ['gemini','이모티콘은 심사 통과 후 2주가 첫 매출 구간입니다. 그때 리틀리 굿즈와 같이 노출하는 편이 좋습니다.']
@@ -2861,13 +2883,17 @@ var MEET = {
 };
 
 /* 플랫폼 보드 — 수치는 trafficData()가 만들고, 여기서는 이름·담당자만 정한다. */
+/* g: 'sell' = 🛒 판매 채널(결제·정산) · 'promo' = 📣 홍보 채널(유입). 이 구분으로 보드가 두 줄로 갈라진다. */
 var PLAT = [
-  { key:'store', k:'리틀리', e:'🛍️', st:'ok', who:['littly','goods','cs','muse'] },
-  { key:'insta', k:'인스타', e:'📸', st:'ok', who:['viral','muse','shorts'] },
-  { key:'threads', k:'스레드', e:'🧵', st:'info', who:['viral'] },
-  { key:'youtube', k:'유튜브', e:'▶️', st:'info', who:['youtube','shorts'] },
-  { key:'blog', k:'블로그', e:'📝', st:'info', who:['blog'] },
-  { key:'kmong', k:'크몽', e:'🛒', st:'wait', who:['kmong','claude','cs','tax'] }
+  { key:'store', k:'리틀리', e:'🛍️', g:'sell', st:'ok', who:['littly','goods','cs','muse'] },
+  { key:'kmong', k:'크몽', e:'🛒', g:'sell', st:'wait', who:['kmong','claude','cs','tax'] },
+  { key:'groble', k:'그로블', e:'🧾', g:'sell', st:'ok', who:['pickle','goods','cs','tax'] },
+  { key:'global', k:'노션 글로벌', e:'🌍', g:'sell', st:'info', who:['global','pickle','tax'] },
+  { key:'kakao', k:'카카오 이모티콘', e:'💬', g:'sell', st:'wait', who:['emoticon','motion','legal'] },
+  { key:'insta', k:'인스타', e:'📸', g:'promo', st:'ok', who:['viral','muse','shorts'] },
+  { key:'threads', k:'스레드', e:'🧵', g:'promo', st:'info', who:['viral'] },
+  { key:'youtube', k:'유튜브', e:'▶️', g:'promo', st:'info', who:['youtube','shorts'] },
+  { key:'blog', k:'블로그', e:'📝', g:'promo', st:'info', who:['blog'] }
 ];
 /* 사옥 화면의 오늘·누적 방문 보드. localStorage['traffic_stats'](매시간 자동 집계가 mini-app state set 으로 쓸어 넣는다)가 있으면 그 값이 우선한다. */
 function trafficData(){
@@ -2880,49 +2906,65 @@ function trafficData(){
   stamp = stamp ? String(stamp).replace('T', ' ').slice(5, 16) + ' 갱신' : '12-13 19:45 기준';
   var miss = '집계중';
   var rows = [
-    { key:'store', k:'리틀리 스토어', pf:'litt.ly/agudwns779_', e:'🛍️', fl:3,
+    { key:'store', k:'리틀리 스토어', pf:'litt.ly/agudwns779_', e:'🛍️', fl:3, g:'sell',
       today: plus(g('today_pv')) || '+41', total: num(g('littly_pv')) != null ? String(num(g('littly_pv'))) : '105',
       note: '클릭 ' + (num(g('littly_clicks')) != null ? num(g('littly_clicks')) : 13) + ' · 구매 ' + (num(g('littly_orders')) != null ? num(g('littly_orders')) : 0) },
-    { key:'insta', k:'인스타그램', pf:'@dailykit.kr', e:'📸', fl:5,
+    { key:'insta', k:'인스타그램', pf:'@dailykit.kr', e:'📸', fl:5, g:'promo',
       today: plus(g('instagram_today_views')) || miss,
       total: num(g('instagram_reels_views')) != null ? String(num(g('instagram_reels_views'))) : '135+',
       note: '릴스 누적 · 팔로워 ' + (num(g('instagram_followers')) != null ? num(g('instagram_followers')) : 4) + ' · 게시물 ' + (num(g('instagram_posts')) != null ? num(g('instagram_posts')) : 8) },
-    { key:'threads', k:'스레드', pf:'@dailykit.kr', e:'🧵', fl:5,
+    { key:'threads', k:'스레드', pf:'@dailykit.kr', e:'🧵', fl:5, g:'promo',
       today: plus(g('threads_views')) || '+60', total: num(g('threads_views')) != null ? String(num(g('threads_views'))) : '60',
       note: '조회수 · 팔로워 ' + (num(g('threads_followers')) != null ? num(g('threads_followers')) : 1) },
-    { key:'youtube', k:'유튜브', pf:'@dailykitnote', e:'▶️', fl:5,
+    { key:'youtube', k:'유튜브', pf:'@dailykitnote', e:'▶️', fl:5, g:'promo',
       today: g('youtube_today') ? String(g('youtube_today')) : '+20+', total: g('youtube_total') ? String(g('youtube_total')) : '20+',
       note: '숏츠 ' + (num(g('youtube_shorts')) != null ? num(g('youtube_shorts')) : 1) + '편 · 유입 클릭률 50%' },
-    { key:'blog', k:'블로그', pf:'dailykitnote', e:'📝', fl:5,
+    { key:'blog', k:'블로그', pf:'dailykitnote', e:'📝', fl:5, g:'promo',
       today: plus(g('blog_today_views')) || miss, total: num(g('blog_posts')) != null ? num(g('blog_posts')) + '편' : '15편',
       note: '서치콘솔 색인 ' + (num(g('blog_indexed')) != null ? num(g('blog_indexed')) : 15) },
-    { key:'kmong', k:'크몽', pf:'현장패스랩', e:'🛒', fl:4,
+    { key:'kmong', k:'크몽', pf:'현장패스랩', e:'🛒', fl:4, g:'sell',
       today: plus(g('kmong_today_views')) || miss, total: num(g('kmong_pending')) != null ? '심사 ' + num(g('kmong_pending')) + '건' : '심사 6건',
-      note: '판매 ' + (num(g('kmong_orders')) != null ? num(g('kmong_orders')) : 0) + '건 · 승인 후 판매 시작' }
+      note: '판매 ' + (num(g('kmong_orders')) != null ? num(g('kmong_orders')) : 0) + '건 · 승인 후 판매 시작' },
+    { key:'groble', k:'그로블', pf:'groble.im · 데일리킷', e:'🧾', fl:4, g:'sell',
+      today: miss, total: num(g('groble_items')) != null ? num(g('groble_items')) + '종' : '8종',
+      note: '실효 4.84% · 인증 승인 완료 · 판매 ' + (num(g('groble_orders')) != null ? num(g('groble_orders')) : 0) + '건' },
+    { key:'global', k:'노션 글로벌', pf:'Notion · Gumroad', e:'🌍', fl:2, g:'sell',
+      today: '—', total: num(g('global_items')) != null ? num(g('global_items')) + '종' : '1종',
+      note: '한·영 템플릿 · 판매가 확정 전' },
+    { key:'kakao', k:'카카오 이모티콘', pf:'이모티콘 스튜디오', e:'💬', fl:3, g:'sell',
+      today: '—', total: num(g('kakao_sets')) != null ? num(g('kakao_sets')) + '탄' : '1탄',
+      note: '심사 대기 · 2탄 8종 시안' }
   ];
   return { stamp:stamp, rows:rows,
-    store: rows[0], insta: rows[1], threads: rows[2], youtube: rows[3], blog: rows[4], kmong: rows[5] };
+    store: rows[0], insta: rows[1], threads: rows[2], youtube: rows[3], blog: rows[4], kmong: rows[5], groble: rows[6] };
 }
 function renderTraffic(){
   var el = $('traffic'); if (!el) return;
   var d = trafficData(), cur = state.view === 'floor' ? state.floor : null;
   var mine = !!cur && d.rows.some(function(r){ return r.fl === cur; });
-  var list = d.rows.slice().sort(function(a, b){
-    var am = a.fl === cur ? 0 : 1, bm = b.fl === cur ? 0 : 1;
-    return am - bm;
-  });
-  var tiles = list.map(function(r){
+  var tile = function(r){
     var cell = function(label, val){
-      var isMiss = val === '집계중';
+      var isMiss = (val === '집계중' || val === '—');
       return '<b' + (isMiss ? ' class="num-miss"' : '') + '><small>' + label + '</small>' + esc(val) + '</b>';
     };
     return '<div class="tile' + (r.fl === cur ? ' on' : '') + '">'
       + '<div class="th"><span aria-hidden="true">' + r.e + '</span><span class="pf">' + esc(r.k) + '</span><span class="fl">' + pad(r.fl) + 'F</span></div>'
       + '<div class="nums">' + cell('오늘', r.today) + '<b class="tot"><small>누적</small>' + esc(r.total) + '</b></div>'
       + '<div class="note">' + esc(r.note) + '</div></div>';
-  }).join('');
-  el.innerHTML = '<h4><i class="dt"></i>' + (mine ? pad(cur) + 'F 채널 방문 · 누적' : '플랫폼 오늘 방문 · 누적')
-    + '<span class="stamp">' + esc(d.stamp) + ' · 매시간 자동</span></h4><div class="tgrid">' + tiles + '</div>';
+  };
+  /* 🛒 판매 채널과 📣 홍보 채널을 두 묶음으로 그린다 — 한 표에 섞이지 않게. */
+  var grp = function(k, label, sub){
+    var rows = d.rows.filter(function(r){ return r.g === k; })
+      .sort(function(a, b){ return (a.fl === cur ? 0 : 1) - (b.fl === cur ? 0 : 1); });
+    if (!rows.length) return '';
+    return '<div class="tgrp"><div class="tgh ' + k + '"><span class="bd">' + label + '</span>'
+      + '<span class="sub">' + sub + '</span><span class="n">' + rows.length + '곳</span></div>'
+      + '<div class="tgrid">' + rows.map(tile).join('') + '</div></div>';
+  };
+  el.innerHTML = '<h4><i class="dt"></i>' + (mine ? pad(cur) + 'F 채널 현황 · 판매/홍보' : '플랫폼 현황 · 판매 / 홍보 구분')
+    + '<span class="stamp">' + esc(d.stamp) + ' · 매시간 자동</span></h4>'
+    + grp('sell', '🛒 판매 채널', '결제·정산이 일어나는 곳')
+    + grp('promo', '📣 홍보 채널', '사람이 오는 곳');
   var ct = $('trChipTotal'), cd = $('trChipToday');
   if (ct) ct.textContent = d.store.total;
   if (cd) cd.textContent = d.store.today;
@@ -3827,7 +3869,7 @@ function wallDecor(G, f, mode){
   var BW = G.BW, wh = G.wallH, s = '', i, it;
   if (mode === 'band') {
     s += wallWindow(G, f, BW * 0.03, wh * 0.30, BW * 0.20, wh * 0.50);
-    s += wallBoard(G, f, BW * 0.36, wh * 0.26, BW * 0.30, wh * 0.56, '5대 채널 상황판');
+    s += wallBoard(G, f, BW * 0.36, wh * 0.26, BW * 0.30, wh * 0.56, '판매·홍보 채널판');
     s += wallClock(G, BW * 0.795, wh * 0.70, wh * 0.115, f.acc);
     s += onWall(G, BW * 0.865, wh * 0.24, BW * 0.105, wh * 0.34, '#ffffff', 'ln', ' rx="1"');
     s += onWall(G, BW * 0.882, wh * 0.28, BW * 0.071, wh * 0.10, f.acc, '', ' rx="1"');
@@ -3849,7 +3891,7 @@ function wallDecor(G, f, mode){
     var X = BW * it.x, Z = wh * it.z, Wd = BW * it.w, Ht = wh * it.h;
     if (it.t === 'win') s += wallWindow(G, f, X, Z, Wd, Ht);
     else if (it.t === 'clock') s += wallClock(G, X + Wd / 2, Z + Ht / 2, Math.min(Wd, Ht) / 2, f.acc);
-    else if (it.t === 'board') s += wallBoard(G, f, X, Z, Wd, Ht, f.boardTitle || '5대 채널 상황판');
+    else if (it.t === 'board') s += wallBoard(G, f, X, Z, Wd, Ht, f.boardTitle || '판매·홍보 채널판');
     else if (it.t === 'media') s += wallMedia(G, X, Z, Wd, Ht, it.tx || 'DAILYKIT', it.sub || 'WELCOME', f.acc);
     else if (it.t === 'neon') s += wallNeon(G, X, Z, Wd, Ht, it.tx || 'DAILYKIT', it.c || f.acc);
     else if (it.t === 'frames') s += wallFrames(G, X, Z, Wd, Ht, it.n || 3, f.acc);
@@ -4357,9 +4399,9 @@ function floorBody(f){
       + '<p class="hint">위 버튼을 누르거나 입력창에 쓰면 바로 전달됩니다.</p></section>'
     + '<section class="card"><h4>💬 대화<span class="cnt">' + esc(people[0] ? STAFF[people[0]].short : '') + ' · 바로 지시</span></h4>' + feedHTML(people[0]) + '</section>';
 }
-function platRows(agent){
+function platRows(agent, subset){
   var d = trafficData();
-  var list = PLAT.slice().sort(function(a, b){
+  var list = (subset || PLAT).slice().sort(function(a, b){
     var am = agent && a.who.indexOf(agent) >= 0 ? 0 : 1, bm = agent && b.who.indexOf(agent) >= 0 ? 0 : 1;
     return am - bm;
   });
@@ -4374,8 +4416,15 @@ function platRows(agent){
   }).join('');
 }
 function platCard(agent){
+  /* 🛒 판매 채널 / 📣 홍보 채널 두 묶음으로 나눠 보여 준다. */
+  var grp = function(k, label){
+    var rows = PLAT.filter(function(p){ return p.g === k; });
+    if (!rows.length) return '';
+    return '<div class="tgrp"><div class="tgh ' + k + '"><span class="bd">' + label + '</span><span class="n">' + rows.length + '곳</span></div>'
+      + '<div class="plats">' + platRows(agent, rows) + '</div></div>';
+  };
   return '<section class="card"><h4>📊 수익·판매 · 플랫폼 현황판<span class="cnt">' + esc(trafficData().stamp) + '</span></h4>'
-    + '<div class="plats">' + platRows(agent) + '</div></section>';
+    + grp('sell', '🛒 판매 채널') + grp('promo', '📣 홍보 채널') + '</section>';
 }
 function meetCard(){
   return '<section class="card"><h4>💬 6층 회의 요약<span class="cnt">' + esc(MEET.at) + '</span></h4>'
@@ -5535,7 +5584,7 @@ var ICH = {
   littly:{ k:'리틀리', e:'🛍️', kn:'리틀리 스토어', sub:'litt.ly/agudwns779_ · 결제 즉시 자동발송' },
   kmong:{ k:'크몽', e:'📚', kn:'크몽', sub:'판매자 현장패스랩 · 승인 12-22 전후 예상' },
   global:{ k:'노션·글로벌', e:'🌍', kn:'노션·글로벌', sub:'DailyKit · 노션 마켓·Gumroad·Payhip 검토' },
-  groble:{ k:'그로블', e:'🛒', kn:'그로블', sub:'groble.im · 무료 4.84% · 상품 8종 준비' },
+  groble:{ k:'그로블', e:'🧾', kn:'그로블', sub:'groble.im · 실효 4.84% · 판매자 인증 승인 완료 · 상품 8종 등록 중' },
   kakao:{ k:'카카오 이모티콘', e:'💬', kn:'카카오 이모티콘', sub:'이모티콘 스튜디오 · 심사 대기' }
 };
 var IST = { sale:{ t:'판매 중' }, review:{ t:'심사 대기' }, open:{ t:'공개 완료' }, prep:{ t:'준비 중' } };
@@ -5585,16 +5634,26 @@ var ITEMS = [
   { ch:'global', st:'prep', nm:'구독·고정비·생활현금흐름 올인원 노션 템플릿 (Subscription & Life Cashflow OS)', sh:'구독·현금흐름 노션 템플릿 (Subscription & Life Cashflow OS)', price:'판매가 미정', p:'가격 미정',
     fmt:'노션 템플릿 · 한·영 병기 (DB 3개 · 샘플 17행 · 한국어 가이드)', memo:'9/14/19달러 후보 · 제목 한·영 병기 · 웹에 게시만 남음',
     url:'https://app.notion.com/p/DailyKit-Subscription-Life-Cashflow-OS-4360867272c281e1b4f9f06588fbf9e8' },
-  { ch:'groble', st:'prep', nm:'그로블 입점 상품 7종 + 노션 템플릿', price:'동일가', p:'동일가',
-    fmt:'상품설명 · 대표이미지 · 원본 파일 묶음 (상품명 한·영 병기)', memo:'리틀리와 동일가 · 생활비컷·연차·만다라트·통장·볼따구·유통·물류 + 노션 8번째', url:'https://groble.im' },
+  { ch:'groble', st:'prep', nm:'그로블 입점 상품 7종 + 노션 템플릿', price:'리틀리와 동일가', p:'동일가',
+    fmt:'상품설명 · 대표이미지 · 원본 파일 묶음 (상품명 한·영 병기)', memo:'판매자 인증 승인(12-14 12:04) · 8종 등록 진행 중 · 생활비컷·연차·만다라트·통장·볼따구·유통·물류 + 노션', url:'https://groble.im' },
   { ch:'kakao', st:'review', nm:'하트토끼의 하루 이모티콘 1탄', price:'판매가 미정', p:'—',
     fmt:'이모티콘 24종 (360×360 투명 PNG)', memo:'제안 완료 · 심사 대기 · 2탄 시안 준비',
     url:'https://emoticonstudio.kakao.com' }
 ];
+/* 🛒 판매 채널 5곳 — 아이템이 있는 채널만 한 칸씩. 📣 홍보 채널은 판매 상품이 없어 아래 PROMOS 줄로 따로 보여 준다. */
 var ITGROUPS = [
-  { key:'littly', chs:['littly'], e:'🛍️', kn:'리틀리 스토어', title:'🛍️ 리틀리 스토어', sub:'공개 판매 중 · 결제 즉시 자동발송' },
-  { key:'kmong', chs:['kmong'], e:'📚', kn:'크몽', title:'📚 크몽', sub:'판매자 현장패스랩 · 승인은 12-22 전후 예상' },
-  { key:'ext', chs:['global','groble','kakao'], e:'🌍', kn:'확장 채널', title:'🌍 확장 채널', sub:'노션·글로벌 · 그로블 · 카카오 이모티콘' }
+  { key:'littly', g:'sell', chs:['littly'], e:'🛍️', kn:'리틀리', title:'🛍️ 리틀리 스토어', sub:'공개 판매 중 · 결제 즉시 자동발송 · 수수료 8.69%' },
+  { key:'kmong', g:'sell', chs:['kmong'], e:'📚', kn:'크몽', title:'📚 크몽', sub:'판매자 현장패스랩 · 승인은 12-22 전후 예상 · 21.67%' },
+  { key:'groble', g:'sell', chs:['groble'], e:'🧾', kn:'그로블', title:'🧾 그로블', sub:'판매자 인증 승인 완료 · 실효 4.84% · 8종 등록 중' },
+  { key:'global', g:'sell', chs:['global'], e:'🌍', kn:'노션 글로벌', title:'🌍 노션 글로벌', sub:'한·영 템플릿 1종 · 판매가 확정 전' },
+  { key:'kakao', g:'sell', chs:['kakao'], e:'💬', kn:'카카오 이모티콘', title:'💬 카카오 이모티콘', sub:'「하트토끼의 하루」 1탄 심사 대기 · 2탄 시안 준비' }
+];
+/* 📣 홍보 채널 4곳 — 팔지 않고 사람을 모으는 곳. */
+var PROMOS = [
+  { e:'📸', k:'인스타그램', a:'@dailykit.kr', s:'릴스·캐러셀' },
+  { e:'🧵', k:'스레드', a:'@dailykit.kr', s:'글·영상' },
+  { e:'▶️', k:'유튜브', a:'@dailykitnote', s:'쇼츠 주 3편' },
+  { e:'📝', k:'블로그', a:'dailykitnote.blogspot.com', s:'검색 유입' }
 ];
 function itOf(ch){ return ITEMS.filter(function(x){ return x.ch === ch; }); }
 function itStat(){
@@ -5607,39 +5666,42 @@ function renderItems(){
   var s = itStat(), n = ITEMS.length;
   var chip = function(k){ return '<span class="ib-sc ' + k + '">' + IST[k].t + ' <b>' + s[k] + '</b></span>'; };
   var colOf = function(g){
-    var list = [];
-    g.chs.forEach(function(c){ itOf(c).forEach(function(x){ list.push(x); }); });
-    var multi = g.chs.length > 1;
+    var list = itOf(g.key);
     var rows = list.map(function(x){
       return '<div class="ib-item"><i class="ib-dot ' + x.st + '" aria-hidden="true"></i>'
-        + '<span class="inm">' + esc(x.sh || x.nm) + (multi ? '<i>' + esc(ICH[x.ch].k) + ' · ' + esc(IST[x.st].t) + '</i>' : '') + '</span>'
+        + '<span class="inm">' + esc(x.sh || x.nm) + '</span>'
         + '<span class="ipr">' + esc(x.p) + '</span></div>';
     }).join('');
     return '<div class="ib-col"><div class="ch"><span aria-hidden="true">' + esc(g.e) + '</span>'
       + '<span class="cn">' + esc(g.kn) + '</span><b>' + list.length + '</b></div>' + rows + '</div>';
   };
+  var promoCards = PROMOS.map(function(p){
+    return '<div class="pc"><b>' + p.e + ' ' + esc(p.k) + '</b><span>' + esc(p.a) + '</span></div>';
+  }).join('');
   el.innerHTML = '<h4><i class="dt"></i>아이템 현황판<span class="stamp">2026-12-14 기준 · ' + n + '건</span></h4>'
     + '<div class="ib-stat">' + ['sale','review','open','prep'].filter(function(k){ return itStat()[k] > 0; }).map(chip).join('')
     + '<span class="ib-sc tot">전체 <b>' + n + '</b></span></div>'
+    + '<div class="ibgh sell"><span class="bd">🛒 판매 채널</span><span class="sub">돈이 들어오는 곳 · ' + ITGROUPS.length + '곳 · ' + n + '건</span></div>'
     + '<div class="ib-cols">' + ITGROUPS.map(colOf).join('') + '</div>'
-    + '<div class="ib-foot"><span class="fnote">리틀리 ' + s.sale + '건은 지금 결제 가능 · 크몽 ' + itOf('kmong').length + '건은 승인 대기 · 그로블 ' + itOf('groble').length + '건은 입점 준비 · 지금까지 판매 0건·수익 0원 (12-14 집계)</span>'
+    + '<div class="ib-promo"><div class="ibgh promo"><span class="bd">📣 홍보 채널</span><span class="sub">사람이 오는 곳 · ' + PROMOS.length + '곳 · 파는 상품 없음</span></div>'
+    + '<div class="pcs">' + promoCards + '</div></div>'
+    + '<div class="ib-foot"><span class="fnote">리틀리 ' + s.sale + '건은 지금 결제 가능 · 크몽 ' + itOf('kmong').length + '건은 승인 대기 · 그로블 8종은 등록 진행 중(인증 승인 완료) · 지금까지 판매 0건·수익 0원 (12-14 집계)</span>'
     + '<button class="ib-more" type="button" data-ipen="1">전체 ' + n + '건 표로 보기 ›</button></div>';
   var bn = $('btnItemsN'); if (bn) bn.textContent = n;
 }
 var itState = { cat:'all' };
 function renderItemsModal(){
   var tabs = $('itTabs'), body = $('itBody'); if (!tabs || !body) return;
-  var ext = ITEMS.length - itOf('littly').length - itOf('kmong').length;
-  var tabsDef = [['all', '전체', ITEMS.length], ['littly', '🛍️ 리틀리', itOf('littly').length],
-    ['kmong', '📚 크몽', itOf('kmong').length], ['ext', '🌍 확장 채널', ext]];
+  var tabsDef = [['all', '전체', ITEMS.length]].concat(ITGROUPS.map(function(g){
+    return [g.key, g.e + ' ' + g.kn, itOf(g.key).length];
+  }));
   tabs.innerHTML = tabsDef.map(function(t){
     return '<button class="tb' + (itState.cat === t[0] ? ' on' : '') + '" type="button" data-icat="' + t[0] + '">'
       + esc(t[1]) + ' <b>' + t[2] + '</b></button>';
   }).join('') + '<span class="tb-sp" aria-hidden="true"></span>';
   var groups = ITGROUPS.filter(function(g){ return itState.cat === 'all' || g.key === itState.cat; });
   body.innerHTML = groups.map(function(g){
-    var list = [];
-    g.chs.forEach(function(c){ itOf(c).forEach(function(x){ list.push(x); }); });
+    var list = itOf(g.key);
     var rows = list.map(function(x){
       var meta = [];
       if (x.no) meta.push(x.no);
@@ -5653,9 +5715,17 @@ function renderItemsModal(){
         + '<div class="ilk">' + (x.url ? '<a class="lk" href="' + esc(x.url) + '" target="_blank" rel="noopener">열기 ›</a>' : '') + '</div>'
         + '</div>';
     }).join('');
-    return '<div class="igrp"><div class="igh"><span class="gn">' + esc(g.title) + '<span class="n">' + list.length + '건</span></span>'
+    return '<div class="igrp"><div class="igh"><span class="gn"><i class="ib-sc sale" style="height:19px;padding:0 7px;margin-right:5px;font-size:9.4px">🛒 판매</i>' + esc(g.title) + '<span class="n">' + list.length + '건</span></span>'
       + '<span class="sub">' + esc(g.sub) + '</span></div>' + rows + '</div>';
-  }).join('');
+  }).join('') + (itState.cat === 'all'
+    ? '<div class="igrp"><div class="igh"><span class="gn"><i class="ib-sc open" style="height:19px;padding:0 7px;margin-right:5px;font-size:9.4px">📣 홍보</i>홍보 채널<span class="n">' + PROMOS.length + '곳</span></span>'
+      + '<span class="sub">파는 상품 없음 · 유입 전용</span></div>'
+      + PROMOS.map(function(p){
+          return '<div class="irow"><div class="inm">' + p.e + ' ' + esc(p.k) + '<i>홍보 채널</i></div>'
+            + '<div class="ipr">—</div><div class="ifm">' + esc(p.a) + ' · ' + esc(p.s) + '</div>'
+            + '<div class="ist"><span class="ib-tag open">홍보</span></div><div class="ilk"></div></div>';
+        }).join('') + '</div>'
+    : '');
   var tt = $('itTotal'); if (tt) tt.textContent = ITEMS.length;
 }
 function openItems(cat){
