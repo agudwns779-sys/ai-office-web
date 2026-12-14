@@ -1617,7 +1617,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
         <button class="hbtn hkey" id="btnApiKey" title="내 API 키 설정 · 릴레이 호출 헤더"><span aria-hidden="true">🔑</span><span>API 키</span></button>
       </div>
       <button class="hbtn hbox" id="btnBox" title="지금까지 만든 결과물 보관함"><span aria-hidden="true">📦</span><span>보관함</span></button>
-      <button class="hbtn hbox" id="btnItems" title="우리가 만들고 파는 아이템 전체 현황판 (채널·상태·가격·파일)"><span aria-hidden="true">🗂️</span><span>아이템</span><b class="hbtn-n" id="btnItemsN">19</b></button>
+      <button class="hbtn hbox" id="btnItems" title="우리가 만들고 파는 아이템 전체 현황판 (채널·상태·가격·파일)"><span aria-hidden="true">🗂️</span><span>아이템</span><b class="hbtn-n" id="btnItemsN">34</b></button>
     </div>
   </header>
 
@@ -1867,7 +1867,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       <div class="bth"><span>🛍️</span></div>
       <div class="bct">
         <div class="bnm">리틀리 스토어 전체 <i>스토어</i></div>
-        <p class="bds">데일리킷 리틀리 스토어 · 상품 8종 모아 보기</p>
+        <p class="bds">데일리킷 리틀리 스토어 · 상품 15종 모아 보기</p>
         <div class="bmt"><b>전체 보기</b><span>공개 중</span></div>
         <div class="bak">
         <a class="lk m" href="https://litt.ly/agudwns779_" target="_blank" rel="noopener">스토어 열기</a>
@@ -2032,7 +2032,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
   <div class="box-card ibox-card" role="dialog" aria-label="아이템 현황판">
     <div class="box-head">
       <span class="box-em">🗂️</span>
-      <div class="box-tt"><b>아이템 현황판</b><i>데일리킷이 만들고 파는 상품·아이템 전체 <b id="itTotal">19</b>건 · 🛒 판매 5곳 · 📣 홍보 4곳 · 기준 2026-12-14</i></div>
+      <div class="box-tt"><b>아이템 현황판</b><i>데일리킷이 만들고 파는 상품·아이템 전체 <b id="itTotal">34</b>건 · 🛒 판매 5곳 · 📣 홍보 4곳 · 기준 2026-12-14</i></div>
       <button class="box-x" id="itX" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="ib-tabs" id="itTabs"></div>
@@ -3013,7 +3013,7 @@ function trafficData(){
       today: plus(g('kmong_today_views')) || miss, total: num(g('kmong_pending')) != null ? '심사 ' + num(g('kmong_pending')) + '건' : '심사 6건',
       note: '판매 ' + (num(g('kmong_orders')) != null ? num(g('kmong_orders')) : 0) + '건 · 승인 후 판매 시작' },
     { key:'groble', k:'그로블', pf:'groble.im · 데일리킷', e:'🧾', fl:4, g:'sell',
-      today: miss, total: num(g('groble_items')) != null ? num(g('groble_items')) + '종' : '8종',
+      today: miss, total: num(g('groble_items')) != null ? num(g('groble_items')) + '종' : '11종',
       note: '실효 4.84% · 인증 승인 완료 · 판매 ' + (num(g('groble_orders')) != null ? num(g('groble_orders')) : 0) + '건' },
     { key:'global', k:'노션 글로벌', pf:'Notion · Gumroad', e:'🌍', fl:2, g:'sell',
       today: '—', total: num(g('global_items')) != null ? num(g('global_items')) + '종' : '1종',
@@ -5676,7 +5676,7 @@ var ICH = {
   littly:{ k:'리틀리', e:'🛍️', kn:'리틀리 스토어', sub:'litt.ly/agudwns779_ · 결제 즉시 자동발송' },
   kmong:{ k:'크몽', e:'📚', kn:'크몽', sub:'판매자 현장패스랩 · 승인 12-22 전후 예상' },
   global:{ k:'노션·글로벌', e:'🌍', kn:'노션·글로벌', sub:'DailyKit · 노션 마켓·Gumroad·Payhip 검토' },
-  groble:{ k:'그로블', e:'🧾', kn:'그로블', sub:'groble.im · 실효 4.84% · 판매자 인증 승인 완료 · 상품 8종 등록 중' },
+  groble:{ k:'그로블', e:'🧾', kn:'그로블', sub:'groble.im · 실효 4.84% · 판매자 인증 승인 완료 · 상품 11종 판매 중' },
   kakao:{ k:'카카오 이모티콘', e:'💬', kn:'카카오 이모티콘', sub:'이모티콘 스튜디오 · 심사 대기' }
 };
 var IST = { sale:{ t:'판매 중' }, review:{ t:'심사 대기' }, open:{ t:'공개 완료' }, prep:{ t:'준비 중' } };
@@ -5711,6 +5711,21 @@ var ITEMS = [
   { ch:'littly', st:'sale', nm:'2.2% 통장 프리랜서 정산', price:'9,900 / 16,900원', p:'9,900원~',
     fmt:'HTML 계산기 · 가이드 PDF 4쪽 · 풀팩 엑셀 6시트', auto:'자동발송', memo:'2027 원천징수 3.3→2.2%',
     url:'https://litt.ly/agudwns779_/sale/fVw5zo0' },
+  { ch:'littly', st:'sale', nm:'전통문양 연말연초 인사카드 16종', price:'3,900원', p:'3,900원',
+    fmt:'PNG 16장 (1080×1350) · ZIP 27.3 MB', auto:'자동발송', memo:'12-14 공개 · 단청·매화·한옥 16그림',
+    url:'https://litt.ly/agudwns779_/sale/ga6Y0j7' },
+  { ch:'littly', st:'sale', nm:'미국 오리지널 크리스마스 카드 16종', price:'3,900원', p:'3,900원',
+    fmt:'PNG 16장 (1080×1350) · ZIP 26.4 MB', auto:'자동발송', memo:'12-14 공개 · 1950년대 빈티지 16그림',
+    url:'https://litt.ly/agudwns779_/sale/5pOEbhD' },
+  { ch:'littly', st:'sale', nm:'2027 만세력 신년운세 궁합 분석기', price:'9,900 / 14,900원', p:'9,900원~',
+    fmt:'웹앱 HTML · 가이드 PDF 4쪽 (한·영) · ZIP 312.8 kB', auto:'자동발송', memo:'12-14 공개 · 사주·대운·2027 월별·궁합',
+    url:'https://litt.ly/agudwns779_/sale/JnZO9P1' },
+  { ch:'littly', st:'sale', nm:'행운번호 조합기 6/45 통계 스튜디오', price:'5,900 / 8,900원', p:'5,900원~',
+    fmt:'웹앱 HTML · 가이드 PDF 3쪽 (한·영) · ZIP 225.7 kB', auto:'자동발송', memo:'12-14 공개 · 역대 1,253회 통계',
+    url:'https://litt.ly/agudwns779_/sale/FH8TxHl' },
+  { ch:'littly', st:'sale', nm:'사주 분석기 + 로또 조합기 2종 세트', price:'12,900 / 23,800원', p:'12,900원~',
+    fmt:'ZIP 2종 · 가이드 PDF 4종 (한·영) · 537.7 kB', auto:'자동발송', memo:'12-14 공개 · 46% 할인 세트',
+    url:'https://litt.ly/agudwns779_/sale/oDzYWH3' },
   { ch:'kmong', st:'review', no:'#906953', nm:'2027 유통관리사 2급 핵심 PDF+웹학습지', price:'19,000원', p:'19,000원',
     fmt:'PDF 62쪽 · 학습웹 301KB · 맛보기 8쪽', memo:'12-10 제출' },
   { ch:'kmong', st:'review', no:'#907118', nm:'2027 물류관리사 단기합격 PDF+웹학습지', price:'29,000원', p:'29,000원',
@@ -5726,8 +5741,39 @@ var ITEMS = [
   { ch:'global', st:'prep', nm:'구독·고정비·생활현금흐름 올인원 노션 템플릿 (Subscription & Life Cashflow OS)', sh:'구독·현금흐름 노션 템플릿 (Subscription & Life Cashflow OS)', price:'판매가 미정', p:'가격 미정',
     fmt:'노션 템플릿 · 한·영 병기 (DB 3개 · 샘플 17행 · 한국어 가이드)', memo:'9/14/19달러 후보 · 제목 한·영 병기 · 웹에 게시만 남음',
     url:'https://app.notion.com/p/DailyKit-Subscription-Life-Cashflow-OS-4360867272c281e1b4f9f06588fbf9e8' },
-  { ch:'groble', st:'prep', nm:'그로블 입점 상품 7종 + 노션 템플릿', price:'리틀리와 동일가', p:'동일가',
-    fmt:'상품설명 · 대표이미지 · 원본 파일 묶음 (상품명 한·영 병기)', memo:'판매자 인증 승인(12-14 12:04) · 8종 등록 진행 중 · 생활비컷·연차·만다라트·통장·볼따구·유통·물류 + 노션', url:'https://groble.im' },
+  { ch:'groble', st:'sale', nm:'2027 만세력 신년운세 궁합 분석기', price:'9,900원', p:'9,900원',
+    fmt:'웹앱 HTML · 가이드 PDF 4쪽 (한·영)', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/VYqKLk' },
+  { ch:'groble', st:'sale', nm:'행운번호 조합기 6/45 통계 스튜디오', price:'5,900원', p:'5,900원',
+    fmt:'웹앱 HTML · 가이드 PDF 3쪽 (한·영)', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/CknKEY' },
+  { ch:'groble', st:'sale', nm:'사주 분석기 + 로또 조합기 2종 세트', price:'12,900원', p:'12,900원',
+    fmt:'ZIP 2종 · 가이드 PDF 4종 (한·영)', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/LASEJS' },
+  { ch:'groble', st:'sale', nm:'10초 생활비 컷 계산기', price:'3,900원~', p:'3,900원~',
+    fmt:'HTML 계산기 · 체크리스트 PDF · 엑셀 3시트', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/tiYiUh' },
+  { ch:'groble', st:'sale', nm:'볼따구 스티커 32종', price:'5,900원~', p:'5,900원~',
+    fmt:'PNG 32종 · 한눈에 보기 시트', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/gB8LTv' },
+  { ch:'groble', st:'sale', nm:'2.2% 통장 세금 계산', price:'9,900원~', p:'9,900원~',
+    fmt:'HTML 계산기 · 가이드 PDF · 엑셀 6시트', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/uzKUdR' },
+  { ch:'groble', st:'sale', nm:'구독·현금흐름 노션 템플릿', price:'12,900원', p:'12,900원',
+    fmt:'노션 템플릿 · 한·영 병기 · 가이드 PDF', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/mDw6rA' },
+  { ch:'groble', st:'sale', nm:'하트토끼 2027 만다라트', price:'9,900원~', p:'9,900원~',
+    fmt:'엑셀 9시트 · 인쇄팩 PDF · 가이드 PDF', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/ZmcDhC' },
+  { ch:'groble', st:'sale', nm:'2027 연차 꿀조합 플래너', price:'3,900원~', p:'3,900원~',
+    fmt:'HTML 계산기 · 인쇄 계획표 · 가이드 PDF', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/2SahQE' },
+  { ch:'groble', st:'sale', nm:'2027 물류관리사 단기합격', price:'21,900원', p:'21,900원',
+    fmt:'PDF 92쪽 · 웹학습지', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/pxJN39' },
+  { ch:'groble', st:'sale', nm:'2027 유통관리사 2급 핵심요약', price:'19,000원', p:'19,000원',
+    fmt:'PDF 62쪽 · 학습웹 · 맛보기 8쪽', auto:'자동발송', memo:'그로블 판매 중 · 12-14',
+    url:'https://www.groble.im/products/93C8Rh' },
   { ch:'kakao', st:'review', nm:'하트토끼의 하루 이모티콘 1탄', price:'판매가 미정', p:'—',
     fmt:'이모티콘 24종 (360×360 투명 PNG)', memo:'제안 완료 · 심사 대기 · 2탄 시안 준비',
     url:'https://emoticonstudio.kakao.com' }
@@ -5736,7 +5782,7 @@ var ITEMS = [
 var ITGROUPS = [
   { key:'littly', g:'sell', chs:['littly'], e:'🛍️', kn:'리틀리', title:'🛍️ 리틀리 스토어', sub:'공개 판매 중 · 결제 즉시 자동발송 · 수수료 8.69%' },
   { key:'kmong', g:'sell', chs:['kmong'], e:'📚', kn:'크몽', title:'📚 크몽', sub:'판매자 현장패스랩 · 승인은 12-22 전후 예상 · 21.67%' },
-  { key:'groble', g:'sell', chs:['groble'], e:'🧾', kn:'그로블', title:'🧾 그로블', sub:'판매자 인증 승인 완료 · 실효 4.84% · 8종 등록 중' },
+  { key:'groble', g:'sell', chs:['groble'], e:'🧾', kn:'그로블', title:'🧾 그로블', sub:'판매자 인증 승인 완료 · 실효 4.84% · 11종 판매 중' },
   { key:'global', g:'sell', chs:['global'], e:'🌍', kn:'노션 글로벌', title:'🌍 노션 글로벌', sub:'한·영 템플릿 1종 · 판매가 확정 전' },
   { key:'kakao', g:'sell', chs:['kakao'], e:'💬', kn:'카카오 이모티콘', title:'💬 카카오 이모티콘', sub:'「하트토끼의 하루」 1탄 심사 대기 · 2탄 시안 준비' }
 ];
@@ -5779,7 +5825,7 @@ function renderItems(){
     + '<div class="ib-cols">' + ITGROUPS.map(colOf).join('') + '</div>'
     + '<div class="ib-promo"><div class="ibgh promo"><span class="bd">📣 홍보 채널</span><span class="sub">사람이 오는 곳 · ' + PROMOS.length + '곳 · 파는 상품 없음</span></div>'
     + '<div class="pcs">' + promoCards + '</div></div>'
-    + '<div class="ib-foot"><span class="fnote">리틀리 ' + s.sale + '건은 지금 결제 가능 · 크몽 ' + itOf('kmong').length + '건은 승인 대기 · 그로블 8종은 등록 진행 중(인증 승인 완료) · 지금까지 판매 0건·수익 0원 (12-14 집계)</span>'
+    + '<div class="ib-foot"><span class="fnote">리틀리 ' + itOf('littly').length + '건 · 그로블 ' + itOf('groble').length + '건은 지금 결제 가능 · 크몽 ' + itOf('kmong').length + '건은 승인 대기 · 지금까지 판매 0건·수익 0원 (12-14 집계)</span>'
     + '<button class="ib-more" type="button" data-ipen="1">전체 ' + n + '건 표로 보기 ›</button></div>';
   var bn = $('btnItemsN'); if (bn) bn.textContent = n;
 }
