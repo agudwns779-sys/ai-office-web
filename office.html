@@ -1572,6 +1572,42 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
   .irow .ilk{ justify-content:flex-end; align-self:end; }
   .ib-tabs .tb{ height:28px; }
 }
+
+/* ── 비사업자 운영 · 사업자 전환 기준 게이지 (2026-12-14) ── */
+.bizgate{ background:#fffdf9; border:1.5px solid #ece0c8; border-radius:16px; padding:12px 12px 13px; box-shadow:0 8px 20px -20px #7a5a2f88; margin-top:10px; }
+.bizgate h4{ display:flex; align-items:center; gap:6px; font-size:calc(11.6px*var(--s)); font-weight:800; color:#5c4a31; margin:0 0 9px; }
+.bizgate h4 .stamp{ margin-left:auto; font-size:calc(9.4px*var(--s)); color:#a3947c; font-weight:800; white-space:nowrap; }
+.bz-top{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:8px; }
+.bz-form{ display:inline-flex; align-items:center; gap:5px; font-size:calc(10.6px*var(--s)); font-weight:800; color:#1d6b52; background:#e8f6ef; border:1px solid #bfe3d3; border-radius:999px; padding:3px 9px; }
+.bz-badge{ margin-left:auto; font-size:calc(10.4px*var(--s)); font-weight:800; padding:4px 10px; border-radius:999px; border:1px solid #bfe3d3; background:#e8f6ef; color:#1d6b52; white-space:nowrap; }
+.bz-badge.warn{ border-color:#ecd5a6; background:#fdf4e0; color:#8a5a10; }
+.bz-badge.hit{ border-color:#efc7c0; background:#fdeceb; color:#a52c2c; }
+.bz-num{ font-size:calc(10.8px*var(--s)); color:#7a6a52; margin:0 0 10px; }
+.bz-num b{ color:#3f3320; font-size:calc(12.6px*var(--s)); }
+.bz-gg{ margin-top:10px; padding-top:9px; border-top:1px dashed #e6dcc7; }
+.bz-gg.first{ border-top:0; margin-top:0; padding-top:0; }
+.bz-row{ display:flex; justify-content:space-between; gap:8px; font-size:calc(10.8px*var(--s)); font-weight:800; color:#4a3d2a; }
+.bz-bar{ position:relative; height:12px; border-radius:7px; background:#f3ece0; border:1px solid #e6dcc7; margin:6px 0 0; overflow:hidden; }
+.bz-bar i{ position:absolute; left:0; top:0; bottom:0; width:0; border-radius:6px; background:linear-gradient(90deg,#1d6b52,#3f9c7c); transition:width .45s ease; }
+.bz-bar i.warn{ background:linear-gradient(90deg,#d99a2b,#b9761a); }
+.bz-bar i.hit{ background:linear-gradient(90deg,#c2410c,#a52c2c); }
+.bz-bar u{ position:absolute; top:-2px; bottom:-2px; width:2px; background:#e0d6c2; }
+.bz-bar u.warn{ background:#b9761a; }
+.bz-bar u.end{ background:#a52c2c; width:3px; }
+.bz-scale{ display:flex; justify-content:space-between; font-size:calc(9.6px*var(--s)); color:#a3947c; margin-top:4px; }
+.bz-scale .w{ color:#b9761a; font-weight:800; }
+.bz-scale .e{ color:#a52c2c; font-weight:800; }
+.bz-sub{ font-size:calc(9.6px*var(--s)); color:#8c7d64; margin-top:3px; line-height:1.45; }
+.bz-alarm{ margin-top:11px; padding:8px 10px; border-radius:10px; border:1px dashed #bfe3d3; background:#e8f6ef; color:#1d6b52; font-size:calc(10.2px*var(--s)); font-weight:800; line-height:1.5; }
+.bz-alarm.warn{ border-color:#ecd5a6; background:#fdf4e0; color:#8a5a10; }
+.bz-alarm.hit{ border-color:#efc7c0; background:#fdeceb; color:#a52c2c; }
+.bz-guide{ margin-top:11px; border-top:1px solid #efe9dc; padding-top:9px; }
+.bz-guide summary{ cursor:pointer; font-size:calc(10.8px*var(--s)); font-weight:800; color:#4a3d2a; }
+.bz-guide .gbody{ margin-top:8px; font-size:calc(10.2px*var(--s)); color:#5c4a31; line-height:1.62; }
+.bz-guide h5{ font-size:calc(10.6px*var(--s)); margin:10px 0 3px; color:#3f3320; }
+.bz-guide ul{ margin:0; padding-left:15px; }
+.bz-guide li{ margin:2px 0; }
+@media (min-width:1000px){ .bizgate{ max-width:900px; } }
 </style>
 </head>
 <body>
@@ -1587,6 +1623,8 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
         AI 봇·양산형 탐지 회피 — <b>정각(:00/:30)·동시 일괄 업로드 금지</b>(플랫폼 간 최소 1시간 시차·분 단위 랜덤 분산), 첫 댓글 외부 링크 도배·매크로성 반복 댓글 금지, 플랫폼별 문체·포맷 완전 분리.</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:800">[중요]</b>
         게시 전 트래픽·간격·정책 데이터로 <b>안전성 자체 검증</b> 후 게시/보류 사유를 근거와 함께 보고. <b>API 키는 서버 금고·환경변수로만</b> 관리(코드·화면·로그 노출 금지), 모든 작업 착수 시 <b>예상 소요 시간</b> 보고.</li>
+      <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:800">[안전]</b>
+        🛡️ <b>직장인 부업 4대보험·세무 안전 가이드</b> — 비사업자 운영 원칙(사업자등록 20건 · 통신판매업 50건 · 연 1,900만 원 상한)을 아래 <b>비사업자 게이지 카드</b>에서 그래프로 보고, 카드 하단 <b>가이드 펼치기</b>로 전문을 봅니다. 외부 공개 금지.</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800">[일반]</b>
         사옥 개편 — 무료 엔진 <b>3종(Groq·Gemini·OpenRouter)</b> 연동(종료된 GitHub Models 제외), 신입 <b>전환 카피라이터</b>(5층·그로) <b>퍼널·이탈 분석가</b>(2층·재미) 배치 — 판매 0건 병목(클릭 12%·구매 0) 담당, 엔진 분산(그로 13·오픈 3·재미 20명), <b>8F 임원실 분리·옥상 라운지 조경</b>, 명칭 <b>'데일리킷 AI 사옥'</b> 통일.</li>
     </ul>
@@ -1651,6 +1689,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       </div>
       <div class="stat2" id="stat2"></div>
       <div class="traffic" id="traffic"></div>
+      <section class="bizgate" id="bizGate" aria-label="비사업자 운영 · 사업자 전환 기준 게이지"></section>
       <section class="iboard" id="iboard" aria-label="아이템 현황판"></section>
       <div class="pans" id="pans">
         <div class="dk-body" id="dkBody"></div>
@@ -3025,6 +3064,80 @@ function trafficData(){
   return { stamp:stamp, rows:rows,
     store: rows[0], insta: rows[1], threads: rows[2], youtube: rows[3], blog: rows[4], kmong: rows[5], groble: rows[6] };
 }
+
+/* ══ 비사업자 운영 · 사업자 전환 기준 게이지 + 세무 안전 가이드 (2026-12-14) ══ */
+function bizGateData(){
+  var g = function(k, def){ var v = lsGet(k, ''); if (v === '' || v === null) return def; var n = Number(v); return isNaN(n) ? def : n; };
+  var sales = g('sales_total_all', -1);
+  if (sales < 0) {
+    sales = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('kmong_sales_') === 0) { var v = parseFloat(localStorage.getItem(k)); if (!isNaN(v)) sales += v; }
+      }
+    } catch (e) {}
+  }
+  return { sales: sales, rev: g('revenue_total_krw', 0), stamp: lsGet('biz_gate_updated', '2026-12-14') };
+}
+function bizBar(pct, warn, hit){
+  var cls = hit ? 'hit' : (warn ? 'warn' : '');
+  return '<div class="bz-bar"><i class="' + cls + '" style="width:' + Math.min(100, Math.max(0, pct)).toFixed(2) + '%"></i>'
+    + '<u class="warn" style="left:90%"></u><u class="end" style="left:100%"></u></div>';
+}
+function renderBizGate(){
+  var el = $('bizGate'); if (!el) return;
+  var d = bizGateData(), s = d.sales, r = d.rev;
+  var warn = (s >= 18) || (s >= 45) || (r >= 17100000);
+  var hit  = (s >= 20) || (s >= 50) || (r >= 19000000);
+  var cls  = hit ? ' hit' : (warn ? ' warn' : '');
+  var p20 = s / 20 * 100, p50 = s / 50 * 100, pr = r / 19000000 * 100;
+  var nf = function(v){ try { return Number(v).toLocaleString('ko-KR'); } catch (e) { return String(v); } };
+  var pct = function(v){ return (v < 10 ? v.toFixed(1) : Math.round(v)) + '%'; };
+  var alarm = hit
+    ? '🔴 기준에 도달했습니다. 판매를 잠시 멈추고 사업자등록·통신판매업 신고를 검토하세요. (누적 ' + nf(s) + '건 · 매출 ' + nf(r) + '원)'
+    : warn
+      ? '🟡 임박했습니다. 다음 판매부터 기준을 넘길 수 있습니다. (누적 ' + nf(s) + '건 · 매출 ' + nf(r) + '원)'
+      : '🟢 지금은 비사업자로 판매해도 되는 구간입니다. 18건·45건·1,710만 원에 닿으면 즉시 알립니다.';
+  el.innerHTML =
+    '<h4><i class="dt"></i>비사업자 운영 게이지 · 사업자 전환 기준<span class="stamp">' + esc(d.stamp) + ' 기준</span></h4>'
+    + '<div class="bz-top"><span class="bz-form">🏷️ 운영 형태 · 비사업자(개인) 고정</span>'
+    + '<span class="bz-badge' + cls + '">' + (hit ? '🔴 기준 도달' : (warn ? '🟡 임박' : '🟢 안전')) + '</span></div>'
+    + '<p class="bz-num">누적 판매 <b>' + nf(s) + '</b>건 · 누적 매출 <b>' + nf(r) + '</b>원</p>'
+    + '<div class="bz-gg first"><div class="bz-row"><span>① 사업자등록 권고선 <b>20건</b></span><b>' + pct(p20) + '</b></div>'
+    + bizBar(p20, p20 >= 90, p20 >= 100)
+    + '<div class="bz-scale"><span>0건</span><span class="w">18건 경고</span><span class="e">20건 도달</span></div>'
+    + '<div class="bz-sub">' + (s >= 20 ? '20건 도달 — 사업자등록·통신판매업 신고 검토 필요' : '18건에서 알람 · 지금 ' + nf(Math.max(0, 20 - s)) + '건 남음 (리틀리 등 개인 판매자 권고선)') + '</div></div>'
+    + '<div class="bz-gg"><div class="bz-row"><span>② 통신판매업 신고 면제 한계 <b>50건</b></span><b>' + pct(p50) + '</b></div>'
+    + bizBar(p50, p50 >= 90, p50 >= 100)
+    + '<div class="bz-scale"><span>0건</span><span class="w">45건 경고</span><span class="e">50건 도달</span></div>'
+    + '<div class="bz-sub">' + (s >= 50 ? '50건 도달 — 통신판매업 신고 검토 필요' : '45건에서 알람 · 지금 ' + nf(Math.max(0, 50 - s)) + '건 남음 (직전 연도 거래 50회 미만 면제 기준)') + '</div></div>'
+    + '<div class="bz-gg"><div class="bz-row"><span>③ 연 매출 상한 <b>1,900만 원</b></span><b>' + pct(pr) + '</b></div>'
+    + bizBar(pr, pr >= 90, pr >= 100)
+    + '<div class="bz-scale"><span>0원</span><span class="w">1,710만 원 경고</span><span class="e">1,900만 원 도달</span></div>'
+    + '<div class="bz-sub">건보료 추가 기준 2,000만 원보다 100만 원 낮춘 운영 상한 · 도달하면 매출을 멈추고 사업자 전환을 검토합니다.</div></div>'
+    + '<p class="bz-alarm' + cls + '">' + alarm + '</p>'
+    + '<details class="bz-guide"><summary>🛡️ 직장인 부업 4대보험·세무 안전 가이드 펼치기 (내부 전용)</summary>'
+    + '<div class="gbody">'
+    + '<h5>1. 4대보험 공단 통보 기준</h5><ul>'
+    + '<li>1인 사업자(직원 0명)는 사업장 4대보험 가입 대상이 아닙니다.</li>'
+    + '<li>국민연금·건강보험·근로복지공단에서 본 직장으로 사업자 개설·자격취득 통보가 가지 않습니다.</li>'
+    + '<li>직원을 1명이라도 4대보험 가입자로 고용하면 사업장 성립 통보가 생길 수 있어, 데일리킷은 AI 가상 직원·외주(3.3%)만 씁니다.</li></ul>'
+    + '<h5>2. 연말정산과 5월 종합소득세 분리</h5><ul>'
+    + '<li>1월 직장 연말정산에는 회사 급여만 제출합니다.</li>'
+    + '<li>5월 1~31일 홈택스에서 근로소득 + 부업 소득을 합산해 대표님이 직접 신고합니다.</li>'
+    + '<li>국세청은 개인정보 보호법에 따라 합산 내역을 직장에 알리지 않습니다.</li></ul>'
+    + '<h5>3. 건보료 · 연 2,000만 원 안전선</h5><ul>'
+    + '<li>근로소득 외 소득이 연 2,000만 원을 넘을 때만 소득월액보험료가 추가 고지됩니다.</li>'
+    + '<li>그래서 데일리킷 상한은 연 1,900만 원(월 약 158만 원)으로 고정했습니다.</li>'
+    + '<li>2,000만 원 이하이면 추가 건보료 0원 · 경리·총무가 변동을 볼 틈이 없습니다.</li></ul>'
+    + '<h5>4. 사업자등록 · 통신판매업 면제 기준</h5><ul>'
+    + '<li>통신판매업 신고 면제: 직전 연도 거래 50회 미만(또는 간이과세자) 기준.</li>'
+    + '<li>사업자등록 권고선: 연 거래 20건 이하(리틀리 등 플랫폼 개인 판매자 기준).</li>'
+    + '<li>현재 상태: 비사업자(개인) 운영 · 위 게이지로 20건/50건/1,900만 원을 감시합니다.</li></ul>'
+    + '<p style="margin:8px 0 0;color:#8c7d64">※ 내부 지침 · 외부 공개 금지 · 정확한 적용은 세무사·공정위 확인 필요.</p>'
+    + '</div></details>';
+}
 function renderTraffic(){
   var el = $('traffic'); if (!el) return;
   var d = trafficData(), cur = state.view === 'floor' ? state.floor : null;
@@ -3056,6 +3169,7 @@ function renderTraffic(){
   var ct = $('trChipTotal'), cd = $('trChipToday');
   if (ct) ct.textContent = d.store.total;
   if (cd) cd.textContent = d.store.today;
+  renderBizGate();
 }
 var SEED_FEED = {
   pickle:['오늘 업무 배분표 정리해서 6층 회의실에 올렸습니다. 크몽·리틀리·이모티콘·유입 4개 팀으로 나눴습니다.'],
