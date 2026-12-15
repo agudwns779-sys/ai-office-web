@@ -1632,6 +1632,143 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
 .chatp-h .cp-key{ margin-left:6px; }
 @media (max-width:430px){ .chatp-h .cp-sub{ display:none; } }
 </style>
+<style id="saok-41354">
+/* ══════════════════════════════════════════════════════════════
+   2026-12-16 #41354 사옥 개편
+   ① 긴 내용 접기·펼치기(아코디언)  ② 증가 숫자 강조(KPI)
+   ③ 채널 3분류(홍보/판매/수익화)   ④ 지시 대화창이 채팅창을 가리지 않게
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── ① 아코디언 ─────────────────────────────────────────────── */
+.acc-h{ display:flex; align-items:center; gap:8px; width:100%; min-width:0; grid-column:1/-1;
+  padding:9px 11px; border-radius:12px; background:#fff; border:1.5px solid #e3e8f0;
+  box-shadow:0 2px 8px rgba(15,23,42,.05); font-family:inherit; text-align:left; cursor:pointer;
+  font-size:calc(12.4px*var(--s)); font-weight:800; color:#0f172a; }
+.acc-h:active{ transform:translateY(1px); }
+.acc-h .acc-t{ flex:0 0 auto; }
+.acc-h .acc-s{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:calc(10.4px*var(--s)); font-weight:700; color:#64748b; }
+.acc-h .acc-c{ flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 9px;
+  border-radius:99px; background:#f1f5fb; border:1px solid #d9e3f0; font-size:calc(10.2px*var(--s));
+  font-weight:800; color:#334155; }
+.acc-h .acc-c i{ font-style:normal; display:inline-block; transition:transform .16s; }
+[data-acc]{ min-width:0; }
+[data-acc][data-open="1"] .acc-h .acc-c i{ transform:rotate(180deg); }
+[data-acc][data-open="0"] > *:not(.acc-h){ display:none !important; }
+[data-acc][data-open="1"] > .acc-h{ border-color:#c7d5ea; background:#fbfdff; }
+
+/* ── ② 핵심 지표(KPI) — 증가 숫자를 크게 ─────────────────────── */
+.kpihero{ background:#fffdf9; border:1.5px solid #ece0c8; border-radius:16px; padding:10px 11px 11px;
+  box-shadow:0 10px 24px -20px #7a5a2f99; }
+.kpihero .kp-h{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:8px; }
+.kpihero .kp-h b{ font-size:calc(12.6px*var(--s)); color:#5c4a31; }
+.kpihero .kp-h span{ font-size:calc(9.8px*var(--s)); color:#a3947c; font-weight:800; }
+.kpihero .kp-h .kp-live{ margin-left:auto; display:inline-flex; align-items:center; gap:4px;
+  padding:1px 8px; border-radius:99px; background:#eefaf3; border:1px solid #a9dcbf; color:#11764a; font-weight:800; }
+.kp-g{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:7px; }
+@media (max-width:939px){ .kp-g{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.kp{ display:flex; flex-direction:column; gap:1px; min-width:0; padding:8px 9px 9px; border-radius:13px;
+  background:linear-gradient(180deg,#ffffff,#f7fbff); border:1.5px solid #dbe7f6; }
+.kp .kp-l{ font-size:calc(10.4px*var(--s)); font-weight:800; color:#5d7191; letter-spacing:.01em; }
+.kp .kp-v{ display:flex; align-items:baseline; gap:3px; font-family:var(--f-num); font-weight:800;
+  font-size:calc(38px*var(--s)); line-height:1.0; color:#0f1c33; letter-spacing:.01em; }
+.kp .kp-v small{ font-family:var(--f-body); font-size:calc(11.4px*var(--s)); font-weight:800; color:#8497b1; letter-spacing:0; }
+.kp .kp-d{ display:inline-flex; align-items:center; gap:3px; align-self:flex-start; margin-top:3px;
+  padding:2px 8px; border-radius:99px; font-size:calc(10.2px*var(--s)); font-weight:800;
+  background:#eefaf3; border:1px solid #a9dcbf; color:#0e7a4d; }
+.kp .kp-d.down{ background:#fff0f0; border-color:#f6c9c9; color:#b91c1c; }
+.kp .kp-d.flat{ background:#f4f6fa; border-color:#e0e6ef; color:#64748b; }
+.kp .kp-s{ font-size:calc(9.8px*var(--s)); font-weight:700; color:#8a795e; line-height:1.35;
+  overflow:hidden; text-overflow:ellipsis; }
+.kp.miss{ background:#fbfcfe; border-style:dashed; }
+.kp.miss .kp-v{ font-family:var(--f-body); font-size:calc(15px*var(--s)); color:#9aa9c2; }
+.kp-money{ border-color:#e4cf9f; background:linear-gradient(180deg,#fffdf7,#fdf6e6); }
+.kp-money .kp-v{ color:#8a5300; }
+.kp-row{ display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+.kp-chip{ display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:99px;
+  background:#fff; border:1.5px solid #e3e8f0; font-size:calc(10.2px*var(--s)); font-weight:800; color:#334155; }
+.kp-chip b{ font-family:var(--f-num); font-size:1.22em; color:#0f766e; letter-spacing:.02em; }
+.kp-chip.miss{ color:#93a2b6; border-style:dashed; }
+.kp-chip em{ font-style:normal; font-size:calc(9.4px*var(--s)); font-weight:800; color:#0e7a4d; }
+.kp-chip em:empty{ display:none; }
+
+/* ── ③ 채널 3분류 (홍보 / 판매 / 수익화) ─────────────────────── */
+.chbar.ch3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:0; background:none;
+  border:0; box-shadow:none; margin:0 0 10px; align-items:stretch; }
+@media (max-width:639px){ .chbar.ch3{ grid-template-columns:1fr; gap:6px; } }
+.ch3g{ min-width:0; border-radius:13px; border:1.5px solid #e3e8f0; background:#fff; padding:7px 9px 8px;
+  box-shadow:0 3px 10px -8px #16203a55; }
+.ch3g .ch3h{ display:flex; align-items:center; gap:5px; min-width:0; flex-wrap:wrap; }
+.ch3g .ch3h b{ font-size:calc(11.6px*var(--s)); font-weight:800; }
+.ch3g .ch3h span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:calc(9.6px*var(--s)); font-weight:700; color:#8a97aa; }
+.ch3g .ch3l{ display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
+.ch3g .ch3l a{ display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:99px;
+  font-size:calc(10.8px*var(--s)); font-weight:800; text-decoration:none; color:inherit; }
+.ch3g.promo{ border-color:#b6cdf0; background:linear-gradient(180deg,#f7fbff,#eff6ff); }
+.ch3g.promo .ch3h b{ color:#2a4f92; }
+.ch3g.promo .ch3l a{ background:#e8f1ff; border:1px solid #c9d9f6; color:#1d4ed8; }
+.ch3g.sell{ border-color:#a9dcbf; background:linear-gradient(180deg,#f7fdfa,#eefaf3); }
+.ch3g.sell .ch3h b{ color:#11764a; }
+.ch3g.sell .ch3l a{ background:#e3f8ed; border:1px solid #a9dcbf; color:#0e7a4d; }
+.ch3g.money{ border-color:#e4cf9f; background:linear-gradient(180deg,#fffdf7,#fdf5e4); }
+.ch3g.money .ch3h b{ color:#8a5300; }
+.ch3g.money .ch3l a{ background:#fdf0d5; border:1px solid #e7cf9f; color:#8a5300; }
+.ch3x{ grid-column:1/-1; display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+.ch3x span{ font-size:calc(9.6px*var(--s)); font-weight:800; color:#8a97aa; }
+.ch3x a{ display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:99px;
+  background:#fff; border:1.5px solid #e3e8f0; font-size:calc(10px*var(--s)); font-weight:800; color:#334155; text-decoration:none; }
+
+/* ── ④ 지시 대화창 — 채팅창을 가리지 않는 배치 ─────────────── */
+body.chatopen{ overflow:hidden; }
+body.chatopen .chatfab, body.chatopen .boxfab{ display:none !important; }
+.chatp{ top:auto; }
+.chatp-st{ padding:6px 10px; gap:5px; }
+.chatp-st .st-row{ display:flex; align-items:center; gap:6px; width:100%; min-width:0; flex-wrap:nowrap; }
+.chatp-st .st-row .lim{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chatp-st .st-row .st, .chatp-st .st-row .rst{ flex:0 0 auto; }
+.chatp-st .st-more{ flex:0 0 auto; padding:2px 8px; border-radius:99px; background:#fff; border:1.5px solid var(--line2);
+  font-size:calc(10.2px*var(--s)); font-weight:800; color:#334155; }
+.chatp-st .st-x{ display:flex; flex-wrap:wrap; gap:5px; width:100%; margin-top:5px; padding-top:5px;
+  border-top:1px dashed #dbe4f0; font-size:calc(10.6px*var(--s)); font-weight:700; color:#5d7191; line-height:1.45; }
+.chatp-st .st-x[hidden]{ display:none; }
+.chatp-note{ max-height:62px; overflow:auto; }
+/* ===== PC: 오른쪽 전용 칸을 비워 두고 본문을 그만큼 비킨다 (겹침 0) ===== */
+@media (min-width:900px){
+  .chatp{ height:min(84vh, 760px); }
+  body.chatopen{ padding-right:466px; }
+  body.chatopen .app{ max-width:100%; }
+  body.chatopen .chatp{ right:14px; bottom:14px; width:min(438px, calc(100vw - 40px)); }
+  body.chatopen .chatp[hidden]{ display:none; }
+}
+/* ===== 폰: 지시 대화창이 화면 전체를 쓴다 — 덮는 창 없음 ===== */
+@media (max-width:899px){
+  body.chatopen .chatp{ position:fixed; left:0; right:0; top:0; bottom:0; width:auto; height:auto !important;
+    max-height:none; border-radius:0; border:0; z-index:210; }
+  body.chatopen .chatp.dragfree{ left:0 !important; top:0 !important; }
+  body.chatopen .chatp .chatp-h{ padding-top:calc(10px + env(safe-area-inset-top)); }
+  body.chatopen .chatp .chatp-grip{ display:none; }
+  body.chatopen .chatp .chatp-f{ padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+  body.chatopen .chatp .chatp-f .cp-plink{ margin-top:5px; }
+  body.chatopen .chatp .chatp-f textarea{ min-height:40px; }
+}
+/* 좁은 화면에서 대화창 머리·발 입력이 한 줄로 유지되게 */
+@media (max-width:430px){
+  .chatp-h{ gap:6px; }
+  .chatp-h b{ font-size:calc(14px*var(--s)); }
+  .chatp-f .cp-row{ margin-bottom:4px; }
+  .chatp-f .cp-hint{ display:none; }
+}
+
+/* 좁은 화면: 상태줄에서 엔진 한도 글자는 '상세'로 넘긴다 */
+@media (max-width:560px){ #cpSt .st-row .lim{ display:none; } }
+@media (max-width:899px){ .chatp-h .cp-size{ display:none; } }
+.chatp-h .cp-hand{ margin-left:auto; padding:1px 8px; border-radius:99px; background:#1b3a6b; color:#dbeafe;
+  font-size:calc(10.2px*var(--s)); font-weight:800; }
+.chatp-h .cp-hand[hidden]{ display:none; }
+.chatp-st .st.k-hand{ color:#1d4ed8; }
+.chatp-st .st.k-hand i{ background:#1d4ed8; }
+</style>
 </head>
 <body>
 <div class="app v2" id="app">
@@ -1655,7 +1792,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
     </ul></div>
   </section>
 
-  <section class="orgchart" id="orgchart" aria-label="7팀 조직도" style="margin:10px 12px 0;padding:10px 12px 12px;border:1px solid #e3e8f0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.06)">
+  <section class="orgchart" id="orgchart" data-acc="orgchart" data-acc-open="0" aria-label="7팀 조직도" style="margin:10px 12px 0;padding:10px 12px 12px;border:1px solid #e3e8f0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.06)">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <b style="font-size:14px;color:#0f172a">🏢 7팀 조직도 — 팀장 7인 · 팀원 30인 · 부총괄</b>
       <span style="font-size:11px;color:#64748b">2026-12-15 #40743 · 인계: 팀원 → 팀장 → QA(클로드) → 부총괄(한결) → 대표님</span>
@@ -1767,11 +1904,12 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
         <div class="dioTop"><span class="rec"><i></i>LIVE</span><span id="dioName">08F 임원실</span><span class="dioMeta" id="dioMeta"></span></div>
         <div class="roomwrap" id="roomwrap"><div class="room" id="room"></div></div>
       </div>
-      <div class="stat2" id="stat2"></div>
-      <div class="traffic" id="traffic"></div>
-      <section class="bizgate" id="bizGate" aria-label="비사업자 운영 · 사업자 전환 기준 게이지"></section>
-      <section class="iboard" id="iboard" aria-label="아이템 현황판"></section>
-      <div class="pans" id="pans">
+      <section class="kpihero" id="kpiHero" aria-label="핵심 지표 · 오늘의 숫자"></section>
+      <div class="stat2" id="stat2" data-acc="stat2" data-acc-open="0" data-acc-title="📋 현황판 · 오늘 한 일 / 진행 중"></div>
+      <div class="traffic" id="traffic" data-acc="traffic" data-acc-open="0"></div>
+      <section class="bizgate" id="bizGate" data-acc="bizGate" data-acc-open="0" aria-label="비사업자 운영 · 사업자 전환 기준 게이지"></section>
+      <section class="iboard" id="iboard" data-acc="iboard" data-acc-open="0" aria-label="아이템 현황판"></section>
+      <div class="pans" id="pans" data-acc="pans" data-acc-open="0" data-acc-title="🧰 업무 보드 · 팀 카드">
         <div class="dk-body" id="dkBody"></div>
         <div class="dk-foot" id="dkFoot"></div>
       </div>
@@ -1821,7 +1959,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
 <button class="chatfab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatp" aria-label="지시 대화창 열기" title="끌어서 위치를 옮길 수 있습니다"><span class="dot" aria-hidden="true"></span>💬 지시 대화창</button>
 <section class="chatp" id="chatp" hidden aria-label="지시 대화창">
   <header class="chatp-h" id="cpHead" title="헤더를 잡고 끌면 창을 옮길 수 있습니다">
-    <b>💬 지시 대화창</b><span class="cp-sub" id="cpSub">피클(COO)에게</span>
+    <b>💬 지시 대화창</b><span class="cp-sub" id="cpSub">피클(COO)에게</span><span class="cp-hand" id="cpHand" hidden></span>
     <button class="cp-key cp-size" id="cpSize" type="button" aria-label="대화창 높이 바꾸기" title="누를 때마다 작게 → 보통 → 크게 (아래 손잡이로 직접 끌 수도 있습니다)">↕ <span id="cpSizeN">보통</span></button>
     <button class="cp-key" id="cpKey" type="button" aria-label="릴레이 키 설정" title="릴레이 키 · 연결 상태">🔑</button>
     <button class="cp-x" id="cpClose" type="button" aria-label="닫기">✕</button>
@@ -1835,7 +1973,7 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
       <span class="cp-hint">Enter 전송</span>
     </div>
     <div class="cp-in">
-      <textarea id="cpInput" rows="1" maxlength="300" placeholder="업무 지시를 입력하세요 (Enter 전송 · Shift+Enter 줄바꿈)" aria-label="업무 지시"></textarea>
+      <textarea id="cpInput" rows="1" maxlength="300" placeholder="업무 지시 입력 · Enter 전송" aria-label="업무 지시"></textarea>
       <button id="cpSend" type="button">전송</button>
     </div>
     <a class="cp-plink" id="cpPlink" href="prompt:사옥 전체 현황 알려줘">📨 피클에게 직접 전달 (답변이 대화창에 쌓입니다)</a>
@@ -2831,6 +2969,7 @@ function refreshHealth(after){
       if (d && d.llm_status) QUOTA.llm_status = d.llm_status;
       if (d && d.llm_keys) QUOTA.llm_keys = d.llm_keys;
       if (d && d.engines_usage && d.engines_usage.engines) QUOTA.engines = d.engines_usage;
+      if (d && d.handoff) QUOTA.handoff = d.handoff;
       var dd = new Date();
       QUOTA.at = pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ' 실시간';
       QUOTA.busy = 0; done(true);
@@ -4964,6 +5103,7 @@ function openChat(open){
   var p = $('chatp'), f = $('chatFab');
   if (!p) return;
   p.hidden = !open;
+  try { document.body.classList.toggle('chatopen', !!open); } catch(e){}
   if (f){ f.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   if (open){
     fillChatTo();
@@ -4991,12 +5131,37 @@ function chatStatusPaint(){
   var st = relayStateText(), t = tokOf(chatTarget());
   var lim = engineShortText();
   var seat = engineOf(chatTarget());
-  el.innerHTML = '<span class="st k-' + st.k + '"><i></i>' + esc(st.t) + '</span>'
-    + '<span class="lim">' + lim + '</span>'
-    + (QUOTA.throttled ? '<span class="st k-bad"><i></i>429</span>' : '<span class="st k-ok"><i></i>429 없음</span>')
-    + (seat.key === 'polling' ? '<span class="seat">' + esc(STAFF[chatTarget()] ? STAFF[chatTarget()].short : '') + ' 자리는 폴링 — 12초 넘으면 서버가 대신 답합니다</span>' : '')
-    + '<button class="rst" id="cpRst" type="button">새로고침</button>'
-    + (QUOTA.live ? '' : '<span style="width:100%;font-weight:700;color:#5d7191">' + esc(QUOTA.note) + '</span>');
+  /* 2026-12-16 #41354: 상태줄을 한 줄로 줄인다 — 채팅 본문(피드)이 가려지지 않게 */
+  var more = '엔진 · ' + lim
+    + (seat.key === 'polling' ? ' · ' + esc(STAFF[chatTarget()] ? STAFF[chatTarget()].short : '') + ' 자리는 폴링 — 12초 넘으면 무료 릴레이(부총괄 한결)가 대신 답합니다' : '')
+    + (handOn ? ' · 바통 ' + esc(String(QUOTA.handoff.baton_label || '')) + (QUOTA.handoff.reason ? ' — ' + esc(String(QUOTA.handoff.reason)) : '') : '')
+    + (QUOTA.live ? '' : ' · ' + esc(QUOTA.note));
+  /* 한 줄에는 짧은 수치만 — 긴 설명은 '상세'로 내린다 */
+  var limShort = (function(){
+    try {
+      var gl = engineRow('gemini_rest'), gr = engineRow('groq'), op2 = engineRow('openrouter');
+      var a = ['재미 ' + gl.pct + '%'];
+      if (gr.configured && gr.limit) a.push('그로 ' + fmtNum(gr.calls) + '/' + fmtNum(gr.limit));
+      if (op2.configured && op2.limit) a.push('오픈 ' + fmtNum(op2.calls) + '/' + fmtNum(op2.limit));
+      return a.join(' · ');
+    } catch(e){ return ''; }
+  })();
+  /* 바통 인계 표시 — 피클이 멈추면 누가 이어받는지 화면에 적는다(#41354) */
+  var handOn = !!(QUOTA.handoff && QUOTA.handoff.baton && QUOTA.handoff.baton !== 'pickle');
+  var handLabel = handOn ? String(QUOTA.handoff.baton_label || '부총괄 한결') : '';
+  var hand = handOn
+    ? '<span class="st k-hand" title="' + esc(String(QUOTA.handoff.reason || '피클이 멈춰 무료 릴레이가 이어받습니다')) + '">🔄 바통 · ' + esc(handLabel) + '</span>' : '';
+  var hb = $('cpHand');
+  if (hb){ hb.hidden = !handOn; hb.textContent = handOn ? ('🔄 ' + handLabel) : ''; }
+  el.innerHTML = '<span class="st-row">'
+    + '<span class="st k-' + st.k + '"><i></i>' + esc(st.t) + '</span>'
+    + (limShort ? '<span class="lim">' + esc(limShort) + '</span>' : '')
+    + (QUOTA.throttled ? '<span class="st k-bad"><i></i>429</span>' : '')
+    + hand
+    + '<button class="st-more" type="button" data-stmore="1">상세</button>'
+    + '<button class="rst" id="cpRst" type="button">↻</button>'
+    + '</span>'
+    + '<div class="st-x" hidden>' + more + '</div>';
   waitNote();
   var f = $('chatFab');
   if (f){ f.classList.remove('bad', 'warn'); if (st.k === 'bad') f.classList.add('bad'); else if (st.k === 'warn' || st.k === 'off') f.classList.add('warn'); }
@@ -5072,7 +5237,12 @@ function waitNote(){
   var id = chatTarget(), w = WAIT[id], sp = el.querySelector('.wt');
   if (w){
     var txt = '답변 대기 ' + waitText(Date.now() - w.at);
-    if (!sp){ sp = document.createElement('span'); sp.className = 'wt'; el.appendChild(sp); }
+    if (!sp){
+      sp = document.createElement('span'); sp.className = 'wt';
+      var row = el.querySelector('.st-row') || el;
+      var rst = row.querySelector('.rst');
+      if (rst) row.insertBefore(sp, rst); else row.appendChild(sp);
+    }
     sp.textContent = txt;
   } else if (sp) sp.remove();
 }
@@ -5828,6 +5998,201 @@ function renderStatAll(){
     + '<div class="rem">전 층 평균 진행률 ' + avg + '% · 진행 중 ' + totalLive + '건</div></section>';
   $('stat2').hidden = false;
 }
+/* ══════════════════════════════════════════════════════════════
+   2026-12-16 #41354 — ① 접기·펼치기(아코디언)  ② 증가 숫자 강조(KPI)
+   ══════════════════════════════════════════════════════════════ */
+var ACC_DEF = {
+  stat2:'📋 현황판 · 오늘 한 일 / 진행 중',
+  pans:'🧰 업무 보드 · 팀 카드',
+  orgchart:'🏢 7팀 조직도 · 팀장 7 · 팀원 30 · 부총괄'
+};
+function accStore(){
+  var o = null;
+  try { o = JSON.parse(lsGet('of_acc', '{}')); } catch(e){ o = null; }
+  return (o && typeof o === 'object') ? o : {};
+}
+function accOpen(id, def){
+  var m = accStore();
+  return (m[id] === undefined) ? (def === '1') : (m[id] === '1');
+}
+function accSetSummary(el, h){
+  var box = h.querySelector('.acc-s');
+  if (!box) return;
+  var parts = [], hs = el.querySelectorAll('h4');
+  for (var i = 0; i < hs.length && parts.length < 3; i++){
+    if (hs[i].closest('.acc-h')) continue;
+    var tx = String(hs[i].textContent || '').replace(/\s+/g, ' ').trim();
+    if (tx) parts.push(tx);
+  }
+  var s = parts.join(' · ');
+  if (s.length > 48) s = s.slice(0, 47) + '…';
+  box.textContent = s;
+}
+function accHead(el){
+  if (!el) return null;
+  for (var i = 0; i < el.children.length; i++){
+    if (el.children[i].classList && el.children[i].classList.contains('acc-h')) return el.children[i];
+  }
+  return null;
+}
+function accPaint(id){
+  var el = document.querySelector('[data-acc="' + id + '"]');
+  if (!el) return;
+  var def = el.getAttribute('data-acc-open');
+  var open = accOpen(id, def);
+  el.setAttribute('data-open', open ? '1' : '0');
+  var h = accHead(el);
+  if (h){
+    h.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var c = h.querySelector('.acc-c');
+    if (c) c.innerHTML = (open ? '접기' : '펼치기') + ' <i aria-hidden="true">▾</i>';
+    if (!open) accSetSummary(el, h);
+  }
+}
+function accToggle(id){
+  var m = accStore();
+  var el = document.querySelector('[data-acc="' + id + '"]');
+  var open = el ? accOpen(id, el.getAttribute('data-acc-open')) : accOpen(id, '0');
+  m[id] = open ? '0' : '1';
+  lsSet('of_acc', JSON.stringify(m));
+  accPaint(id);
+}
+/* 화면이 다시 그려진 뒤에도 머리줄을 되살린다(내용은 그대로). */
+function accAll(){
+  var list = document.querySelectorAll('[data-acc]');
+  for (var i = 0; i < list.length; i++){
+    var el = list[i], id = el.getAttribute('data-acc');
+    if (!id) continue;
+    var h = accHead(el);
+    if (!h || h.parentNode !== el){
+      if (h && h.parentNode) h.parentNode.removeChild(h);
+      var title = el.getAttribute('data-acc-title') || ACC_DEF[id] || '펼치기';
+      var tmp = document.createElement('div');
+      tmp.innerHTML = '<button class="acc-h" type="button" data-acct="' + esc(id) + '" aria-expanded="false">'
+        + '<span class="acc-t">' + esc(title) + '</span><span class="acc-s"></span>'
+        + '<span class="acc-c">펼치기 <i aria-hidden="true">▾</i></span></button>';
+      el.insertBefore(tmp.firstChild, el.firstChild);
+    }
+    accPaint(id);
+  }
+}
+function accWatch(){
+  if (!window.MutationObserver) return;
+  var t = null;
+  var go = function(){ if (t) return; t = setTimeout(function(){ t = null; accAll(); }, 80); };
+  try {
+    var mo = new MutationObserver(go);
+    mo.observe(document.body, { childList:true, subtree:true });
+  } catch(e){}
+}
+
+/* ── ② 증가 숫자 강조 — 방문자·클릭·구매·구매액 + 채널 수치 ── */
+/* 마지막 집계 스냅샷 — 폰은 mini-app state(traffic_stats)를 읽고, PC 웹처럼 저장값이 없는
+   브라우저에서는 이 값으로 보여 준다(2026-12-15 18:05 실측 · 매시간 집계가 state 를 갱신). */
+var KPI_FB = {
+  updated_at:'2026-12-15 18:05', fallback:true,
+  today_pv:28, today_click:9, littly_pv:266, littly_clicks:66, littly_orders:0, revenue_total_krw:0,
+  instagram_followers:6, threads_views:283,
+  prev:{ date:'2026-12-14', littly_pv:235, littly_clicks:55, instagram_followers:4 },
+  note:'사옥 마지막 집계'
+};
+function kpiN(v){ var n = Number(v); return (v === null || v === undefined || v === '' || isNaN(n)) ? null : n; }
+function kpiF(n){
+  try { return Math.round(n).toLocaleString('ko-KR'); } catch(e){ return String(n); }
+}
+function kpiDelta(cur, prev){
+  if (cur === null || prev === null || prev === undefined) return '';
+  var d = cur - prev;
+  if (!d) return '<span class="kp-d flat">– 전일과 같음</span>';
+  return '<span class="kp-d' + (d < 0 ? ' down' : '') + '">' + (d > 0 ? '▲ ' : '▼ ')
+    + kpiF(Math.abs(d)) + ' 전일 대비</span>';
+}
+function kpiCard(label, val, unit, deltas, sub, cls){
+  var miss = (val === null);
+  return '<div class="kp' + (cls ? ' ' + cls : '') + (miss ? ' miss' : '') + '">'
+    + '<span class="kp-l">' + esc(label) + '</span>'
+    + '<span class="kp-v">' + (miss ? '집계 전' : kpiF(val) + (unit ? '<small>' + esc(unit) + '</small>' : '')) + '</span>'
+    + (deltas || '')
+    + (sub ? '<span class="kp-s">' + esc(sub) + '</span>' : '') + '</div>';
+}
+function kpiChip(label, val, unit, delta){
+  return '<span class="kp-chip' + (val === null ? ' miss' : '') + '">' + esc(label) + ' <b>'
+    + (val === null ? '집계 전' : kpiF(val)) + '</b>' + (unit && val !== null ? esc(unit) : '')
+    + (delta ? ' <em>' + esc(delta) + '</em>' : '') + '</span>';
+}
+function kpiToPrev(cur, prevVal){
+  var m = kpiMark(cur, kpiN(prevVal));
+  return m ? (m + ' 전일 대비') : '';
+}
+/* 전일 대비 짧은 표기 — 값이 있을 때만 붙는다 */
+function kpiMark(cur, prev){
+  if (cur === null || prev === null || prev === undefined) return '';
+  var d = cur - prev;
+  if (!d) return '±0';
+  return (d > 0 ? '▲' : '▼') + kpiF(Math.abs(d));
+}
+function renderKpi(){
+  var el = $('kpiHero'); if (!el) return;
+  var t = {};
+  try { t = JSON.parse(lsGet('traffic_stats', '{}')) || {}; } catch(e){ t = {}; }
+  if (!t || !t.updated_at) t = KPI_FB;
+  var today = (t.today && typeof t.today === 'object') ? t.today : {};
+  var totals = (t.totals && typeof t.totals === 'object') ? t.totals : {};
+  var prev = (t.prev && typeof t.prev === 'object') ? t.prev : null;
+  var pv = kpiN(t.today_pv); if (pv === null) pv = kpiN(today.littly_pv);
+  var pvTot = kpiN(t.littly_pv); if (pvTot === null) pvTot = kpiN(totals.littly_pv);
+  var clk = kpiN(t.today_click); if (clk === null) clk = kpiN(today.littly_clicks);
+  var clkTot = kpiN(t.littly_clicks); if (clkTot === null) clkTot = kpiN(totals.littly_clicks);
+  var ord = kpiN(t.littly_orders); if (ord === null) ord = kpiN(today.orders);
+  var rev = kpiN(t.revenue_total_krw); if (rev === null) rev = kpiN(totals.revenue_krw);
+  var ctr = kpiN(today.littly_ctr_pct); if (ctr === null) ctr = kpiN(t.today_ctr_pct);
+  var igf = kpiN(t.instagram_followers), thv = kpiN(t.threads_views);
+  var yts = kpiN(t.youtube_subs), blv = kpiN(t.blog_views);
+  var stamp = t.updated_at ? String(t.updated_at).replace('T', ' ').slice(5, 16) : '집계 전';
+  var prevAt = prev && prev.date ? String(prev.date).slice(5) : '';
+  var deltas = function(cur, key){
+    if (!prev) return '';
+    return kpiDelta(cur, kpiN(prev[key]));
+  };
+  var out = '<div class="kp-h"><b>📈 오늘의 숫자</b>'
+    + '<span>' + esc(stamp) + ' 집계' + (t.fallback ? ' · 사옥 마지막 집계(매시간 자동 갱신)' : ' · 매시간 자동')
+    + (prevAt ? ' · 전일(' + esc(prevAt) + ') 대비' : ' · 전일 값이 있는 항목만 증감 표시') + '</span>'
+    + '<span class="kp-live"><i aria-hidden="true">●</i>LIVE</span></div>'
+    + '<div class="kp-g">'
+    + kpiCard('오늘 방문자', pv, '명', deltas(pv, 'today_pv'),
+      (pvTot !== null ? '누적 ' + kpiF(pvTot) + '명 (7일)' : '누적 집계 전'))
+    + kpiCard('오늘 클릭', clk, '회', deltas(clk, 'today_click'),
+      (clkTot !== null ? '누적 ' + kpiF(clkTot) + '회' : '누적 집계 전') + (ctr !== null ? ' · 클릭률 ' + ctr + '%' : ''))
+    + kpiCard('오늘 판매', ord, '건', deltas(ord, 'littly_orders'),
+      (rev !== null ? '누적 매출 ' + kpiF(rev) + '원' : '누적 매출 집계 전'), 'kp-money')
+    + kpiCard('누적 방문', pvTot, '명', deltas(pvTot, 'littly_pv'), '리틀리 스토어 · 7일 누적')
+    + '</div>'
+    + '<div class="kp-row">'
+    + kpiChip('📸 인스타 팔로워', igf, '명', kpiToPrev(igf, prev && prev.instagram_followers))
+    + kpiChip('🧵 스레드 조회', thv, '회', kpiToPrev(thv, prev && prev.threads_views))
+    + kpiChip('▶️ 유튜브 구독자', yts, '명')
+    + kpiChip('📝 블로그 조회', blv, '회')
+    + (today.delta_pv_today !== undefined && kpiN(today.delta_pv_today) !== null
+        ? '<span class="kp-chip">오늘 늘어난 방문 <b>' + kpiF(kpiN(today.delta_pv_today)) + '</b>명</span>' : '')
+    + '</div>';
+  el.innerHTML = out;
+}
+/* 머리줄·상세 버튼 클릭은 화면 어디서든 받는다(다시 그려도 살아 있게). */
+document.addEventListener('click', function(ev){
+  var tg = ev.target;
+  if (!tg || !tg.closest) return;
+  var ac = tg.closest('[data-acct]');
+  if (ac){ try { accToggle(ac.getAttribute('data-acct')); } catch(e){} ev.preventDefault(); return; }
+  var sm = tg.closest('[data-stmore]');
+  if (sm){
+    var box = sm.parentNode ? sm.parentNode.parentNode : null;
+    var x = box ? box.querySelector('.st-x') : null;
+    if (x){ x.hidden = !x.hidden; sm.textContent = x.hidden ? '상세' : '접기'; }
+    ev.preventDefault();
+  }
+});
+accWatch();
+
 function renderV2(){
   renderRail();
   renderTop();
@@ -5835,6 +6200,7 @@ function renderV2(){
   renderItems();
   if (state.view === 'floor') renderStat(F[state.floor]);
   else renderStatAll();
+  try { renderKpi(); accAll(); } catch(e){}
 }
 
 /* ============================================================
@@ -6138,7 +6504,7 @@ boot();
     var H = window.innerHeight || 720;
     if (key === 's') return cpApply(Math.min(360, Math.round(H * 0.42)));
     if (key === 'l') return cpApply(Math.min(860, Math.round(H * 0.92)));
-    return cpApply(Math.min(620, Math.round(H * 0.72)));
+    return cpApply(Math.min(780, Math.round(H * 0.86)));
   }
   if (cp) {
     var saved = parseFloat(ss('cpH', ''));
