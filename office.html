@@ -1772,6 +1772,29 @@ body.chatopen .chatfab, body.chatopen .boxfab{ display:none !important; }
 /* 떠 있는 버튼(지시 대화창)이 마지막 내용을 가리지 않게 아래 여백을 둔다 */
 @media (max-width:899px){ body:not(.chatopen) .app{ padding-bottom:66px; } }
 body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
+
+/* ══ 2026-12-16 #41769 대표님 지시 — 펼치기/접기 버튼은 공지사항과 같은 크기·색으로 통일 ══ */
+.notice3 .ntg,
+[data-acc] > .acc-h .acc-c{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-width:78px; min-height:32px; padding:5px 12px; border-radius:999px;
+  border:1.5px solid #a9c4ea; background:#e8f0ff; color:#1d4ed8;
+  font-family:inherit; font-size:calc(12px*var(--s)); font-weight:800; line-height:1.5;
+  white-space:nowrap; box-shadow:0 1px 0 #ffffffcc inset;
+}
+.notice3 .ntg i,
+[data-acc] > .acc-h .acc-c i{ font-style:normal; display:inline-block; transition:transform .16s; line-height:1; }
+.notice3 .ntg:active,
+[data-acc] > .acc-h:active .acc-c{ transform:translateY(1px); }
+/* 펼친 상태(접기)는 골드 톤 — 지금 무엇이 열려 있는지 한눈에 */
+.notice3.open .ntg,
+[data-acc][data-open="1"] > .acc-h .acc-c{
+  border-color:#e7c07a; background:#fff3dd; color:#8a5300;
+}
+[data-acc][data-open="1"] > .acc-h .acc-c i{ transform:rotate(180deg); }
+
+/* 채널 보드 3분류 — 수익화 그룹 색 (2026-12-16 #41354) */
+.tgh.money .bd{ border-color:#e7cf9f; background:#fdf5e4; color:#8a5300; }
 </style>
 </head>
 <body>
@@ -3264,10 +3287,10 @@ function trafficData(){
     { key:'threads', k:'스레드', pf:'@dailykit.kr', e:'🧵', fl:5, g:'promo',
       today: plus(g('threads_views')) || '+60', total: num(g('threads_views')) != null ? String(num(g('threads_views'))) : '60',
       note: '조회수 · 팔로워 ' + (num(g('threads_followers')) != null ? num(g('threads_followers')) : 1) },
-    { key:'youtube', k:'유튜브', pf:'@dailykitnote', e:'▶️', fl:5, g:'promo',
+    { key:'youtube', k:'유튜브', pf:'@dailykitnote', e:'▶️', fl:5, g:'money',
       today: g('youtube_today') ? String(g('youtube_today')) : '+20+', total: g('youtube_total') ? String(g('youtube_total')) : '20+',
       note: '숏츠 ' + (num(g('youtube_shorts')) != null ? num(g('youtube_shorts')) : 1) + '편 · 유입 클릭률 50%' },
-    { key:'blog', k:'블로그', pf:'dailykitnote', e:'📝', fl:5, g:'promo',
+    { key:'blog', k:'블로그', pf:'dailykitnote', e:'📝', fl:5, g:'money',
       today: plus(g('blog_today_views')) || miss, total: num(g('blog_posts')) != null ? num(g('blog_posts')) + '편' : '15편',
       note: '서치콘솔 색인 ' + (num(g('blog_indexed')) != null ? num(g('blog_indexed')) : 15) },
     { key:'global', k:'노션 글로벌', pf:'Notion · Gumroad', e:'🌍', fl:2, g:'sell',
@@ -3359,10 +3382,11 @@ function renderTraffic(){
       + '<span class="sub">' + sub + '</span><span class="n">' + rows.length + '곳</span></div>'
       + '<div class="tgrid">' + rows.map(tile).join('') + '</div></div>';
   };
-  el.innerHTML = '<h4><i class="dt"></i>' + (mine ? pad(cur) + 'F 채널 현황 · 판매/홍보' : '플랫폼 현황 · 판매 / 홍보 구분')
+  el.innerHTML = '<h4><i class="dt"></i>' + (mine ? pad(cur) + 'F 채널 현황 · 홍보/판매/수익화' : '채널 현황 · 홍보 / 판매 / 수익화 구분')
     + '<span class="stamp">' + esc(d.stamp) + ' · 매시간 자동</span></h4>'
+    + grp('promo', '📣 홍보 채널', '사람을 모으는 곳')
     + grp('sell', '🛒 판매 채널', '결제·정산이 일어나는 곳')
-    + grp('promo', '📣 홍보 채널', '사람이 오는 곳');
+    + grp('money', '💰 수익화 채널', '조회·광고로 버는 곳');
   var ct = $('trChipTotal'), cd = $('trChipToday');
   if (ct) ct.textContent = d.store.total;
   if (cd) cd.textContent = d.store.today;
