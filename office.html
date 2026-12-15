@@ -5147,6 +5147,8 @@ function chatStatusPaint(){
       var a = ['재미 ' + gl.pct + '%'];
       if (gr.configured && gr.limit) a.push('그로 ' + fmtNum(gr.calls) + '/' + fmtNum(gr.limit));
       if (op2.configured && op2.limit) a.push('오픈 ' + fmtNum(op2.calls) + '/' + fmtNum(op2.limit));
+      /* 한 줄에 들어가는 만큼만 — 넘치면 뒤에서부터 뺀다(전체 값은 '상세'에 있다). */
+      while (a.length > 1 && a.join(' · ').length > 24) a.pop();
       return a.join(' · ');
     } catch(e){ return ''; }
   })();
