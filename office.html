@@ -1885,6 +1885,80 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
 /* 채널 보드 3분류 — 수익화 그룹 색 (2026-12-16 #41354) */
 .tgh.money .bd{ border-color:rgba(212,175,55,0.10); background:#16181D; color:#F3F5F6; }
 </style>
+<style id="dc-style">
+/* ══ AI 데이터센터 — 사옥 옆 무료 엔진 풀 시각화 (#43087, 2026-12-16) ══ */
+.bgrid{ display:grid; grid-template-columns:minmax(0,1fr); gap:0; min-width:0; }
+.dcside{ min-width:0; }
+@media (min-width:1120px){
+  .bgrid{ grid-template-columns:minmax(0,1fr) 348px; gap:12px; align-items:start; padding-right:8px; }
+}
+.dcz{ position:relative; margin:8px 2px 6px; border:1.5px solid #1E4B43; border-radius:18px;
+  background:linear-gradient(180deg,#101A1C 0%,#0B1214 100%); overflow:hidden; color:#E6F4F1; }
+.dcz::before{ content:''; position:absolute; left:0; right:0; top:0; height:3px;
+  background:linear-gradient(90deg,#34d399,#22d3ee 50%,#34d399); }
+.dcz-link{ position:relative; height:18px; margin:0 18px; }
+.dcz-link svg{ width:100%; height:100%; display:block; }
+.dcz-link path{ fill:none; stroke:#34d399; stroke-width:2; stroke-dasharray:5 7; opacity:.8; animation:dcFlow 1.5s linear infinite; }
+.dcz-link circle{ fill:#34d399; }
+@keyframes dcFlow{ to{ stroke-dashoffset:-24; } }
+.dcz-h{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:8px 12px 2px; }
+.dcz-h b{ font-size:calc(13.5px*var(--s,1)); letter-spacing:-.01em; color:#ECFDF5; }
+.dcz-sub{ font-size:calc(10px*var(--s,1)); color:#93ADA8; }
+.dcz-badge{ margin-left:auto; display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 10px; border-radius:99px;
+  font-size:calc(10.5px*var(--s,1)); font-weight:800; white-space:nowrap; color:#052E1E;
+  background:linear-gradient(90deg,#34d399,#6EE7B7); border:1px solid #34d399; }
+.dcz-badge i{ width:6px; height:6px; border-radius:50%; background:#065F46; animation:dcPulse 1.9s infinite; }
+.dcz-badge.off{ color:#CBD5E1; background:#1E293B; border-color:#334155; }
+.dcz-badge.off i{ background:#64748B; animation:none; }
+@keyframes dcPulse{ 0%{ box-shadow:0 0 0 0 rgba(52,211,153,.6);} 70%{ box-shadow:0 0 0 7px rgba(52,211,153,0);} 100%{ box-shadow:0 0 0 0 rgba(52,211,153,0);} }
+.dcz-illus{ padding:0 6px; }
+.dcz-art{ display:block; width:100%; height:auto; }
+.dcz-art .led{ animation:dcLed 2.6s steps(1) infinite; }
+.dcz-art .led.b{ animation-delay:-1.1s; } .dcz-art .led.c{ animation-delay:-1.9s; }
+@keyframes dcLed{ 0%,55%{ opacity:1; } 56%,100%{ opacity:.25; } }
+.dcz-racks{ display:grid; grid-template-columns:repeat(auto-fit,minmax(136px,1fr)); gap:8px; padding:2px 10px 8px; }
+.dcz-tank{ position:relative; min-width:0; border:1px solid #1E453F; border-radius:13px; background:#0B1416; padding:7px 8px 7px; }
+.dcz-tank.low{ border-color:#574A1E; }
+.dcr{ display:flex; gap:2px; height:7px; margin-bottom:5px; }
+.dcr i{ flex:1; height:100%; border-radius:2px; background:#1A282B; }
+.dcr i.on{ background:#34d399; box-shadow:0 0 5px rgba(52,211,153,.55); }
+.dcn{ display:flex; align-items:baseline; gap:6px; min-width:0; }
+.dcn b{ font-size:calc(12px*var(--s,1)); color:#F0FDF4; white-space:nowrap; }
+.dcp{ margin-left:auto; font-family:var(--f-num,inherit); font-size:calc(13.5px*var(--s,1)); font-weight:800; color:#6EE7B7; }
+.dcp.low{ color:#FBBF24; } .dcp.unk{ color:#94A3B8; }
+.dcm{ margin-top:1px; font-family:var(--f-num,inherit); font-size:calc(9px*var(--s,1)); color:#8AA5A0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dcv{ position:relative; height:38px; margin-top:6px; border-radius:9px; overflow:hidden; border:1px solid #17332F; background:linear-gradient(180deg,#070D0E,#0F181A); }
+.dcv .water{ position:absolute; left:0; right:0; bottom:0; height:50%; background:linear-gradient(180deg,rgba(52,211,153,.82),rgba(5,120,87,.95)); transition:height .7s cubic-bezier(.2,.7,.2,1); }
+.dcv .water svg.wave{ position:absolute; left:0; top:-7px; width:200%; height:12px; display:block; animation:dcWaveX 2.8s linear infinite; }
+.dcv .water svg.wave.back{ top:-6px; opacity:.55; animation-duration:4.4s; animation-direction:reverse; }
+@keyframes dcWaveX{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+.dcv.unk .water{ background:linear-gradient(180deg,rgba(100,116,139,.5),rgba(51,65,85,.6)); }
+.dcv.unk .water svg.wave{ opacity:.25; }
+.dcmeta{ display:flex; align-items:center; gap:6px; margin-top:5px; font-size:calc(9.5px*var(--s,1)); color:#8AA5A0; min-width:0; }
+.dcmeta span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.dcmeta em{ margin-left:auto; flex:0 0 auto; font-style:normal; font-weight:800; font-size:calc(9px*var(--s,1)); padding:1px 6px; border-radius:99px; }
+.dcmeta em.real{ color:#052E1E; background:#6EE7B7; } .dcmeta em.est{ color:#D9F99D; background:#1F3A2C; border:1px solid #2F5D45; }
+.dcz-foot{ padding:0 12px 10px; font-size:calc(10px*var(--s,1)); line-height:1.55; color:#9FB5B0; }
+.dcz-foot b{ color:#D1FAE5; font-weight:700; }
+.dcz-slot{ border:1px dashed #274541; border-radius:13px; background:#0B1214; padding:7px 8px; display:flex; flex-direction:column; justify-content:center; gap:2px; min-height:54px; min-width:0; }
+.dcz-slot b{ font-size:calc(10.5px*var(--s,1)); color:#8AA5A0; font-weight:700; }
+.dcz-slot i{ font-style:normal; font-size:calc(9px*var(--s,1)); color:#64748B; line-height:1.35; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.dc-list{ list-style:none; margin:6px 0 0; padding:0; display:grid; gap:5px; }
+.dc-list li{ display:flex; align-items:center; gap:6px; font-size:calc(11px*var(--s,1)); color:#D1FAE5; min-width:0; }
+.dc-list li span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; color:#9FB5B0; }
+.dc-dot{ flex:0 0 auto; width:7px; height:7px; border-radius:50%; background:#34d399; }
+.dc-dot.cool{ background:#FBBF24; } .dc-dot.off{ background:#64748B; }
+.dc-add{ margin-top:6px; font-size:calc(10.5px*var(--s,1)); line-height:1.5; color:#9FB5B0; }
+.dc-add summary{ cursor:pointer; color:#86EFAC; font-weight:700; }
+.dc-add ul{ margin:5px 0 0; padding-left:16px; }
+.hchip.dchip{ border-color:#1E4B43; background:#0F1E1C; color:#D1FAE5; }
+.hchip.dchip b{ color:#6EE7B7; }
+@media (max-width:899px){
+  .hdr-ct .hchip#dcChip{ display:inline-flex !important; }
+  .hdr-ct .hchip#trChip{ display:none !important; }
+}
+</style>
+
 </head>
 <body>
 <div class="app v2" id="app">
@@ -1979,6 +2053,7 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
     </div>
     <div class="hdr-ct">
       <span class="hchip"><i aria-hidden="true">🏢</i><b>8개 층</b> · 42명</span>
+      <span class="hchip dchip" id="dcChip" title="AI 데이터센터 — 무료 엔진 풀 · 남은 한도 탱크 · 큰 작업 우선 라우팅 ON"><i aria-hidden="true">🔋</i><b>AI 데이터센터</b> <span id="dcChipTxt">무료 엔진 풀</span></span>
       <span class="hchip" id="trChip" title="리틀리 방문자 · 오늘/누적 (매시간 자동 집계)"><i aria-hidden="true">📈</i><b>리틀리</b> 누적 <span id="trChipTotal">—</span> · 오늘 <span id="trChipToday">—</span></span>
       <span class="hchip wx" id="wxChip"><i id="wxIco" aria-hidden="true">☁️</i><span id="wxTxt">흐림</span></span>
       <button class="hbtn" id="btnScene" title="낮/노을/밤 · 자동"><span id="sceneIco" aria-hidden="true">☀️</span><span id="sceneTxt">낮</span></button>
@@ -2036,7 +2111,10 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
       <div class="bpanel" id="bpanel" hidden>
         <div class="dioTop"><span class="rec"><i></i>LIVE</span><span class="bName">🏢 데일리킷 사옥 전체 빌딩</span>
           <span class="b-Legend"><span class="b-chip gold"><b>8</b>개 층</span><span class="b-chip"><b id="bldgStaff">32</b>명 AI</span><span class="b-chip b-chip-opt">옥상 라운지 + 1F 로비</span></span></div>
+        <div class="bgrid" id="bgrid">
         <div class="towerwrap" id="towerwrap"><div class="tower" id="tower"></div></div>
+        <div class="dcside" id="dcSide" aria-label="AI 데이터센터 — 무료 엔진 풀"></div>
+      </div>
       </div>
       <div class="dio" id="dio">
         <div class="dioTop"><span class="rec"><i></i>LIVE</span><span id="dioName">08F 임원실</span><span class="dioMeta" id="dioMeta"></span></div>
@@ -2847,6 +2925,7 @@ var QUOTA = {
   models:{ gemini:'gemini-flash-lite-latest' },
   /* 릴레이 /health 의 engines_usage — 엔진별 오늘 호출·오류·한도·초기화 시각. 못 읽으면 ENG_SNAP 이 대신한다. */
   engines:null,
+  datacenter:null,
   llm_keys:{ gemini:true, anthropic:false },
   llm_status:{ last_call_at:'2026-12-14T08:22:29+09:00', last_ok_at:'2026-12-14T08:22:31+09:00', last_error:null },  note:'릴레이 /health 를 못 읽어 마지막 스냅샷을 보여 줍니다'
 };
@@ -3066,6 +3145,7 @@ function paintTokens(){
     el.setAttribute('title', t.title);
   });
   paintUsage();
+  paintDatacenter();
 }
 /* 엔진 현황판·상세카드의 '오늘 사용 · 초기화' 줄을 다시 그린다(1분마다 남은 시간 갱신) */
 function paintUsage(){
@@ -3109,6 +3189,7 @@ function refreshHealth(after){
       if (d && d.llm_keys) QUOTA.llm_keys = d.llm_keys;
       if (d && d.engines_usage && d.engines_usage.engines) QUOTA.engines = d.engines_usage;
       if (d && d.handoff) QUOTA.handoff = d.handoff;
+      if (d && d.datacenter) QUOTA.datacenter = d.datacenter;
       var dd = new Date();
       QUOTA.at = pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()) + ' ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes()) + ' 실시간';
       QUOTA.busy = 0; done(true);
@@ -4753,6 +4834,7 @@ function renderTower(){
   $('tower').innerHTML = h;
   fitTower();
   paintTower();
+  renderDatacenter();
 }
 function renderRoom(n){
   var f = F[n];
@@ -5108,6 +5190,7 @@ function overviewBody(){
       + '</div><p class="engnote" style="margin-top:6px">회의와 작업은 직원들이 직접 돌리고, 피클은 마무리(실행·업로드·결재 올리기)만 맡습니다.</p></section>'
     + platCard(null)
     + engineBoard()
+    + datacenterCard()
     + meet
     + '<section class="card"><h4>⚡ 사옥 전체에 지시</h4>'
       + '<p class="hint">아래 입력창에 쓰면 총괄 피클(COO)에게 전달됩니다. 층이나 캐릭터를 고르면 그 사람에게 바로 지시합니다.</p></section>';
@@ -5602,6 +5685,173 @@ function engineBoard(){
     + ' · 초기화는 엔진마다 다릅니다 — 재미(제미나이) ' + (usDstNow() ? '16:00' : '17:00') + ' KST(태평양 자정), 그로·오픈 09:00 KST(UTC 자정).'
     + ' 숫자는 릴레이가 오늘 센 호출 수이고, 초기화 시각은 각 사 공식 정책 기준입니다.</p>'
     + '<button class="qbtn" type="button" data-rehealth="1" style="margin-top:6px">↻ 상태 새로고침</button></section>';
+}
+
+/* ============================================================
+   1-3. AI 데이터센터 — 사옥 옆 무료 엔진 풀 · 남은 한도 탱크 · 큰 작업 우선 라우팅
+        (#43087, 2026-12-16 — 릴레이 /health 의 datacenter 를 그린다)
+   ============================================================ */
+var DC_SNAP = {"title": "AI 데이터센터 · 무료 엔진 풀", "free_only": true, "heavy_first": true, "routing": {"heavy_first": true, "policy": "큰 작업(회의·위임·장문 원고·분석)은 잔여 한도 %가 가장 높은 무료 엔진부터 배정하고, 429·쿨다운이면 다음 가용 엔진으로 즉시 전환", "heavy_chars": 1500, "heavy_engine": {"provider": "gemini_rest", "alias": "재미", "label": "Gemini", "headroom": 3500, "remaining_pct": 100}, "last": null}, "engines": [{"id": "groq", "alias": "그로", "label": "Groq", "icon": "⚡", "configured": true, "status": "ready", "state_label": "가용", "available": true, "cooling_seconds": 0.0, "cooling_models": [], "models": ["openai/gpt-oss-20b", "llama-3.1-8b-instant", "qwen/qwen3.8-27b", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"], "calls_today": 0, "errors_today": 0, "daily_limit": 1000, "daily_limit_label": "1,000회/일 · 200K 토큰/일", "remaining": 1000, "remaining_pct": 100, "headroom": 1000, "reset_at": "2026-12-17T09:00:00+09:00", "reset_label": "매일 09:00 KST", "limit_note": "공식 무료 한도: gpt-oss-120b/20b·qwen3.8-27b 30 RPM · 1,000 RPD · 8K TPM · 200K TPD (조직 단위 — 키 추가로 안 늘어남)", "key_env": "GROQ_API_KEY", "source": "https://console.groq.com/docs/rate-limits"}, {"id": "gemini_rest", "alias": "재미", "label": "Gemini", "icon": "✨", "configured": true, "status": "ready", "state_label": "가용", "available": true, "cooling_seconds": 0.0, "cooling_models": [], "models": ["gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash"], "calls_today": 0, "errors_today": 0, "daily_limit": 3500, "daily_limit_label": "3,500회/일(모델별 합산 추정)", "remaining": 3500, "remaining_pct": 100, "headroom": 3500, "reset_at": "2026-12-16T17:00:00+09:00", "reset_label": "매일 17:00 KST", "limit_note": "공식 무료 한도는 모델별·프로젝트별(AI Studio 로그인에서만 표시) — 모델 분리 추정 lite 1,000 RPD · flash 250 RPD", "key_env": "GEMINI_API_KEY", "source": "https://ai.google.dev/gemini-api/docs/rate-limits"}, {"id": "openrouter", "alias": "오픈", "label": "OpenRouter", "icon": "🔀", "configured": true, "status": "ready", "state_label": "가용", "available": true, "cooling_seconds": 0.0, "cooling_models": [], "models": ["meta-llama/llama-3.3-70b-instruct:free", "deepseek/deepseek-chat-v3-0324:free", "qwen/qwen-2.5-72b-instruct:free"], "calls_today": 0, "errors_today": 0, "daily_limit": 50, "daily_limit_label": "50회/일(:free)", "remaining": 50, "remaining_pct": 100, "headroom": 50, "reset_at": "2026-12-17T09:00:00+09:00", "reset_label": "매일 09:00 KST", "limit_note": "무료(:free) 모델 전체 합쳐 20 RPM · 50 RPD (크레딧 $10 사면 1,000 RPD — 무료 원칙이라 안 씀)", "key_env": "OPENROUTER_API_KEY", "source": "https://openrouter.ai/docs/api_reference/limits"}, {"id": "zai", "alias": "지엘", "label": "Z.ai GLM", "icon": "🅩", "configured": false, "status": "unconfigured", "state_label": "미연결", "available": false, "cooling_seconds": 0.0, "cooling_models": [], "models": ["glm-4.7-flash", "glm-4.5-flash"], "calls_today": 0, "errors_today": 0, "daily_limit": null, "daily_limit_label": "무료 모델 · 한도 비공개", "remaining": null, "remaining_pct": null, "headroom": null, "reset_at": null, "reset_label": "초기화 없음", "limit_note": "GLM-4.7-Flash·GLM-4.5-Flash 무료(입력·출력 $0) · 한도 수치는 비공개 · 결제수단 불필요", "key_env": "ZAI_API_KEY", "source": "https://docs.z.ai/guides/overview/pricing"}, {"id": "cloudflare", "alias": "클플", "label": "Cloudflare Workers AI", "icon": "☁️", "configured": false, "status": "unconfigured", "state_label": "미연결", "available": false, "cooling_seconds": 0.0, "cooling_models": [], "models": ["@cf/zai-org/glm-4.7-flash", "@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-20b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"], "calls_today": 0, "errors_today": 0, "daily_limit": null, "daily_limit_label": "10,000 뉴런/일(무료)", "remaining": null, "remaining_pct": null, "headroom": null, "reset_at": "2026-12-17T09:00:00+09:00", "reset_label": "매일 09:00 KST", "limit_note": "무료 10,000 뉴런/일(00:00 UTC 초기화) · 텍스트 생성 300 RPM · 결제수단 불필요", "key_env": "CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID", "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/"}, {"id": "cohere", "alias": "코히", "label": "Cohere Trial", "icon": "🌀", "configured": false, "status": "unconfigured", "state_label": "미연결", "available": false, "cooling_seconds": 0.0, "cooling_models": [], "models": ["command-a-03-2025"], "calls_today": 0, "errors_today": 0, "daily_limit": 33, "daily_limit_label": "월 1,000회(트라이얼) · 하루 환산 33회", "remaining": null, "remaining_pct": null, "headroom": null, "reset_at": null, "reset_label": "초기화 없음", "limit_note": "트라이얼 키: 월 1,000회 호출 · 20 RPM · 평가용 · 결제수단 불필요", "key_env": "COHERE_API_KEY", "source": "https://docs.cohere.com/docs/rate-limits"}, {"id": "sambanova", "alias": "삼바", "label": "SambaNova Free", "icon": "🟠", "configured": false, "status": "unconfigured", "state_label": "미연결", "available": false, "cooling_seconds": 0.0, "cooling_models": [], "models": ["gpt-oss-120b"], "calls_today": 0, "errors_today": 0, "daily_limit": 20, "daily_limit_label": "20회/일 · 200K 토큰/일(무료)", "remaining": null, "remaining_pct": null, "headroom": null, "reset_at": "2026-12-17T09:00:00+09:00", "reset_label": "매일 09:00 KST", "limit_note": "무료 티어(결제수단 미등록): 20 RPM · 20 RPD · 200K TPD · 평가용", "key_env": "SAMBANOVA_API_KEY", "source": "https://cloud.sambanova.ai/plans/pricing"}], "tanks": [{"id": "groq", "provider": "groq", "alias": "그로", "label": "Groq", "model": "openai/gpt-oss-20b · llama-3.1-8b-instant · qwen/qwen3.8-27b", "remaining_pct": 100, "remaining": 1000, "limit": 1000, "used": 0, "status": "ready", "basis": "실측(공식 무료 한도 − 릴레이 카운터)", "estimated": false, "limit_label": "1,000회/일 · 200K 토큰/일"}, {"id": "gemini_rest::gemini-flash-lite-latest", "provider": "gemini_rest", "alias": "재미", "label": "Gemini", "model": "gemini-flash-lite-latest", "remaining_pct": 100, "remaining": 1000, "limit": 1000, "used": 0, "status": "ready", "basis": "추정(릴레이 카운터 ÷ 모델별 한도 추정)", "estimated": true, "limit_label": "1,000회/일 추정"}, {"id": "gemini_rest::gemini-3.5-flash-lite", "provider": "gemini_rest", "alias": "재미", "label": "Gemini", "model": "gemini-3.5-flash-lite", "remaining_pct": 100, "remaining": 1000, "limit": 1000, "used": 0, "status": "ready", "basis": "추정(릴레이 카운터 ÷ 모델별 한도 추정)", "estimated": true, "limit_label": "1,000회/일 추정"}, {"id": "gemini_rest::gemini-3.1-flash-lite", "provider": "gemini_rest", "alias": "재미", "label": "Gemini", "model": "gemini-3.1-flash-lite", "remaining_pct": 100, "remaining": 1000, "limit": 1000, "used": 0, "status": "ready", "basis": "추정(릴레이 카운터 ÷ 모델별 한도 추정)", "estimated": true, "limit_label": "1,000회/일 추정"}, {"id": "gemini_rest::gemini-3.8-flash", "provider": "gemini_rest", "alias": "재미", "label": "Gemini", "model": "gemini-3.8-flash", "remaining_pct": 100, "remaining": 250, "limit": 250, "used": 0, "status": "ready", "basis": "추정(릴레이 카운터 ÷ 모델별 한도 추정)", "estimated": true, "limit_label": "250회/일 추정"}, {"id": "gemini_rest::gemini-3.7-flash", "provider": "gemini_rest", "alias": "재미", "label": "Gemini", "model": "gemini-3.7-flash", "remaining_pct": 100, "remaining": 250, "limit": 250, "used": 0, "status": "ready", "basis": "추정(릴레이 카운터 ÷ 모델별 한도 추정)", "estimated": true, "limit_label": "250회/일 추정"}, {"id": "openrouter", "provider": "openrouter", "alias": "오픈", "label": "OpenRouter", "model": "meta-llama/llama-3.3-70b-instruct:free · deepseek/deepseek-chat-v3-0324:free · qwen/qwen-2.5-72b-instruct:free", "remaining_pct": 100, "remaining": 50, "limit": 50, "used": 0, "status": "ready", "basis": "실측(공식 무료 한도 − 릴레이 카운터)", "estimated": false, "limit_label": "50회/일(:free)"}], "summary": {"configured": 3, "ready": 3, "cooling": 0, "unconfigured": 4, "connected": ["그로", "재미", "오픈"], "total_remaining": 4550}, "add_candidates": [{"id": "cloudflare", "alias": "클플", "label": "Cloudflare Workers AI", "free": "10,000 뉴런/일(00:00 UTC 초기화) · 텍스트 생성 300 RPM · 카드 불필요", "models": "@cf/zai-org/glm-4.7-flash · @cf/google/gemma-4-26b-a4b-it · @cf/openai/gpt-oss-20b", "need": "Cloudflare 계정 ID + Workers AI 토큰(CLOUDFLARE_API_TOKEN · CLOUDFLARE_ACCOUNT_ID) — 어댑터 연결됨(키만 넣으면 자동)", "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/"}, {"id": "zai", "alias": "지엘", "label": "Z.ai GLM Flash", "free": "GLM-4.7-Flash · GLM-4.5-Flash 무료(입력·출력 $0) · 한도 비공개 · 카드 불필요", "models": "glm-4.7-flash · glm-4.5-flash", "need": "Z.ai Open Platform API 키(ZAI_API_KEY) — 어댑터 연결됨(키만 넣으면 자동)", "source": "https://docs.z.ai/guides/overview/pricing"}, {"id": "cohere", "alias": "코히", "label": "Cohere Trial", "free": "월 1,000회 호출 · 20 RPM · 카드 불필요(평가용, 상업 사용 제한)", "models": "command-a-03-2025 (COHERE_MODEL 로 변경)", "need": "Cohere 계정 트라이얼 키(COHERE_API_KEY) — 어댑터 연결됨(키만 넣으면 자동)", "source": "https://docs.cohere.com/docs/rate-limits"}, {"id": "sambanova", "alias": "삼바", "label": "SambaNova Free", "free": "무료 티어 20 RPM · 20 RPD · 200K TPD(결제수단 미등록 시) · 카드 불필요(평가용)", "models": "gpt-oss-120b · gemma-4-31B-it", "need": "SambaNova Cloud API 키(SAMBANOVA_API_KEY) — 어댑터 연결됨(키만 넣으면 자동)", "source": "https://cloud.sambanova.ai/plans/pricing"}, {"id": "ovhcloud", "alias": "오브이", "label": "OVHcloud AI Endpoints", "free": "Olala 무료 텍스트 모델 3종 · API 키 400 RPM/프로젝트(익명 2 RPM/IP) · 카드·전화 불필요", "models": "Olala-v1.0 (mini-7A1B · summarise · translate)", "need": "OVH Public Cloud 프로젝트 API 키 — 어댑터는 아직 없음(모델 ID 확인 후 추가)", "source": "https://freellmapihub.com/guides/openai-compatible-free-apis"}, {"id": "requesty", "alias": "리퀘스티", "label": "Requesty", "free": "무료 모델 200회/일 · 20 RPM · 카드 불필요", "models": "Requesty 무료 목록", "need": "Requesty API 키 — 어댑터는 아직 없음", "source": "https://freellmapihub.com/guides/openai-compatible-free-apis"}, {"id": "meganova", "alias": "메가노바", "label": "MegaNova AI", "free": "무료 모델 하루 50회(모델별) · 60 RPM · 카드 불필요", "models": "Manta Mini · Manta Flash · Mistral Small 3.2 등", "need": "MegaNova API 키 — 어댑터는 아직 없음", "source": "https://freellmapihub.com/guides/openai-compatible-free-apis"}, {"id": "modelscope", "alias": "모델스코프", "label": "ModelScope API-Inference", "free": "매일 200 Magicubes(로그인) + 50(알리바바 클라우드 연동) ≈ 하루 125~500회 · 전화 인증 필요", "models": "ModelScope 무료 목록", "need": "ModelScope 계정 + 전화 인증 — 어댑터는 아직 없음", "source": "https://freellmapihub.com/guides/openai-compatible-free-apis"}, {"id": "alibaba_model_studio", "alias": "알리바바", "label": "Alibaba Model Studio", "free": "신규 100만 토큰/모델(싱가포르 리전) · 카드·전화 필요", "models": "qwen 계열(무료 대상 확인 필요)", "need": "Alibaba Cloud 계정 + 카드·전화 인증 — 어댑터는 아직 없음", "source": "https://freellmapihub.com/guides/openai-compatible-free-apis"}], "excluded": [{"id": "cerebras", "label": "Cerebras", "reason": "2026-07-16부터 상시 무료 티어 폐지 — 유료 결제수단 등록 후 $5 체험 크레딧(30일)만", "source": "https://inference-docs.cerebras.ai/support/rate-limits"}, {"id": "mistral", "label": "Mistral", "reason": "Free mode 는 API 접근 없음(키로 호출하면 402) — API 는 유료 과금 전환 필요", "source": "https://docs.mistral.ai/admin/billing-usage/usage-limits/"}, {"id": "huggingface", "label": "Hugging Face Inference Providers", "reason": "2026-10-07부터 무료 계정 월 크레딧 폐지(PRO $9/월 유료만 $2/월)", "source": "https://huggingface.co/docs/inference-providers/pricing"}, {"id": "github_models", "label": "GitHub Models", "reason": "2026-07-30 서비스 전면 종료", "source": "https://docs.github.com"}], "updated_at": "2026-12-16T15:22:18+09:00", "note": "호출 수는 릴레이가 오늘 센 값(KST 날짜별)이고, 남은 한도(headroom)는 각 사 공식 무료 한도에서 오늘 사용량을 뺀 추정치입니다. 무료 한도 수치는 2026-12-16 공식 문서 조회 기준입니다."};      /* 폰 미니앱·오프라인용 마지막 스냅샷 — 릴레이 /health 의 datacenter 값 */
+var DC_SNAP_AT = '12-16 15:22 KST';
+function dcData(){ return QUOTA.datacenter || DC_SNAP || null; }
+function dcPctText(t){ return t && t.remaining_pct != null ? (Math.round(Number(t.remaining_pct)) + '%') : '—'; }
+function dcLedStrip(used, limit){
+  var lit;
+  if (limit) lit = Math.max(1, Math.min(8, Math.round((Number(used) || 0) / Number(limit) * 8)));
+  else lit = Number(used) > 0 ? 4 : 2;
+  var out = '';
+  for (var i = 0; i < 8; i++) out += '<i' + (i < lit ? ' class="on"' : '') + '></i>';
+  return out;
+}
+function dcTankHTML(t){
+  var pct = t.remaining_pct == null ? null : Math.max(0, Math.min(100, Math.round(Number(t.remaining_pct))));
+  var cls = pct == null ? ' unk' : (pct <= 20 ? ' low' : '');
+  var model = String(t.model || '');
+  var parts = model.split(' · ').filter(Boolean);
+  var shortModel = parts.length > 1
+    ? parts[0].replace(/^@cf\//, '').replace(/^gemini-/, 'gemini ') + ' 외 ' + (parts.length - 1)
+    : model.replace(/^@cf\//, '').replace(/^gemini-/, 'gemini ');
+  var bits = [];
+  if (t.remaining != null && t.limit != null) bits.push('남은 ' + fmtNum(t.remaining) + '/' + fmtNum(t.limit));
+  else if (t.remaining != null) bits.push('남은 ' + fmtNum(t.remaining) + '회');
+  if (t.used != null) bits.push('오늘 ' + fmtNum(t.used) + '회');
+  var title = (t.alias || '') + ' · ' + (t.label || '') + ' — ' + model + ' · 잔여 ' + dcPctText(t)
+    + (bits.length ? ' (' + bits.join(', ') + ')' : '') + ' · ' + (t.basis || '')
+    + (t.limit_label ? ' · ' + t.limit_label : '');
+  var water = pct == null ? 34 : pct;
+  return '<div class="dcz-tank' + cls + '" data-dc="' + esc(t.id) + '" title="' + esc(title) + '">'
+    + '<div class="dcr" aria-hidden="true">' + dcLedStrip(t.used, t.limit) + '</div>'
+    + '<div class="dcn"><b>' + esc(t.alias || t.label || '엔진') + '</b><span class="dcp' + cls + '">' + (pct == null ? '—' : pct + '%') + '</span></div>'
+    + '<div class="dcm">' + esc(shortModel || t.label || '') + '</div>'
+    + '<div class="dcv' + cls + '" role="img" aria-label="' + esc((t.alias || '') + ' 잔여 한도 ' + (pct == null ? '미상' : pct + '%')) + '">'
+      + '<div class="water" style="height:' + water + '%">'
+        + '<svg class="wave back" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0,6 C10,1 20,1 30,6 S50,11 60,6 S80,1 90,6 S110,11 120,6 V12 H0 Z" fill="#6EE7B7"/></svg>'
+        + '<svg class="wave" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0,6 C10,1 20,1 30,6 S50,11 60,6 S80,1 90,6 S110,11 120,6 V12 H0 Z" fill="#34d399"/></svg>'
+      + '</div>'
+    + '</div>'
+    + '<div class="dcmeta"><span>' + esc(t.limit_label || '') + '</span><em class="' + (t.estimated ? 'est">추정' : 'real">실측') + '</em></div>'
+    + '</div>';
+}
+function dcIllustration(){
+  function front(x, top, w, bottom, seed){
+    var h = bottom - top, out = '';
+    out += '<rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + h + '" rx="2.5" fill="url(#dcRackG)" stroke="#2F7A6A" stroke-width="1.1"/>';
+    var rows = Math.max(2, Math.floor((h - 8) / 11));
+    for (var i = 0; i < rows; i++){
+      var y = top + 5 + i * 11;
+      out += '<rect x="' + (x + 4) + '" y="' + y + '" width="' + (w - 8) + '" height="7" rx="1.6" fill="#0C1B1A"/>';
+      var ca = (i + seed) % 3 === 0 ? '' : ((i + seed) % 3 === 1 ? ' b' : ' c');
+      var cb = (i + seed) % 2 === 0 ? ' b' : ' c';
+      out += '<circle class="led' + ca + '" cx="' + (x + 9) + '" cy="' + (y + 3.5) + '" r="1.7" fill="#34d399"/>';
+      out += '<circle class="led' + cb + '" cx="' + (x + 14) + '" cy="' + (y + 3.5) + '" r="1.3" fill="' + (i % 4 === 0 ? '#FDE68A' : '#6EE7B7') + '"/>';
+      out += '<rect x="' + (x + w - 17) + '" y="' + (y + 2.2) + '" width="10" height="2.6" rx="1.3" fill="#1C4A42"/>';
+    }
+    return out;
+  }
+  function topFace(x, top, w, d, dy){
+    return '<polygon points="' + x + ',' + top + ' ' + (x + d) + ',' + (top - dy) + ' ' + (x + w + d) + ',' + (top - dy) + ' ' + (x + w) + ',' + top + '" fill="#17413B" stroke="#2F7A6A" stroke-width="1"/>';
+  }
+  function sideFace(x, top, w, bottom, d, dy){
+    return '<polygon points="' + (x + w) + ',' + top + ' ' + (x + w + d) + ',' + (top - dy) + ' ' + (x + w + d) + ',' + (bottom - dy) + ' ' + (x + w) + ',' + bottom + '" fill="#0A1817" stroke="#1F4F46" stroke-width="1"/>';
+  }
+  return '<svg class="dcz-art" viewBox="0 0 340 148" role="img" aria-label="사옥에 연결된 AI 데이터센터 서버랙 등각 일러스트">'
+    + '<defs>'
+    + '<linearGradient id="dcRackG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3F3A"/><stop offset="1" stop-color="#0E211F"/></linearGradient>'
+    + '<linearGradient id="dcSlabG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F2624"/><stop offset="1" stop-color="#08110F"/></linearGradient>'
+    + '</defs>'
+    + '<text x="12" y="17" font-size="9.2" fill="#86EFAC" font-weight="700" font-family="Pretendard,sans-serif">사옥 ↔ AI 데이터센터</text>'
+    + '<text x="12" y="28" font-size="7.6" fill="#5F8C85" font-family="Pretendard,sans-serif">무료 엔진 풀 · 큰 작업 우선 라우팅</text>'
+    + '<polygon points="16,102 160,64 330,102 186,142" fill="url(#dcSlabG)" stroke="#1E463F" stroke-width="1.2"/>'
+    + '<g stroke="#16403A" stroke-width="0.8" opacity=".9">'
+      + '<line x1="52" y1="100" x2="196" y2="138"/>'
+      + '<line x1="88" y1="91" x2="228" y2="129"/>'
+      + '<line x1="160" y1="64" x2="186" y2="142"/>'
+      + '<line x1="238" y1="84" x2="96" y2="119"/>'
+    + '</g>'
+    + '<rect x="4" y="80" width="17" height="21" rx="2.5" fill="#12211F" stroke="#34d399" stroke-width="1"/>'
+    + '<rect x="8" y="84" width="3" height="3" fill="#FDE68A"/><rect x="14" y="84" width="3" height="3" fill="#6EE7B7"/>'
+    + '<rect x="8" y="90" width="3" height="3" fill="#6EE7B7"/><rect x="14" y="91" width="3" height="8" fill="#0E1B19"/>'
+    + '<path d="M23,86 C44,84 60,74 90,70" fill="none" stroke="#34d399" stroke-width="1.8" stroke-dasharray="4 5" opacity=".85"><animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.4s" repeatCount="indefinite"/></path>'
+    + sideFace(140, 28, 48, 106, 12, 10) + topFace(140, 28, 48, 12, 10) + front(140, 28, 48, 106, 1)
+    + sideFace(90, 46, 40, 98, 12, 10) + topFace(90, 46, 40, 12, 10) + front(90, 46, 40, 98, 0)
+    + sideFace(198, 50, 34, 108, 12, 10) + topFace(198, 50, 34, 12, 10) + front(198, 50, 34, 108, 2)
+    + '<text x="238" y="128" font-size="7.8" fill="#7DD3C7" font-weight="700" font-family="Pretendard,sans-serif">FREE ENGINE POOL</text>'
+    + '</svg>';
+}
+function datacenterZoneHTML(){
+  var d = dcData();
+  if (!d || !d.tanks) return '';
+  var stamp = QUOTA.live ? '릴레이 실시간' : (DC_SNAP_AT ? '스냅샷 ' + DC_SNAP_AT + ' 기준' : (QUOTA.at || ''));
+  var connected = (d.engines || []).filter(function(e){ return e.configured; });
+  var heavy = d.routing && d.routing.heavy_engine;
+  var tanks = (d.tanks || []).map(dcTankHTML).join('');
+  var slots = (d.add_candidates || []).slice(0, 3).map(function(c){
+    return '<div class="dcz-slot" title="' + esc(c.need || '') + '"><b>＋ ' + esc(c.alias || c.label) + '</b><i>' + esc(c.free || '') + '</i></div>';
+  }).join('');
+  var foot = '연결 <b>' + esc(((d.summary && d.summary.connected) || []).join('·')) + '</b> (' + connected.length + '종 가동 · 무료만)'
+    + (heavy ? ' · 지금 큰 작업 배정 → <b>' + esc(heavy.alias) + ' ' + esc(heavy.label) + '</b> (' + (heavy.remaining_pct == null ? '—' : heavy.remaining_pct + '%') + ')' : '')
+    + ' · 남은 합계 <b>' + fmtNum((d.summary && d.summary.total_remaining) || 0) + '회</b>'
+    + ' · 큰 작업(회의·위임·장문)은 잔여 %가 높은 엔진부터, 429 면 즉시 다음 엔진으로.';
+  return '<div class="dcz" id="dcZone">'
+    + '<div class="dcz-link" aria-hidden="true"><svg viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0,10 C70,10 110,3 170,10 S300,17 400,10"/><circle cx="170" cy="10" r="2.4"/><circle cx="330" cy="13" r="1.8"/></svg></div>'
+    + '<div class="dcz-h"><b>🔋 AI 데이터센터</b><span class="dcz-sub">' + esc(stamp) + '</span>'
+    + '<span class="dcz-badge' + (d.heavy_first ? '' : ' off') + '" id="dcRouteBadge"><i></i>큰 작업 우선 라우팅 ' + (d.heavy_first ? 'ON' : 'OFF') + '</span></div>'
+    + '<div class="dcz-illus">' + dcIllustration() + '</div>'
+    + '<div class="dcz-racks">' + tanks + slots + '</div>'
+    + '<div class="dcz-foot">' + foot + '</div>'
+    + '</div>';
+}
+function renderDatacenter(){
+  var el = $('dcSide');
+  if (el) el.innerHTML = datacenterZoneHTML();
+  var d = dcData();
+  var chip = $('dcChipTxt');
+  if (chip){
+    if (!d) chip.textContent = '무료 엔진 풀';
+    else {
+      var connected = (d.engines || []).filter(function(e){ return e.configured; });
+      var narrow = (window.innerWidth || 1024) < 700;
+      chip.textContent = '엔진 ' + connected.length + ' · 라우팅 ' + (d.heavy_first ? 'ON' : 'OFF')
+        + (narrow ? '' : ' · 남은 ' + fmtNum((d.summary && d.summary.total_remaining) || 0) + '회');
+    }
+  }
+}
+function datacenterCard(){
+  var d = dcData();
+  if (!d) return '';
+  var heavy = (d.routing && d.routing.heavy_engine) || null;
+  var eng = (d.engines || []).filter(function(e){ return e.configured; });
+  var rows = eng.map(function(e){
+    var dot = e.status === 'ready' ? 'dc-dot' : (e.status === 'cooling' ? 'dc-dot cool' : 'dc-dot off');
+    var pct = e.remaining_pct == null ? '—' : e.remaining_pct + '%';
+    return '<li><span class="' + dot + '"></span><b>' + esc(e.alias) + '</b><span>' + esc(e.label) + ' · ' + esc(e.state_label) + ' · 오늘 ' + fmtNum(e.calls_today) + '회</span>'
+      + '<b style="margin-left:auto">' + esc(pct) + '</b></li>';
+  }).join('');
+  var add = (d.add_candidates || []).map(function(c){
+    return '<li><b>' + esc(c.alias || c.label) + '</b> ' + esc(c.label) + ' — ' + esc(c.free || '') + ' · <span>' + esc(c.need || '') + '</span></li>';
+  }).join('');
+  var ex = (d.excluded || []).map(function(c){
+    return '<li><b>' + esc(c.label) + '</b> — ' + esc(c.reason || '') + '</li>';
+  }).join('');
+  return '<section class="card" id="dcCard"><h4>🔋 AI 데이터센터 · 무료 엔진 풀'
+    + '<span class="cnt">큰 작업 우선 라우팅 ' + (d.heavy_first ? 'ON' : 'OFF') + '</span></h4>'
+    + '<ul class="dc-list">' + rows + '</ul>'
+    + (heavy ? '<p class="engnote" style="margin-top:6px">지금 큰 작업 배정 → <b>' + esc(heavy.alias) + '(' + esc(heavy.label) + ')</b> · 잔여 ' + (heavy.remaining_pct == null ? '—' : heavy.remaining_pct + '%') + (heavy.headroom != null ? ' · 남은 약 ' + fmtNum(heavy.headroom) + '회' : '') + '</p>' : '')
+    + '<p class="engnote" style="margin-top:4px">' + esc((d.routing && d.routing.policy) || '') + '</p>'
+    + '<details class="dc-add"><summary>＋ 키만 넣으면 붙는 무료 엔진 ' + (d.add_candidates || []).length + '종 보기</summary><ul>' + add + '</ul></details>'
+    + '<details class="dc-add"><summary>제외한 엔진 ' + (d.excluded || []).length + '종 (무료 아님·종료)</summary><ul>' + ex + '</ul></details>'
+    + '<p class="engnote" style="margin-top:6px">' + esc(d.note || '') + '</p></section>';
+}
+function paintDatacenter(){
+  try { renderDatacenter(); } catch(e){}
+  var card = $('dcCard');
+  if (card){
+    try {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = datacenterCard();
+      if (tmp.firstChild) card.parentNode.replaceChild(tmp.firstChild, card);
+    } catch(e){}
+  }
 }
 
 /* ============================================================
@@ -6725,7 +6975,7 @@ function boot(){
   watchReplies();
   setInterval(function(){ if (!QUOTA.busy) refreshHealth(); }, 90000);
   /* 엔진 사용량·초기화까지 남은 시간을 1분마다 다시 그린다 */
-  setInterval(function(){ try { paintUsage(); chatStatusPaint(); } catch(e){} }, 60000);
+  setInterval(function(){ try { paintUsage(); paintDatacenter(); chatStatusPaint(); } catch(e){} }, 60000);
   window.scrollTo(0, 0);
   setTimeout(function(){ window.scrollTo(0, 0); }, 120);
   if (EMBED) { try { parent.postMessage({ type:'office:hello' }, '*'); } catch(e){} }
