@@ -6283,6 +6283,10 @@ var ICH = {
 };
 var IST = { sale:{ t:'판매 중' }, review:{ t:'심사 대기' }, open:{ t:'공개 완료' }, prep:{ t:'준비 중' } };
 var ITEMS = [
+  { ch:'littly', st:'prep', nm:'오피스킷 직장인 올인원 워크시트', price:'판매가 미정', p:'가격 미정',
+    fmt:'단일 HTML 워크시트 11화면 · 오프라인 인증코드 잠금 · 사용설명서 PDF 1장 · ZIP 213KB', auto:'수동발송',
+    memo:'12-16 제작 완료 · 리틀리 등록 대기 · 시장분석 회의 후 가격 확정 · 구매자 잠금판+설명서 완비',
+    url:'' },
   { ch:'littly', st:'sale', nm:'10초 생활비 컷 계산기', price:'3,900 / 7,900원', p:'3,900원~',
     fmt:'HTML 계산기 · 체크리스트 PDF 2쪽 (풀패키지 엑셀 3시트)', auto:'자동발송', memo:'스토어 1위 · 12-13 공개',
     url:'https://litt.ly/agudwns779_/sale/q8AoBJ1' },
@@ -6346,7 +6350,7 @@ var ITEMS = [
 ];
 /* 🛒 판매 채널 5곳 — 아이템이 있는 채널만 한 칸씩. 📣 홍보 채널은 판매 상품이 없어 아래 PROMOS 줄로 따로 보여 준다. */
 var ITGROUPS = [
-  { key:'littly', g:'sell', chs:['littly'], e:'🛍️', kn:'리틀리', title:'🛍️ 리틀리 스토어', sub:'공개 판매 중 · 결제 즉시 자동발송 · 수수료 8.69%' },
+  { key:'littly', g:'sell', chs:['littly'], e:'🛍️', kn:'리틀리', title:'🛍️ 리틀리 스토어', sub:'공개 판매 21건 · 등록 대기 1건 · 수수료 8.69%' },
   { key:'global', g:'sell', chs:['global'], e:'🌍', kn:'노션 글로벌', title:'🌍 노션 글로벌', sub:'한·영 템플릿 1종 · 판매가 확정 전' },
   { key:'kakao', g:'sell', chs:['kakao'], e:'💬', kn:'카카오 이모티콘', title:'💬 카카오 이모티콘', sub:'「하트토끼의 하루」 1탄 심사 대기 · 2탄 시안 준비' }
 ];
@@ -6382,14 +6386,14 @@ function renderItems(){
     return '<a class="pc chlink" href="' + esc(chHref(p.key)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(p.k + ' · 새 창에서 열기') + '">'
       + '<b>' + p.e + ' ' + esc(p.k) + '</b><span>' + esc(p.a) + '</span><i class="xgo" aria-hidden="true">↗</i></a>';
   }).join('');
-  el.innerHTML = '<h4><i class="dt"></i>아이템 현황판<span class="stamp">2026-12-14 기준 · ' + n + '건</span></h4>'
+  el.innerHTML = '<h4><i class="dt"></i>아이템 현황판<span class="stamp">2026-12-16 기준 · ' + n + '건</span></h4>'
     + '<div class="ib-stat">' + ['sale','review','open','prep'].filter(function(k){ return itStat()[k] > 0; }).map(chip).join('')
     + '<span class="ib-sc tot">전체 <b>' + n + '</b></span></div>'
     + '<div class="ibgh sell"><span class="bd">🛒 판매 채널</span><span class="sub">돈이 들어오는 곳 · ' + ITGROUPS.length + '곳 · ' + n + '건</span></div>'
     + '<div class="ib-cols">' + ITGROUPS.map(colOf).join('') + '</div>'
     + '<div class="ib-promo"><div class="ibgh promo"><span class="bd">📣 홍보 채널</span><span class="sub">사람이 오는 곳 · ' + PROMOS.length + '곳 · 파는 상품 없음</span></div>'
     + '<div class="pcs">' + promoCards + '</div></div>'
-    + '<div class="ib-foot"><span class="fnote">판매는 리틀리 단일 — 지금 팔리는 ' + itOf('littly').length + '건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 0건·수익 0원 (12-15 집계)</span>'
+    + '<div class="ib-foot"><span class="fnote">판매는 리틀리 단일 — 지금 팔리는 ' + itOf('littly').filter(function(x){ return x.st==='sale'; }).length + '건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 0건·수익 0원 (12-15 집계)</span>'
     + '<button class="ib-more" type="button" data-ipen="1">전체 ' + n + '건 표로 보기 ›</button></div>';
   var bn = $('btnItemsN'); if (bn) bn.textContent = n;
 }
