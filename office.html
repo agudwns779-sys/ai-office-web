@@ -1953,7 +1953,7 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
     <button class="ntg" id="noticeToggle" type="button" aria-expanded="false" aria-controls="noticeBody" title="공지사항 펼치기/접기">펼치기 <i aria-hidden="true">▾</i></button></div>
     <p class="nts" id="noticeSum">🎯 선택과 집중 — 수익은 블로그·유튜브, 판매는 리틀리(국내)+Gumroad(해외) · 눌러서 펼치기</p><div class="ntb" id="noticeBody" hidden><ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#F3F5F6">
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
-        12-16 반영 — <b>Gumroad(검로드) 해외 판매채널 개설 완료</b> · 스토어 <b>https://dailykit.gumroad.com</b> · 정산 <b>카카오뱅크 원화 계좌(KRW, 최소 $100)</b> 연결 · 상품 0건(등록 전).</li>
+        12-16 반영 — <b>Gumroad(검로드) 해외 판매채널 개설 완료</b> · 스토어 <b>https://agudwns.gumroad.com</b> · 정산 <b>카카오뱅크 원화 계좌(KRW, 최소 $100)</b> 연결 · <b>상품 1건 공개 — 「OBSIDIAN GLOW — 다크 글래스 미니멀 배경화면 팩 (50장)」 $9.99</b> 판매 중 (스토어 링크를 누르면 바로 상품 카드가 보임).</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#16181D;color:#F3F5F6;font-size:11px;font-weight:800">[긴급]</b>
         AI 봇·양산형 탐지 회피 — <b>정각(:00/:30)·동시 일괄 업로드 금지</b>(플랫폼 간 최소 1시간 시차·분 단위 랜덤 분산), 첫 댓글 외부 링크 도배·매크로성 반복 댓글 금지, 플랫폼별 문체·포맷 완전 분리.</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#F3F5F6;font-size:11px;font-weight:800">[중요]</b>
@@ -2068,7 +2068,7 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
       <div class="ch3h"><b>🛒 판매 채널</b><span>돈이 들어오는 곳 · 리틀리(국내) · Gumroad(해외)</span></div>
       <div class="ch3l">
         <a href="https://litt.ly/agudwns779_" target="_blank" rel="noopener noreferrer">🛍️ 리틀리</a>
-        <a href="https://dailykit.gumroad.com" target="_blank" rel="noopener noreferrer">🌍 Gumroad</a>
+        <a href="https://agudwns.gumroad.com" target="_blank" rel="noopener noreferrer">🌍 Gumroad</a>
       </div>
     </section>
     <section class="ch3g money">
@@ -3424,6 +3424,7 @@ var CH_URL = {
   store:'https://litt.ly/agudwns779_', littly:'https://litt.ly/agudwns779_',
   global:'https://app.notion.com/p/OS-2027-Pass-Study-OS-2027-4360867272c281f4b5adf81ff7aade3c',
   kakao:'https://emoticonstudio.kakao.com',
+  gumroad:'https://agudwns.gumroad.com',
   insta:'https://www.instagram.com/dailykit.kr/', threads:'https://www.threads.com/@dailykit.kr',
   youtube:'https://www.youtube.com/@dailykitnote', blog:'https://dailykitnote.blogspot.com'
 };
@@ -3534,7 +3535,7 @@ function renderTaxSync(){
         [['판매', taxK(d.ln) + '건'], ['매출', taxK(d.lk) + '원'], ['실수령', taxK(lnet) + '원']],
         '수수료 ' + taxK(d.lf) + '원 (8.69%)',
         '5% + PG 2.9% + VAT · 매주 금요일 10시 정산')
-    + card('🌍', 'Gumroad(해외)', 'https://dailykit.gumroad.com', '해외 · USD',
+    + card('🌍', 'Gumroad(해외)', 'https://agudwns.gumroad.com', '해외 · USD',
         [['판매', taxK(d.gn) + '건'], ['매출', taxD(d.gu)], ['실수령', taxD(gnet)]],
         '≈ ' + taxK(d.gu * fx) + '원 / ' + taxK(gnet * fx) + '원',
         '10%+$0.50+결제 2.9%+$0.30 · Discover 30% · 최소 $100 원화 입금')
@@ -3553,7 +3554,7 @@ function renderTaxSync(){
     + '<table class="ts-tbl"><colgroup><col style="width:23%"><col style="width:25%"><col style="width:21%"><col style="width:31%"></colgroup>'
     + '<thead><tr><th>판매처</th><th>1건 기준가</th><th>수수료</th><th>실수령</th></tr></thead><tbody>'
     + '<tr><td><a href="https://litt.ly/agudwns779_" target="_blank" rel="noopener noreferrer">리틀리 ↗</a></td><td>9,000원</td><td>' + taxK(u1f) + '원</td><td><b>' + taxK(u1 - u1f) + '원</b></td></tr>'
-    + '<tr><td><a href="https://dailykit.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad ↗</a></td><td>$10.00<br><small>' + taxK(u2 * fx) + '원</small></td><td>' + taxD(u2f) + '</td><td><b>' + taxD(u2 - u2f) + '</b><br><small>' + taxK((u2 - u2f) * fx) + '원</small></td></tr>'
+    + '<tr><td><a href="https://agudwns.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad ↗</a></td><td>$10.00<br><small>' + taxK(u2 * fx) + '원</small></td><td>' + taxD(u2f) + '</td><td><b>' + taxD(u2 - u2f) + '</b><br><small>' + taxK((u2 - u2f) * fx) + '원</small></td></tr>'
     + '<tr><td>애드센스</td><td>$100 지급</td><td>0원</td><td><b>' + taxD(u3) + '</b><br><small>' + taxK(u3 * fx) + '원</small></td></tr>'
     + '<tr><td>유튜브</td><td>조회수 광고</td><td>—</td><td><b>애드센스 합산</b></td></tr>'
     + '</tbody></table>'
@@ -3624,7 +3625,7 @@ function renderTaxSync(){
         [['판매', taxK(d.ln) + '건'], ['매출', taxK(d.lk) + '원'], ['실수령', taxK(lnet) + '원']],
         '수수료 ' + taxK(d.lf) + '원 (8.69%)',
         '5% + PG 2.9% + VAT · 매주 금요일 10시 정산')
-    + card('🌍', 'Gumroad(해외)', 'https://dailykit.gumroad.com', '해외 · USD',
+    + card('🌍', 'Gumroad(해외)', 'https://agudwns.gumroad.com', '해외 · USD',
         [['판매', taxK(d.gn) + '건'], ['매출', taxD(d.gu)], ['실수령', taxD(gnet)]],
         '≈ ' + taxK(d.gu * fx) + '원 / ' + taxK(gnet * fx) + '원',
         '10%+$0.50+결제 2.9%+$0.30 · Discover 30% · 최소 $100 원화 입금')
@@ -3643,7 +3644,7 @@ function renderTaxSync(){
     + '<table class="ts-tbl"><colgroup><col style="width:23%"><col style="width:25%"><col style="width:21%"><col style="width:31%"></colgroup>'
     + '<thead><tr><th>판매처</th><th>1건 기준가</th><th>수수료</th><th>실수령</th></tr></thead><tbody>'
     + '<tr><td><a href="https://litt.ly/agudwns779_" target="_blank" rel="noopener noreferrer">리틀리 ↗</a></td><td>9,000원</td><td>' + taxK(u1f) + '원</td><td><b>' + taxK(u1 - u1f) + '원</b></td></tr>'
-    + '<tr><td><a href="https://dailykit.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad ↗</a></td><td>$10.00<br><small>' + taxK(u2 * fx) + '원</small></td><td>' + taxD(u2f) + '</td><td><b>' + taxD(u2 - u2f) + '</b><br><small>' + taxK((u2 - u2f) * fx) + '원</small></td></tr>'
+    + '<tr><td><a href="https://agudwns.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad ↗</a></td><td>$10.00<br><small>' + taxK(u2 * fx) + '원</small></td><td>' + taxD(u2f) + '</td><td><b>' + taxD(u2 - u2f) + '</b><br><small>' + taxK((u2 - u2f) * fx) + '원</small></td></tr>'
     + '<tr><td>애드센스</td><td>$100 지급</td><td>0원</td><td><b>' + taxD(u3) + '</b><br><small>' + taxK(u3 * fx) + '원</small></td></tr>'
     + '<tr><td>유튜브</td><td>조회수 광고</td><td>—</td><td><b>애드센스 합산</b></td></tr>'
     + '</tbody></table>'
@@ -6620,10 +6621,15 @@ function renderV2(){
 var ICH = {
   littly:{ k:'리틀리', e:'🛍️', kn:'리틀리 스토어', sub:'litt.ly/agudwns779_ · 결제 즉시 자동발송' },
   global:{ k:'노션·글로벌', e:'🌍', kn:'노션·글로벌', sub:'DailyKit · 노션 마켓·Gumroad·Payhip 검토' },
+  gumroad:{ k:'Gumroad', e:'🌐', kn:'Gumroad', sub:'agudwns.gumroad.com · 공개 1종 · $9.99' },
   kakao:{ k:'카카오 이모티콘', e:'💬', kn:'카카오 이모티콘', sub:'이모티콘 스튜디오 · 심사 대기' }
 };
 var IST = { sale:{ t:'판매 중' }, review:{ t:'심사 대기' }, open:{ t:'공개 완료' }, prep:{ t:'준비 중' } };
 var ITEMS = [
+  { ch:'gumroad', st:'sale', nm:'OBSIDIAN GLOW — 다크 글래스 미니멀 배경화면 팩 (50장)', price:'$9.99', p:'$9.99',
+    fmt:'PNG 50장 (10종×5사이즈: 4K·울트라와이드·맥북·모바일·폴더블, sRGB 무손실) · 라이선스 가이드 PDF 4쪽 · ZIP 270.8MB', auto:'자동발송',
+    memo:'12-16 Gumroad 공개 · 영문 · 상업용 디지털 라이선스 포함 · 절차적 생성(비 AI) · 환불 없음/손상 파일 무료 재전송',
+    url:'https://agudwns.gumroad.com/l/obsidian-glow-wallpaper-pack' },
   { ch:'littly', st:'sale', nm:'오피스킷 직장인 올인원 워크시트', price:'19,000원', p:'19,000원',
     fmt:'단일 HTML 워크시트 11시트 · 구매자 인증코드 잠금 · 사용설명서 PDF 1장 · ZIP 220KB', auto:'자동발송',
     memo:'12-16 리틀리 공개(cfg cz7HiuE) · 정가 29,000원 34% · 상세 이미지 4장 · 프로필 2번째 블럭',
@@ -6692,6 +6698,7 @@ var ITEMS = [
 /* 🛒 판매 채널 5곳 — 아이템이 있는 채널만 한 칸씩. 📣 홍보 채널은 판매 상품이 없어 아래 PROMOS 줄로 따로 보여 준다. */
 var ITGROUPS = [
   { key:'littly', g:'sell', chs:['littly'], e:'🛍️', kn:'리틀리', title:'🛍️ 리틀리 스토어', sub:'공개 판매 21건 · 등록 대기 1건 · 수수료 8.69%' },
+  { key:'gumroad', g:'sell', chs:['gumroad'], e:'🌐', kn:'Gumroad', title:'🌐 Gumroad (해외)', sub:'agudwns.gumroad.com · 공개 1종 · $9.99 · 수수료 10%+$0.50' },
   { key:'global', g:'sell', chs:['global'], e:'🌍', kn:'노션 글로벌', title:'🌍 노션 글로벌', sub:'한·영 템플릿 1종 · 판매가 확정 전' },
   { key:'kakao', g:'sell', chs:['kakao'], e:'💬', kn:'카카오 이모티콘', title:'💬 카카오 이모티콘', sub:'「하트토끼의 하루」 1탄 심사 대기 · 2탄 시안 준비' }
 ];
@@ -6734,7 +6741,7 @@ function renderItems(){
     + '<div class="ib-cols">' + ITGROUPS.map(colOf).join('') + '</div>'
     + '<div class="ib-promo"><div class="ibgh promo"><span class="bd">📣 홍보 채널</span><span class="sub">사람이 오는 곳 · ' + PROMOS.length + '곳 · 파는 상품 없음</span></div>'
     + '<div class="pcs">' + promoCards + '</div></div>'
-    + '<div class="ib-foot"><span class="fnote">판매는 리틀리(국내)+Gumroad(해외) — 지금 팔리는 ' + itOf('littly').filter(function(x){ return x.st==='sale'; }).length + '건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 0건·수익 0원 (12-15 집계)</span>'
+    + '<div class="ib-foot"><span class="fnote">판매는 리틀리(국내)+Gumroad(해외) — 지금 팔리는 ' + itOf('littly').filter(function(x){ return x.st==='sale'; }).length + '건 + Gumroad 1건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 0건·수익 0원 (12-15 집계)</span>'
     + '<button class="ib-more" type="button" data-ipen="1">전체 ' + n + '건 표로 보기 ›</button></div>';
   var bn = $('btnItemsN'); if (bn) bn.textContent = n;
 }
