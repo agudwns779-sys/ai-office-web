@@ -1629,6 +1629,27 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
 .ts-dt{ margin-top:10px; border-top:1px solid rgba(148,163,184,.16); padding-top:8px; }
 .ts-dt summary{ cursor:pointer; font-size:calc(10.2px*var(--s)); font-weight:800; color:#E8DDBE; }
 .ts-dt .gbody{ margin-top:7px; }
+/* ── 매입 · 피클(Google Play) 결제 내역 (2026-12-17 #44196) ── */
+.buysync{ border-color:rgba(125,179,255,.28); }
+.buysync h4{ color:#DCE7FF; }
+.buysync .ts-bd{ background:rgba(96,165,250,.14); color:#93C5FD; border-color:rgba(96,165,250,.38); }
+.buysync .ts-big b{ font-size:calc(22px*var(--s)); }
+.bs-big>div:nth-child(1) b{ color:#BFDBFE; }
+.bs-months{ margin-top:9px; padding-top:8px; border-top:1px dashed rgba(148,163,184,.22); }
+.bs-mh{ margin:0 0 4px; font-size:calc(8.8px*var(--s)); font-weight:800; color:#7C8DA6; }
+.bs-mrow{ display:flex; align-items:center; gap:6px; padding:4px 0; font-size:calc(9.6px*var(--s)); color:#CBD5E1; }
+.bs-mrow span{ color:#7C8DA6; font-weight:700; }
+.bs-ma{ margin-left:auto; color:#DBEAFE; font-family:var(--f-num); font-weight:800; white-space:nowrap; }
+.bs-toggle{ margin-top:8px; width:100%; border:1px solid rgba(96,165,250,.32); background:rgba(30,58,138,.22); color:#BFDBFE; font-weight:800; font-size:calc(9.8px*var(--s)); border-radius:10px; padding:7px 9px; cursor:pointer; }
+.bs-toggle:hover, .bs-toggle:focus-visible{ background:rgba(30,58,138,.38); color:#EFF6FF; }
+.bs-list{ margin-top:7px; display:grid; grid-template-columns:minmax(0,1fr); gap:4px; }
+.bs-row{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:7px; padding:6px 8px; border:1px solid rgba(148,163,184,.14); border-radius:9px; background:rgba(15,23,42,.42); min-width:0; }
+.bs-d{ font-size:calc(9.2px*var(--s)); font-weight:800; color:#93C5FD; font-family:var(--f-num); white-space:nowrap; }
+.bs-n{ min-width:0; font-size:calc(9.4px*var(--s)); font-weight:700; color:#E2E8F0; line-height:1.35; overflow-wrap:anywhere; }
+.bs-n i{ display:block; font-style:normal; font-size:calc(8px*var(--s)); font-weight:600; color:#64748B; word-break:break-all; }
+.bs-a{ font-family:var(--f-num); font-size:calc(10.4px*var(--s)); font-weight:800; color:#F8FAFC; white-space:nowrap; }
+@media (min-width:760px){ .bs-list{ grid-template-columns:repeat(2,minmax(0,1fr)); } .buysync .ts-big b{ font-size:calc(24px*var(--s)); } }
+
 
 /* ── 비사업자 운영 · 사업자 전환 기준 게이지 (2026-12-14) ── */
 .bizgate{ background:#1D2128; border:1.5px solid rgba(212,175,55,0.10); border-radius:16px; padding:12px 12px 13px; box-shadow:0 8px 20px -20px rgba(212,175,55,0.32); margin-top:10px; }
@@ -2252,6 +2273,7 @@ body.kb .kmodal{ align-items:flex-start; padding:8px; }
       <div class="stat2" id="stat2" data-acc="stat2" data-acc-open="0" data-acc-title="📋 현황판 · 오늘 한 일 / 진행 중"></div>
       <div class="traffic" id="traffic" data-acc="traffic" data-acc-open="0"></div>
       <section class="bizgate" id="bizGate" data-acc="bizGate" data-acc-open="0" aria-label="비사업자 운영 · 사업자 전환 기준 게이지"></section>
+      <section class="taxsync buysync" id="buySync" data-acc="buySync" data-acc-open="1" aria-label="매입 · 피클(Google Play) 결제 내역"></section>
       <section class="taxsync" id="taxSync" data-acc="taxSync" data-acc-open="1" aria-label="국내·해외 법정 세무 &amp; 판매처별 현황"></section>
       <section class="iboard" id="iboard" data-acc="iboard" data-acc-open="0" aria-label="아이템 현황판"></section>
       <div class="pans" id="pans" data-acc="pans" data-acc-open="0" data-acc-title="🧰 업무 보드 · 팀 카드">
@@ -3638,6 +3660,64 @@ function trafficData(){
     store: rows[0], insta: rows[1], threads: rows[2], youtube: rows[3], blog: rows[4] };
 }
 
+var PICKLE_PAYMENTS = [
+  { d:'2026-12-16 21:31', m:'2026-12', item:'일일 한도 전체 초기화 티켓', amount:4600, vat:418, order:'GPA.3396-8923-3882-45014' },
+  { d:'2026-12-15 16:30', m:'2026-12', item:'일일 한도 전체 초기화 티켓', amount:4600, vat:418, order:'GPA.3364-2759-6293-34454' },
+  { d:'2026-12-15 12:42', m:'2026-12', item:'일일 한도 전체 초기화 티켓', amount:4600, vat:418, order:'GPA.3364-7212-0380-83553' },
+  { d:'2026-12-15 10:37', m:'2026-12', item:'일일 한도 전체 초기화 티켓', amount:4600, vat:418, order:'GPA.3303-3343-7729-93083' },
+  { d:'2026-12-14 20:24', m:'2026-12', item:'일일 한도 전체 초기화 티켓', amount:4600, vat:418, order:'GPA.3343-3070-2904-92172' },
+  { d:'2026-12-14 12:00', m:'2026-12', item:'일일 한도 전체 초기화 티켓 3장', amount:13800, vat:1255, order:'GPA.3331-3574-3277-61158' },
+  { d:'2026-12-13 19:26', m:'2026-12', item:'일일 한도 전체 초기화 티켓', amount:4600, vat:418, order:'GPA.3395-1756-3849-53526' },
+  { d:'2026-12-13 11:04', m:'2026-12', item:'일일 한도 전체 초기화 티켓', amount:4600, vat:418, order:'GPA.3307-1516-4796-60951' },
+  { d:'2026-12-12 23:43', m:'2026-12', item:'일일 한도 전체 초기화 티켓', amount:4600, vat:418, order:'GPA.3340-9152-1066-16597' },
+  { d:'2026-12-12 22:10', m:'2026-12', item:'일일 한도 절반 초기화 티켓', amount:2300, vat:209, order:'GPA.3391-2751-2448-03400' },
+  { d:'2026-12-12 19:46', m:'2026-12', item:'일일 한도 전체 초기화 티켓', amount:4600, vat:418, order:'GPA.3306-2915-2466-57415' }
+];
+function buyData(){
+  var total = 0, byMonth = {};
+  PICKLE_PAYMENTS.forEach(function(p){
+    total += p.amount;
+    if (!byMonth[p.m]) byMonth[p.m] = { amount: 0, n: 0 };
+    byMonth[p.m].amount += p.amount; byMonth[p.m].n++;
+  });
+  var months = Object.keys(byMonth).sort().reverse();
+  var latest = months[0] || '';
+  var cur = byMonth[latest] || { amount: 0, n: 0 };
+  return { total: total, count: PICKLE_PAYMENTS.length, latest: latest, monthAmt: cur.amount, monthN: cur.n, byMonth: byMonth, months: months };
+}
+function buyWon(n){ try { return Number(n).toLocaleString('ko-KR'); } catch (e) { return String(n); } }
+function renderBuySync(){
+  var el = $('buySync'); if (!el) return;
+  var d = buyData();
+  var rows = PICKLE_PAYMENTS.slice().sort(function(a, b){ return a.d < b.d ? 1 : (a.d > b.d ? -1 : 0); });
+  var months = d.months.map(function(k){
+    var x = d.byMonth[k];
+    return '<div class="bs-mrow"><b>' + esc(k.slice(0, 4) + '년 ' + k.slice(5) + '월') + '</b><span>' + x.n + '건</span>'
+      + '<b class="bs-ma">' + buyWon(x.amount) + '원</b></div>';
+  }).join('');
+  var list = rows.map(function(p){
+    return '<div class="bs-row"><span class="bs-d">' + esc(p.d.slice(5)) + '</span>'
+      + '<span class="bs-n">' + esc(p.item) + '<i>' + esc(p.order) + '</i></span>'
+      + '<b class="bs-a">' + buyWon(p.amount) + '원</b></div>';
+  }).join('');
+  var vat = PICKLE_PAYMENTS.reduce(function(s, p){ return s + (p.vat || 0); }, 0);
+  var latestLabel = d.latest ? (d.latest.slice(0, 4) + '년 ' + d.latest.slice(5) + '월') : '—';
+  el.innerHTML = '<h4><i class="dt"></i>💳 매입 · 피클(Google Play) 결제 내역<span class="stamp">영수증 ' + d.count + '건 실측 · 2026-12-17</span></h4>'
+    + '<div class="ts-total">'
+    + '<div class="ts-tt">🧾 피클 매입 총괄<span class="ts-bd">📱 Google Play · KT 결제</span></div>'
+    + '<div class="ts-big bs-big">'
+    + '<div><small>월액 (' + esc(latestLabel) + ')</small><b>' + buyWon(d.monthAmt) + '</b><i>원</i></div>'
+    + '<div><small>총액 (누적)</small><b>' + buyWon(d.total) + '</b><i>원</i></div>'
+    + '<div><small>결제 건수</small><b>' + d.count + '</b><i>건</i></div>'
+    + '</div>'
+    + '<p class="ts-split">VAT 포함 실결제액 합계 <b>' + buyWon(d.total) + '원</b> (VAT ' + buyWon(vat) + '원 포함) · 결제수단 <b>KT 휴대폰</b><br>'
+    + '상품: 일일 한도 전체 초기화 티켓(피클: 나만의 AI 에이전트) · 3장 묶음 포함 · 지메일 영수증 ' + d.count + '건 전수, 네이버 메일 0건</p>'
+    + '<div class="bs-months"><p class="bs-mh">월별 매입</p>' + months + '</div>'
+    + '</div>'
+    + '<button class="bs-toggle" type="button" data-bsopen="1" aria-expanded="false">결제 내역 ' + d.count + '건 보기 ›</button>'
+    + '<div class="bs-list" id="bsList" hidden>' + list + '</div>'
+    + '<p class="ts-note">근거: Google Play 주문 영수증(2026-12-12~12-16, agudwns779@gmail.com) · 마지막 수집 2026-12-17 07:20 KST · 금액은 VAT 포함 실결제액</p>';
+}
 /* ══ 비사업자 운영 · 사업자 전환 기준 게이지 + 세무 안전 가이드 (2026-12-14) ══ */
 /* ══ 국내·해외 법정 세무 & 판매처별 현황 (2026-12-16 · 대표 지시 "해외국내 법정세무최신화") ══ */
 var TAX_CAP_SAFE = 19000000;   /* 사내 안전 상한 — 법정 기준선보다 100만 원 낮춤 */
@@ -3821,6 +3901,7 @@ function renderTraffic(){
   if (ct) ct.textContent = d.store.total;
   if (cd) cd.textContent = d.store.today;
   renderBizGate();
+  renderBuySync();
   renderTaxSync();
 
 }
@@ -5582,12 +5663,44 @@ function relayKey(){ return lsGet('ai_relay_key', ''); }
 function chatTarget(){ return STAFF[state.chatTo] ? state.chatTo : 'pickle'; }
 function fillChatTo(){
   var sel = $('cpTo'); if (!sel) return;
-  var ids = ORDER.slice();
-  sel.innerHTML = ids.map(function(id){
+  /* 2026-12-17 #44196 — 각 층 팀장급을 맨 위에 묶어 바로 지목해 대화한다(실제 7팀 팀장 7인 + 부총괄·비서·피클). */
+  var LEAD = ['pickle','deputy','secretary','gemini','tax','viral','shorts','excel','claude','emoticon'];
+  var TOP = ['ceo'];
+  var used = {};
+  var opt = function(id){
     var s = STAFF[id];
-    return '<option value="' + id + '">' + esc(s.short) + ' · ' + esc(s.title) + '</option>';
-  }).join('');
+    return '<option value="' + id + '">' + esc(s.short) + ' · ' + esc(s.title) + (s.floor ? ' · ' + s.floor + 'F' : '') + '</option>';
+  };
+  var group = function(label, ids){
+    var html = ids.map(function(id){
+      if (!STAFF[id] || used[id]) return '';
+      used[id] = 1; return opt(id);
+    }).join('');
+    return html ? '<optgroup label="' + label + '">' + html + '</optgroup>' : '';
+  };
+  sel.innerHTML = group('👑 대표', TOP)
+    + group('⭐ 팀장급 · 지휘 10명', LEAD)
+    + group('🧑‍💻 팀원', ORDER.slice());
   sel.value = chatTarget();
+}
+/* 같은 담당과 나눈 직전 대화(최근 8턴) — 릴레이 프롬프트의 [최근 대화 이력] 으로 간다. */
+function chatHistory(id, excludeText){
+  var raw = lsGet(feedKey(id), ''), arr = [];
+  if (raw){ try { arr = JSON.parse(raw) || []; } catch (e){ arr = []; } }
+  var out = [];
+  arr.forEach(function(m){
+    if (!m || !m.text) return;
+    if (m.who !== 'me' && m.who !== 'ai') return;
+    var c = String(m.text).replace(/\s+/g, ' ').trim().slice(0, 700);
+    if (!c) return;
+    out.push({ role: m.who === 'me' ? 'user' : 'assistant', content: c });
+  });
+  if (excludeText && out.length){
+    var last = out[out.length - 1];
+    var cur = String(excludeText).replace(/\s+/g, ' ').trim().slice(0, 700);
+    if (last.role === 'user' && last.content === cur) out.pop();
+  }
+  return out.slice(-8);
 }
 function chatNote(text){
   var el = $('cpNote'); if (!el) return;
@@ -5688,7 +5801,8 @@ function relaySend(text, id){
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'X-API-Key':key },
     body: JSON.stringify({ message:text, source: RELAY[id] || 'pickle',
-      operator: state.op === 'bang' ? 'bang' : state.op === 'grace' ? 'grace' : 'ceo' }),
+      operator: state.op === 'bang' ? 'bang' : state.op === 'grace' ? 'grace' : 'ceo',
+      history: chatHistory(id, text), task_size: 'chat' }),
     signal: ctl ? ctl.signal : undefined
   }).then(function(r){
     if (to) clearTimeout(to);
@@ -5702,7 +5816,15 @@ function relaySend(text, id){
     }
     var item = null;
     try { item = JSON.parse(res.body).item; } catch(e){}
-    if (item && item.id) pollReply(item.id, id, since);
+    if (item && item.id){
+      /* 답변 조회 기준 시각은 서버가 준 created_at(1초 여유) — 기기 시계가 서버보다 빠르면 빠른 답변을 놓치던 문제 방지(폰 사옥과 동일) */
+      var srvSince = since;
+      if (item.created_at){
+        var t0 = Date.parse(item.created_at);
+        if (!isNaN(t0)) srvSince = new Date(t0 - 1000).toISOString().replace(/\.\d+Z$/, 'Z');
+      }
+      pollReply(item.id, id, srvSince);
+    }
     else { feedClearPend(id); feedPush(id, { who:'err', text:'릴레이 응답을 읽지 못했습니다', at:nowHM() }); chatRender(); }
   }).catch(function(err){
     if (to) clearTimeout(to);
@@ -6876,6 +6998,18 @@ document.addEventListener('click', function(ev){
     var x = box ? box.querySelector('.st-x') : null;
     if (x){ x.hidden = !x.hidden; sm.textContent = x.hidden ? '상세' : '접기'; }
     ev.preventDefault();
+    return;
+  }
+  var bs = tg.closest('[data-bsopen]');
+  if (bs){
+    var bl = $('bsList');
+    if (bl){
+      bl.hidden = !bl.hidden;
+      bs.setAttribute('aria-expanded', bl.hidden ? 'false' : 'true');
+      bs.textContent = bl.hidden ? ('결제 내역 ' + (typeof PICKLE_PAYMENTS !== 'undefined' ? PICKLE_PAYMENTS.length : 11) + '건 보기 ›') : '결제 내역 접기 ⌃';
+    }
+    ev.preventDefault();
+    return;
   }
 });
 accWatch();
