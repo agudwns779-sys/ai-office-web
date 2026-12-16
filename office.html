@@ -1970,6 +1970,7 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
 /* ── ① 기본 글씨 — calc(...*var(--s)) 전체가 같은 비율로 커진다 ── */
 :root{ --s:1.1; }
 html[data-fs="lg"]{ --s:1.21; }
+html[data-fs="sm"]{ --s:1.0; }
 html[data-fs="xl"]{ --s:1.33; }
 body{ font-size:calc(15px*var(--s)); line-height:1.6; }
 
@@ -6331,13 +6332,13 @@ function cycleScene(){
   lsSet('of_scene', state.scene);
   applyScene();
 }
-var FSS = ['md', 'lg', 'xl'];
+var FSS = ['sm', 'md', 'lg', 'xl'];
 function setFs(dir){
   var i = FSS.indexOf(state.fs);
   state.fs = FSS[clamp(i + dir, 0, FSS.length - 1)];
   html.setAttribute('data-fs', state.fs);
   lsSet('of_fs', state.fs);
-  toast('글씨 크기 ' + (state.fs === 'md' ? '기본' : state.fs === 'lg' ? '크게' : '아주 크게'));
+  toast('글씨 크기 ' + (state.fs === 'sm' ? '작게' : state.fs === 'md' ? '기본' : state.fs === 'lg' ? '크게' : '아주 크게'));
 }
 function setMotion(on){
   state.motion = !!on;
