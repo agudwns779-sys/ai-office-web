@@ -1803,9 +1803,11 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
   <section class="notice3" id="notice3" aria-label="회사 공지사항" style="margin:10px 12px 0;padding:10px 12px 12px;border:1px solid #e3e8f0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.06)">
     <div class="ntop" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <b style="font-size:14px;color:#0f172a">📢 회사 공지사항</b>
-      <span style="font-size:11px;color:#64748b">2026-12-14 기준 · 전 직원 필독 · 아래 3단계 태그로 구분</span>
+      <span style="font-size:11px;color:#64748b">2026-12-16 기준 · 전 직원 필독 · 아래 3단계 태그로 구분</span>
     <button class="ntg" id="noticeToggle" type="button" aria-expanded="false" aria-controls="noticeBody" title="공지사항 펼치기/접기">펼치기 <i aria-hidden="true">▾</i></button></div>
-    <p class="nts" id="noticeSum">🎯 선택과 집중 — 수익은 블로그·유튜브, 판매는 리틀리 단일 · 눌러서 펼치기</p><div class="ntb" id="noticeBody" hidden><ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#1f2937">
+    <p class="nts" id="noticeSum">🎯 선택과 집중 — 수익은 블로그·유튜브, 판매는 리틀리(국내)+Gumroad(해외) · 눌러서 펼치기</p><div class="ntb" id="noticeBody" hidden><ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#1f2937">
+      <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:800">[동기화]</b>
+        12-16 반영 — <b>Gumroad(검로드) 해외 판매채널 개설 완료</b> · 스토어 <b>https://dailykit.gumroad.com</b> · 정산 <b>카카오뱅크 원화 계좌(KRW, 최소 $100)</b> 연결 · 상품 0건(등록 전).</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800">[긴급]</b>
         AI 봇·양산형 탐지 회피 — <b>정각(:00/:30)·동시 일괄 업로드 금지</b>(플랫폼 간 최소 1시간 시차·분 단위 랜덤 분산), 첫 댓글 외부 링크 도배·매크로성 반복 댓글 금지, 플랫폼별 문체·포맷 완전 분리.</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:800">[중요]</b>
@@ -1917,9 +1919,10 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
       </div>
     </section>
     <section class="ch3g sell">
-      <div class="ch3h"><b>🛒 판매 채널</b><span>돈이 들어오는 곳 · 리틀리 단일</span></div>
+      <div class="ch3h"><b>🛒 판매 채널</b><span>돈이 들어오는 곳 · 리틀리(국내) · Gumroad(해외)</span></div>
       <div class="ch3l">
         <a href="https://litt.ly/agudwns779_" target="_blank" rel="noopener noreferrer">🛍️ 리틀리</a>
+        <a href="https://dailykit.gumroad.com" target="_blank" rel="noopener noreferrer">🌍 Gumroad</a>
       </div>
     </section>
     <section class="ch3g money">
@@ -3249,7 +3252,7 @@ var MEET = {
     '구매 문의·파일 재발송 → 1층 하나가 단일 창구로 전담'
   ],
   lines:[
-    ['pickle','이번 주는 판매·홍보 채널을 한 줄기로 묶습니다. 판매는 리틀리 단일, 이모티콘은 디자인팀, 유입은 홍보마케팅팀입니다.'],
+    ['pickle','이번 주는 판매·홍보 채널을 한 줄기로 묶습니다. 판매는 리틀리(국내)+Gumroad(해외), 이모티콘은 디자인팀, 유입은 홍보마케팅팀입니다.'],
     ['emoticon','「하트토끼의 하루」는 12-12에 제안서를 넣었고 심사 대기입니다. 2탄 8종은 이번 주 안에 컷 구성까지 끝내겠습니다.'],
     ['cs','리틀리 문의 3건, 재발송 2건 접수했습니다. 답변 문구는 4층 검수본을 쓰고 있습니다.'],
     ['gemini','이모티콘은 심사 통과 후 2주가 첫 매출 구간입니다. 그때 리틀리 굿즈와 같이 노출하는 편이 좋습니다.']
@@ -6393,7 +6396,7 @@ function renderItems(){
     + '<div class="ib-cols">' + ITGROUPS.map(colOf).join('') + '</div>'
     + '<div class="ib-promo"><div class="ibgh promo"><span class="bd">📣 홍보 채널</span><span class="sub">사람이 오는 곳 · ' + PROMOS.length + '곳 · 파는 상품 없음</span></div>'
     + '<div class="pcs">' + promoCards + '</div></div>'
-    + '<div class="ib-foot"><span class="fnote">판매는 리틀리 단일 — 지금 팔리는 ' + itOf('littly').filter(function(x){ return x.st==='sale'; }).length + '건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 0건·수익 0원 (12-15 집계)</span>'
+    + '<div class="ib-foot"><span class="fnote">판매는 리틀리(국내)+Gumroad(해외) — 지금 팔리는 ' + itOf('littly').filter(function(x){ return x.st==='sale'; }).length + '건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 0건·수익 0원 (12-15 집계)</span>'
     + '<button class="ib-more" type="button" data-ipen="1">전체 ' + n + '건 표로 보기 ›</button></div>';
   var bn = $('btnItemsN'); if (bn) bn.textContent = n;
 }
@@ -6551,7 +6554,7 @@ boot();
   }
   if (nt && sec && ntBody) {
     var cnt = ntBody.querySelectorAll('li').length;
-    if (ntSum) ntSum.textContent = '🎯 선택과 집중 — 수익은 블로그·유튜브, 판매는 리틀리 단일 · 7팀 조직 · 공지 ' + cnt + '건 · 눌러서 펼치기';
+    if (ntSum) ntSum.textContent = '🎯 선택과 집중 — 수익은 블로그·유튜브, 판매는 리틀리(국내)+Gumroad(해외) · 7팀 조직 · 공지 ' + cnt + '건 · 눌러서 펼치기';
     nt.addEventListener('click', function(){
       var open = !sec.classList.contains('open');
       noticeApply(open);
