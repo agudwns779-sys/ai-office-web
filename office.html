@@ -1959,6 +1959,129 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
 }
 </style>
 
+<style id="saok-43100">
+/* ══════════════════════════════════════════════════════════════
+   2026-12-16 #43100 대표님 지시 — 폰(390) · 폴드7 펼침(650~900) · PC(1440)
+   ① 글씨 크기·줄간격·패딩을 한 단계 키움   ② 헤더를 '정보 줄 / 버튼 줄' 두 줄로
+   ③ 공지·조직도·채널 바 글씨 잘림 수정    ④ 사옥 층 카드(층 표지·교실) 비율
+   ⑤ API 키 창이 키보드에 찌그러지지 않게  ⑥ 운영자 선택 창
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── ① 기본 글씨 — calc(...*var(--s)) 전체가 같은 비율로 커진다 ── */
+:root{ --s:1.1; }
+html[data-fs="lg"]{ --s:1.21; }
+html[data-fs="xl"]{ --s:1.33; }
+body{ font-size:calc(15px*var(--s)); line-height:1.6; }
+
+/* ── ② 헤더 : 첫 줄 로고 + 정보칩, 둘째 줄 버튼(가로 스크롤) ── */
+.app.v2 .hdr{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 13px 11px; }
+.app.v2 .hdr > .brand{ flex:0 1 auto; min-width:0; }
+.chips{ display:flex; flex:1 1 300px; flex-wrap:wrap; gap:6px; align-items:center; justify-content:flex-end; min-width:0; }
+.app.v2 .hdr-ct{ flex:0 0 100%; margin:0; display:flex; flex-wrap:nowrap; align-items:center; justify-content:flex-end;
+  gap:7px; overflow-x:auto; overflow-y:hidden; padding:1px 1px 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.app.v2 .hdr-ct::-webkit-scrollbar{ display:none; }
+.app.v2 .hdr-ct > *{ flex:0 0 auto; }
+.app.v2 .hdr-ct .opbar{ display:contents; }
+.app.v2 .hdr-ct .hbtn{ height:38px; padding:0 13px; border-radius:12px; font-size:calc(13px*var(--s)); gap:6px; }
+.app.v2 .hdr-ct .hchip{ height:30px; font-size:calc(11.4px*var(--s)); }
+.app.v2 .hdr-ct .fsg button{ height:36px; padding:0 12px; font-size:calc(13.4px*var(--s)); }
+.app.v2 .hdr-ct .hbtn.hop{ order:1; }
+.app.v2 .hdr-ct #btnApiKey{ order:2; }
+.app.v2 .hdr-ct #btnItems{ order:3; }
+.app.v2 .hdr-ct #btnBox{ order:4; }
+.app.v2 .hdr-ct #btnBldg{ order:5; }
+.app.v2 .hdr-ct #btnShare{ order:6; }
+.app.v2 .hdr-ct #btnScene{ order:7; }
+.app.v2 .hdr-ct #btnMotion{ order:8; }
+.app.v2 .hdr-ct .fsg{ order:9; }
+.app.v2 .hdr-ct .hchip{ order:20; }
+.app.v2 .hdr-ct .hbtn.hop.boss, .app.v2 .hdr-ct .hbtn.hop.grace{ box-shadow:0 0 0 2px rgba(212,175,55,0.42); }
+@media (max-width:939px){
+  .app.v2 .hdr{ flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:7px; padding:8px 10px 9px; }
+  .app.v2 .hdr > .brand{ width:100%; flex:0 0 auto; }
+  .app.v2 .brand .bt h1{ font-size:calc(19px*var(--s)); }
+  .app.v2 .brand .bt p{ font-size:calc(11.8px*var(--s)); }
+  .chips{ order:3; flex:0 0 auto; width:100%; flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start;
+    padding:1px 1px 2px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chips .hchip{ display:inline-flex !important; flex:0 0 auto; }
+  .app.v2 .hdr-ct{ order:2; flex:0 0 auto; justify-content:flex-start; gap:6px;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent 100%);
+    mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent 100%); }
+  .app.v2 .hdr-ct .hbtn{ height:37px; padding:0 12px; }
+}
+@media (max-width:560px){
+  .chips{ display:none; }                                  /* 390 폰: 정보 칩은 본문 카드와 같으므로 헤더에서 뺀다 */
+  .app.v2 .hdr-ct .hbtn{ padding:0 11px; }
+  .app.v2 .brand{ padding:7px 11px 8px; }
+}
+
+/* ── ③ 공지 · 조직도(아코디언) · 채널 바 ── */
+@media (max-width:939px){
+  .notice3, .orgchart{ margin:8px 0 0 !important; padding:11px 12px 12px !important; }
+}
+.notice3 .ntg{ height:32px; padding:0 13px; font-size:calc(12.4px*var(--s)); }
+.notice3 .nts{ font-size:calc(12.6px*var(--s)); line-height:1.62; padding:8px 11px; }
+.notice3 .ntb ul{ font-size:calc(12.6px*var(--s)) !important; line-height:1.7 !important; }
+.notice3 .ntb li{ margin:0 0 3px; }
+.acc-h{ font-size:calc(13.2px*var(--s)); padding:11px 12px; flex-wrap:wrap; row-gap:4px; }
+.acc-h .acc-t{ flex:1 1 auto; min-width:0; }
+.acc-h .acc-s{ font-size:calc(11.2px*var(--s)); }
+@media (max-width:560px){ .acc-h .acc-s{ flex:1 1 100%; order:3; } .acc-h .acc-c{ order:4; } }
+.acc-h .acc-c{ height:28px; padding:0 11px; font-size:calc(11.4px*var(--s)); }
+.chbar.ch3{ gap:8px; margin-bottom:12px; }
+.ch3g{ padding:9px 11px 10px; border-radius:14px; }
+.ch3g .ch3h{ gap:6px; }
+.ch3g .ch3h b{ font-size:calc(13px*var(--s)); }
+.ch3g .ch3h span{ font-size:calc(11.2px*var(--s)); white-space:normal; overflow:visible; text-overflow:clip; line-height:1.45; }
+.ch3g .ch3l{ gap:6px; margin-top:7px; }
+.ch3g .ch3l a{ font-size:calc(12.2px*var(--s)); padding:5px 11px; }
+.ch3x{ gap:6px; }
+.ch3x span{ font-size:calc(11.2px*var(--s)); }
+.ch3x a{ font-size:calc(11.6px*var(--s)); padding:3px 10px; }
+@media (max-width:899px){ .chbar.ch3{ grid-template-columns:repeat(2,minmax(0,1fr)); } .ch3g.money{ grid-column:1/-1; } }
+@media (max-width:640px){ .chbar.ch3{ grid-template-columns:1fr; } .ch3g.money{ grid-column:auto; } }
+
+/* ── ④ 사옥 층 카드 : 좁은 폰에서 층 표지가 잘리지 않게 ── */
+@media (max-width:560px){
+  .floor{ --fh:112px; --frh:112px; grid-template-rows:auto var(--fh); }
+  .floor .fl-sign{ flex-wrap:wrap; row-gap:3px; padding:7px 10px 8px; }
+  .fl-top{ order:1; gap:6px; }
+  .fl-no{ font-size:calc(18px*var(--s)); }
+  .fl-name{ order:3; flex:1 1 100%; white-space:normal; font-size:calc(13px*var(--s)); line-height:1.3;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .fl-meta{ order:2; margin-left:auto; }
+  .fl-state{ margin-left:0; }
+}
+
+/* ── ⑤ 지표·데이터센터 카드 글씨 ── */
+.kpihero .kp-h b{ font-size:calc(13.4px*var(--s)); }
+.kp .kp-l{ font-size:calc(11.4px*var(--s)); }
+.kp .kp-s{ font-size:calc(10.8px*var(--s)); line-height:1.45; }
+.dcz-h b{ font-size:calc(14px*var(--s)); }
+.dcz-foot, .dc-add{ font-size:calc(11.4px*var(--s)); line-height:1.62; }
+.dcm{ font-size:calc(10px*var(--s)); }
+
+/* ── ⑥ API 키 창 — 키보드가 올라와도 찌그러지지 않게 ── */
+.kmodal{ top:var(--vv-top,0px); bottom:auto; height:var(--vv-h,100dvh); padding:12px; }
+.kcard{ max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+body.kb .kmodal{ align-items:flex-start; padding:8px; }
+.kh b{ font-size:calc(16.5px*var(--s)); }
+.kx{ width:40px; height:40px; }
+.kdesc{ font-size:calc(12.4px*var(--s)); line-height:1.62; }
+.kin{ height:48px; font-size:calc(14.6px*var(--s)); }
+.krow{ margin-top:11px; }
+.krow button{ height:46px; font-size:calc(13.8px*var(--s)); }
+.knote{ font-size:calc(11.8px*var(--s)); line-height:1.58; }
+.llist{ gap:9px; }
+.llist button{ height:50px; font-size:calc(13.6px*var(--s)); }
+/* 운영자 선택 */
+.olist button{ display:flex; align-items:center; gap:9px; height:auto; min-height:52px; padding:9px 14px; }
+.olist button i{ margin-left:auto; font-style:normal; font-size:calc(11px*var(--s)); font-weight:700; color:#9FB0C7; white-space:nowrap; }
+.olist button.on{ border-color:rgba(212,175,55,0.55); background:linear-gradient(180deg,#1B2536,#181E2C);
+  box-shadow:0 0 0 2px rgba(212,175,55,0.22); }
+
+</style>
 </head>
 <body>
 <div class="app v2" id="app">
@@ -2051,11 +2174,13 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
         <p><b id="whoName">손형준 대표님</b> · AI 직원 39명 + 대표님 · <span id="clock">--:--</span> <span id="sceneNow">· 낮</span></p>
       </div>
     </div>
-    <div class="hdr-ct">
+    <div class="chips" id="hdrChips" aria-label="사옥 정보">
       <span class="hchip"><i aria-hidden="true">🏢</i><b>8개 층</b> · 42명</span>
       <span class="hchip dchip" id="dcChip" title="AI 데이터센터 — 무료 엔진 풀 · 남은 한도 탱크 · 큰 작업 우선 라우팅 ON"><i aria-hidden="true">🔋</i><b>AI 데이터센터</b> <span id="dcChipTxt">무료 엔진 풀</span></span>
       <span class="hchip" id="trChip" title="리틀리 방문자 · 오늘/누적 (매시간 자동 집계)"><i aria-hidden="true">📈</i><b>리틀리</b> 누적 <span id="trChipTotal">—</span> · 오늘 <span id="trChipToday">—</span></span>
       <span class="hchip wx" id="wxChip"><i id="wxIco" aria-hidden="true">☁️</i><span id="wxTxt">흐림</span></span>
+    </div>
+    <div class="hdr-ct">
       <button class="hbtn" id="btnScene" title="낮/노을/밤 · 자동"><span id="sceneIco" aria-hidden="true">☀️</span><span id="sceneTxt">낮</span></button>
       <button class="hbtn on" id="btnMotion" aria-pressed="true" title="캐릭터 움직임"><i class="sw" aria-hidden="true"></i><span id="motionTxt">모션</span></button>
       <div class="fsg" role="group" aria-label="글씨 크기">
@@ -2064,7 +2189,7 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
       </div>
       <button class="hbtn hbldg" id="btnBldg" title="사옥 전체 빌딩 보기 (8F 임원실~1F)"><span aria-hidden="true">🏢</span><span>전체 빌딩</span></button>
       <div class="opbar" role="group" aria-label="공동 운영">
-        <button class="hbtn hop" id="btnOperator" title="운영자 전환 · 손형준 대표님 / 방미진 이사 / 손은혜(그레이스) 이사" aria-label="운영자 전환"><span id="opIco" aria-hidden="true">👑</span><span id="opTxt">대표님</span></button>
+        <button class="hbtn hop" id="btnOperator" title="운영자 선택 · 손형준 대표님 / 방미진 이사 / 손은혜(그레이스) 이사" aria-label="운영자 선택" aria-haspopup="dialog"><span id="opIco" aria-hidden="true">👑</span><span id="opTxt">대표님</span></button>
         <button class="hbtn hshare" id="btnShare" title="운영자별 전용 링크 복사 · 홈 화면에 추가해 앱처럼"><span aria-hidden="true">🔗</span><span>전용 링크</span></button>
         <button class="hbtn hkey" id="btnApiKey" title="내 API 키 설정 · 릴레이 호출 헤더"><span aria-hidden="true">🔑</span><span>API 키</span></button>
       </div>
@@ -2161,12 +2286,24 @@ body:not(.chatopen) .app > .foot{ margin-bottom:4px; }
     </div>
   </div>
 </div>
+<div class="kmodal" id="omodal" hidden>
+  <div class="kcard" role="dialog" aria-label="운영자 선택">
+    <div class="kh"><b>👑 운영자 선택</b><button class="kx" id="oClose" type="button" aria-label="닫기">✕</button></div>
+    <p class="kdesc">지금 이 화면의 운영자만 바뀝니다(다른 분 화면은 그대로). 두 이사님은 각자 <b>전용 링크</b>로 들어오면 자동으로 맞춰집니다.</p>
+    <div class="llist olist" id="oList">
+      <button type="button" data-op="ceo">👑 손형준 대표님 <i>최종 결재 · 사업 총괄</i></button>
+      <button type="button" data-op="bang">💎 방미진 이사님 <i>공동 운영</i></button>
+      <button type="button" data-op="grace">✨ 손은혜(그레이스) 이사님 <i>공동 운영</i></button>
+    </div>
+    <p class="knote" id="oNote"></p>
+  </div>
+</div>
 <div class="kmodal" id="kmodal" hidden>
   <div class="kcard" role="dialog" aria-label="내 API 키 설정">
     <div class="kh"><b>🔑 내 API 키 설정</b><button class="kx" id="kClose" type="button" aria-label="닫기">✕</button></div>
-    <p class="kdesc">릴레이를 부를 때 <code>X-Operator-Api-Key</code> 헤더로 함께 보냅니다. 이 화면(브라우저)에만 저장되고 다시 표시되지 않습니다.</p>
-    <input class="kin" id="kInput" type="password" autocomplete="off" spellcheck="false" placeholder="제미나이 개인 API 키 (선택)">
-    <input class="kin" id="kRelay" type="password" autocomplete="off" spellcheck="false" placeholder="릴레이 키 (선택 · 사옥 대화창에서 직원이 바로 답함)">
+    <p class="kdesc"><b>릴레이 키</b>를 넣으면 사옥 대화창에서 직원이 바로 답합니다. 값은 이 기기 브라우저에만 저장되고 다시 표시되지 않습니다.</p>
+    <input class="kin" id="kInput" type="password" autocomplete="off" spellcheck="false" placeholder="제미나이 개인 키 (선택)">
+    <input class="kin" id="kRelay" type="password" autocomplete="off" spellcheck="false" placeholder="릴레이 키 (대화창 직원 답변)">
     <div class="krow"><button class="kok" id="kSave" type="button">저장</button><button class="kdel" id="kClear" type="button">삭제</button></div>
     <p class="knote" id="kNote">아직 등록된 키가 없습니다.</p>
   </div>
@@ -4712,7 +4849,7 @@ var IN_APP = (function(){ try { return EMBED || window.self !== window.top; } ca
 var WIDE = window.matchMedia('(min-width:940px)');
 var state = {
   view:'all', floor:null, agent:null,
-  op: lsGet('of_operator','ceo'),
+  op: (function(){ try { var v = sessionStorage.getItem('of_operator'); return (v === 'bang' || v === 'grace') ? v : 'ceo'; } catch(e){ return 'ceo'; } })(),
   motion: lsGet('of_motion','1') !== '0',
   fs: lsGet('of_fs','md'),
   scene: lsGet('of_scene','auto'),
@@ -5289,7 +5426,8 @@ function applyOperator(){
 }
 function setOperator(op, quiet){
   state.op = (op === 'bang' || op === 'grace') ? op : 'ceo';
-  lsSet('of_operator', state.op);
+  /* 운영자는 기기마다 다르다 — 한 사람이 바꿔도 다른 분 화면은 그대로 (sessionStorage) */
+  try { sessionStorage.setItem('of_operator', state.op); } catch(e){}
   applyOperator();
   if (!quiet) toast(state.op === 'ceo' ? '👑 대표님 모드로 전환했습니다' : (state.op === 'bang' ? '💎 방미진 이사님 모드로 전환했습니다 · 같이 운영할 수 있어요' : '✨ 손은혜(그레이스) 이사님 모드로 전환했습니다 · 같이 운영할 수 있어요'));
 }
@@ -5303,12 +5441,22 @@ function keyNote(){
 function openKeyModal(open){
   var m = $('kmodal'); if (!m) return;
   m.hidden = !open;
-  if (open){ keyNote(); var i = $('kInput'); if (i){ i.value = ''; setTimeout(function(){ try { i.focus(); } catch(e){} }, 40); } }
+  if (open){
+    keyNote();
+    var i = $('kInput'); if (i) i.value = '';
+    var r = $('kRelay'); if (r) r.value = '';
+    /* 릴레이 키가 이미 있으면 굳이 키보드를 올리지 않는다(화면이 가려지던 원인) */
+    if (!relayKey()){ setTimeout(function(){ try { (r || i).focus(); } catch(e){} }, 80); }
+  }
 }
 function saveKey(){
   var i = $('kInput'); var v = i ? String(i.value || '').trim() : '';
   var rk = $('kRelay'); var rv = rk ? String(rk.value || '').trim() : '';
-  if (!v && !rv){ toast('릴레이 키(또는 제미나이 개인 키)를 붙여넣어 주세요'); if (i) i.focus(); return; }
+  if (!v && !rv){
+    toast(relayKey() ? '릴레이 키는 이미 등록되어 있습니다 · 바꿀 때만 붙여넣어 주세요' : '릴레이 키(또는 제미나이 개인 키)를 붙여넣어 주세요');
+    if (i) i.focus();
+    return;
+  }
   if (v) lsSet('ai_office_operator_key', v);
   if (rv) lsSet('ai_relay_key', rv);
   try { parent.postMessage({ type:'office:api-key', has: !!v }, '*'); } catch(e){}
@@ -5327,6 +5475,28 @@ function clearKey(){
   chatSeatNote();
   toast('저장된 키를 삭제했습니다');
 }
+function openOpModal(open){
+  var m = $('omodal'); if (!m) return;
+  m.hidden = !open;
+  if (!open) return;
+  var n = $('oNote');
+  if (n) n.textContent = '지금 이 화면: ' + opName() + ' · 이 기기에만 적용됩니다.';
+  Array.prototype.forEach.call(m.querySelectorAll('[data-op]'), function(b){
+    b.classList.toggle('on', b.getAttribute('data-op') === state.op);
+    b.setAttribute('aria-pressed', b.getAttribute('data-op') === state.op ? 'true' : 'false');
+  });
+}
+(function bindOpModal(){
+  var m = $('omodal'); if (!m) return;
+  m.addEventListener('click', function(ev){
+    var t = ev.target;
+    if (t === m || (t.closest && t.closest('#oClose'))) { openOpModal(false); return; }
+    var b = t.closest ? t.closest('[data-op]') : null;
+    if (!b) return;
+    setOperator(b.getAttribute('data-op'));
+    openOpModal(false);
+  });
+})();
 function opLink(op){ return SHARE_URL + '?operator=' + (op === 'grace' ? 'grace' : op === 'bang' ? 'bang' : 'ceo'); }
 function shareOffice(){ openLinkModal(true); }
 function openLinkModal(open){
@@ -6235,7 +6405,7 @@ function bindGlobal(){
     if (t.id === 'ibox') { closeItems(); return; }
     var ic = t.closest ? t.closest('[data-icat]') : null;
     if (ic) { itState.cat = ic.getAttribute('data-icat'); renderItemsModal(); return; }
-    if (t.closest && t.closest('#btnOperator')) { setOperator(state.op === 'ceo' ? 'bang' : state.op === 'bang' ? 'grace' : 'ceo'); return; }
+    if (t.closest && t.closest('#btnOperator')) { openOpModal(true); return; }
     if (t.closest && t.closest('#btnShare')) { shareOffice(); return; }
     if (t.closest && t.closest('#btnApiKey')) { openKeyModal(true); return; }
     if (t.closest && t.closest('#kClose')) { openKeyModal(false); return; }
