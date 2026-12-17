@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="데일리킷 사옥">
 <title>데일리킷 AI 사옥</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E2738'/%3E%3Cpath d='M14 42 L32 14 L50 42 Z' fill='%23D4AF37'/%3E%3Crect x='23' y='42' width='18' height='10' rx='1' fill='%23F3F5F6'/%3E%3C/svg%3E">
 <style>
 /* ============================================================
    데일리킷 AI 사옥 — 임원실(8F)·전 직원 착석·토큰바 2D 타이쿤 화면
@@ -2275,6 +2276,29 @@ body.kb .kmodal{ align-items:flex-start; padding:8px; }
   body.chatopen:not(.v3-wide) #dcSide{ display:block !important; }
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   2026-12-17 대표 지시 — "명령창도 상단창누르면이동할수있게"
+   대화창 상단 바에 잡기 손잡이를 두고, 끄는 동안 창이 떠 보이게 한다.
+   ══════════════════════════════════════════════════════════════════ */
+.chatp-h .cp-move{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  width:14px; margin:0 -2px 0 0; color:rgba(243,245,246,0.55); font-size:14px; line-height:1;
+  letter-spacing:-2px; cursor:grab; user-select:none; -webkit-user-select:none; }
+.chatp.dragging .chatp-h .cp-move{ color:rgba(243,245,246,0.95); }
+.chatp.dragging{ box-shadow:0 34px 80px -18px rgba(2,6,23,0.78), 0 2px 0 rgba(2,6,23,0.6); }
+body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
+/* 손으로 만지는 화면은 전체 화면이라 끌어 옮기지 않는다 — 손잡이도 숨긴다 */
+@media (max-width:899px){ .chatp-h .cp-move{ display:none; } }
+
+/* 제목줄 한 줄 유지 — 좁은 창(v3-tight, 560px 미만)에서는 부제를 감추고 프리셋을 좁힌다 */
+.chatp-h{ flex-wrap:nowrap; }
+.chatp-h b{ flex:0 0 auto; white-space:nowrap; }
+.chatp-h .cp-sub{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chatp.v3-tight .chatp-h .cp-sub{ display:none; }
+.chatp.v3-tight .chatp-h{ gap:6px; }
+.chatp.v3-tight .v3-presets{ gap:2px; padding:2px; }
+.chatp.v3-tight .v3-presets button{ width:23px; }
+.chatp.v3-tight .v3-conn{ padding:0 7px; }
+
 </style>
 </head>
 <body>
@@ -2508,10 +2532,10 @@ body.kb .kmodal{ align-items:flex-start; padding:8px; }
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button class="boxfab" id="boxFab" type="button"><span aria-hidden="true">📦</span> 결과물 보관함</button>
-<button class="chatfab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatp" aria-label="지시 대화창 열기" title="끌어서 위치를 옮길 수 있습니다"><span class="dot" aria-hidden="true"></span>💬 지시 대화창</button>
-<section class="chatp" id="chatp" hidden aria-label="지시 대화창">
-  <header class="chatp-h" id="cpHead" title="헤더를 잡고 끌면 창을 옮길 수 있습니다">
-    <b>💬 지시 대화창</b><span class="cp-sub" id="cpSub">피클(COO)에게</span><span class="cp-hand" id="cpHand" hidden></span>
+<button class="chatfab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatp" aria-label="대화창 열기" title="대화창 열기 · 끌어서 위치를 옮길 수 있습니다"><span class="dot" aria-hidden="true"></span>💬 대화창</button>
+<section class="chatp" id="chatp" hidden aria-label="대화창">
+  <header class="chatp-h" id="cpHead" title="상단 바를 잡고 끌면 창을 옮길 수 있습니다 · 옮긴 자리는 이 브라우저에 저장됩니다">
+    <span class="cp-move" id="cpMove" aria-hidden="true">⠿</span><b>💬 대화창</b><span class="cp-sub" id="cpSub">피클(COO)에게</span><span class="cp-hand" id="cpHand" hidden></span>
     <span class="v3-conn" id="v3Conn" role="status" title="사옥 서버 연결 상태">⚪ 확인 중…</span>
     <div class="v3-presets" id="v3Presets" role="group" aria-label="대화창 크기 프리셋">
       <button type="button" data-v3size="s" title="작게">S</button>
@@ -2534,27 +2558,27 @@ body.kb .kmodal{ align-items:flex-start; padding:8px; }
   </section>
   <footer class="chatp-f">
     <div class="v3-cmd" id="v3CmdBar">
-      <button id="v3Mode" class="v3-mode" type="button" aria-pressed="true" title="피클 한도 없이 데이터센터 무료 엔진으로 답합니다 · 명령창 안에서 시안까지">🧠 총괄 AI ON</button>
+      <button id="v3Mode" class="v3-mode" type="button" aria-pressed="true" title="피클 한도 없이 데이터센터 무료 엔진으로 답합니다 · 대화창 안에서 시안까지">🧠 총괄 AI ON</button>
       <select id="v3Preset" aria-label="총괄 AI 프리셋" title="빠름=1콜 · 균형=자동 · 2단계 검증=초안→검수">
         <option value="auto">균형</option><option value="fast">빠름</option><option value="verify">2단계 검증</option>
       </select>
-      <button id="v3Order" class="v3-mode" type="button" title="적어 둔 지시를 ⚡ 팀 인수인계·실행 파이프라인으로 넘깁니다">⚡ 팀 실행</button>
+      <button id="v3Order" class="v3-mode" type="button" title="적어 둔 내용을 ⚡ 팀 인수인계·실행 파이프라인으로 넘깁니다">⚡ 팀 실행</button>
       <span class="v3-ctx" id="v3Ctx">맥락 · 인계 보드 + 최근 대화 자동 주입</span>
     </div>
     <div class="cp-row">
-      <select id="cpTo" aria-label="지시 받을 직원"></select>
-      <button id="cpExec" class="cp-exec on" type="button" aria-pressed="true" title="켜면 업무 지시가 자동으로 팀 배정 → 인수인계 → 실행 → 최종 보고까지 이어집니다 (끄면 일반 대화만)">⚡ 자동 실행 ON</button>
+      <select id="cpTo" aria-label="누구에게 말할까요"></select>
+      <button id="cpExec" class="cp-exec on" type="button" aria-pressed="true" title="켜면 대화가 자동으로 팀 배정 → 인수인계 → 실행 → 최종 보고까지 이어집니다 (끄면 대화만)">⚡ 자동 실행 ON</button>
       <span class="cp-hint">Enter 전송</span>
     </div>
     <div class="cp-in">
-      <textarea id="cpInput" rows="1" maxlength="300" placeholder="업무 지시 입력 · Enter 전송" aria-label="업무 지시"></textarea>
+      <textarea id="cpInput" rows="1" maxlength="300" placeholder="대화 입력 · Enter 전송" aria-label="대화 입력"></textarea>
       <button id="cpSend" type="button">전송</button>
     </div>
     <a class="cp-plink" id="cpPlink" href="prompt:사옥 전체 현황 알려줘">📨 피클에게 직접 전달 (답변이 대화창에 쌓입니다)</a>
   </footer>
   <div class="chatp-grip" id="cpGrip" role="separator" aria-orientation="horizontal" aria-label="대화창 높이 조절 손잡이" title="위아래로 끌어 대화창 높이를 바꿉니다"></div>
 </section>
-<a id="sendLink" class="offscreen" href="prompt:사옥 전체 현황 알려줘" tabindex="-1" aria-hidden="true">지시</a>
+<a id="sendLink" class="offscreen" href="prompt:사옥 전체 현황 알려줘" tabindex="-1" aria-hidden="true">대화</a>
 
 <div class="mon" id="mon" hidden>
   <div class="mon-box" id="monBox">
@@ -5976,11 +6000,11 @@ function feedHTML(id){
   var uniq = [];
   list.forEach(function(m){ var p = uniq[uniq.length - 1]; if (p && p.who === m.who && p.text === m.text) return; uniq.push(m); });
   list = uniq;
-  if (!list.length) return '<p class="hint">아직 주고받은 지시가 없습니다. 아래 입력창에 쓰거나 위 빠른 명령을 눌러 보세요.</p>';
+  if (!list.length) return '<p class="hint">아직 주고받은 대화가 없습니다. 아래 입력창에 쓰거나 위 빠른 질문을 눌러 보세요.</p>';
   return '<div class="feed">' + list.map(function(m){
     if (m.who === 'err') return '<div class="fmsg err"><span class="fa">⚠️</span><div class="fb"><div class="fh"><b>전달 실패</b><time>' + esc(m.at || '') + '</time></div>'
       + '<div class="fx">' + esc(m.text) + '</div>'
-      + '<div class="fact"><span class="fstat">보내지 못했습니다</span><button type="button" data-copy="' + esc(m.text) + '">복사</button><button type="button" data-reply="' + esc(m.text) + '">다시 지시</button></div></div></div>';
+      + '<div class="fact"><span class="fstat">보내지 못했습니다</span><button type="button" data-copy="' + esc(m.text) + '">복사</button><button type="button" data-reply="' + esc(m.text) + '">다시 보내기</button></div></div></div>';
     if (m.who === 'pend') return '<div class="fmsg pend"><span class="fa">⏳</span><div class="fb"><div class="fh"><b>' + esc(nm) + '</b><i>답변 준비 중</i></div>'
       + '<div class="fx"><span class="typing"><i></i><i></i><i></i></span></div></div></div>';
     if (m.who === 'me') return '<div class="fmsg me"><span class="fa me">나</span><div class="fb"><div class="fh"><b>손형준 대표님</b><time>' + esc(m.at || '') + '</time></div>'
@@ -5990,7 +6014,7 @@ function feedHTML(id){
     return '<div class="fmsg ai" style="--mc:' + col + '"><span class="fa">' + personSVGAvatar(id) + '</span>'
       + '<div class="fb"><div class="fh"><b>' + esc(who) + '</b>' + (tt ? '<i>' + esc(tt) + '</i>' : '') + '<time>' + esc(m.at || '') + '</time></div>'
       + '<div class="fx">' + esc(m.text) + '</div>'
-      + '<div class="fact"><button type="button" data-copy="' + esc(m.text) + '">복사</button><button type="button" data-reply="' + esc(m.text) + '">후속 지시</button></div></div></div>';
+      + '<div class="fact"><button type="button" data-copy="' + esc(m.text) + '">복사</button><button type="button" data-reply="' + esc(m.text) + '">이어서 말하기</button></div></div></div>';
   }).join('') + '</div>';
 }
 function dockHeadHTML(no, title, sub, acc, acc2){
@@ -6041,11 +6065,11 @@ function renderFoot(){
   var f = $('dkFoot');
   if (!f) return;
   var target, label;
-  if (state.agent && STAFF[state.agent]) { target = STAFF[state.agent]; label = target.short + '에게 바로 지시'; }
+  if (state.agent && STAFF[state.agent]) { target = STAFF[state.agent]; label = target.short + '에게 바로 대화'; }
   else if (state.floor && F[state.floor]) {
     target = STAFF[F[state.floor].staff[0]];
-    label = state.floor + 'F 담당 ' + target.short + '에게 바로 지시';
-  } else { target = STAFF.pickle; label = '사옥 전체 지시 · 피클(COO)에게'; }
+    label = state.floor + 'F 담당 ' + target.short + '에게 바로 대화';
+  } else { target = STAFF.pickle; label = '사옥 전체 대화 · 피클(COO)에게'; }
   f.innerHTML = '<div class="tt">⚡ ' + esc(label) + '</div>'
     + '<div class="fr"><textarea id="cmdInput" rows="1" maxlength="300" placeholder="무엇을 시킬까요?  (Enter 전송 · Shift+Enter 줄바꿈)" aria-label="' + esc(label) + '"></textarea>'
     + '<button id="cmdSend" type="button" aria-label="보내기">전송</button></div>';
@@ -6078,17 +6102,17 @@ function floorBody(f){
       + '<p class="goal">' + esc(f.goal) + '</p>'
       + '<ul class="dl">' + doingList(f.doing) + '</ul>'
       + '<div class="chips">' + chips + '</div></section>'
-    + '<section class="card"><h4>👤 소속 담당자<span class="cnt">눌러서 바로 지시</span></h4>' + cards + '</section>'
+    + '<section class="card"><h4>👤 소속 담당자<span class="cnt">눌러서 바로 대화</span></h4>' + cards + '</section>'
     + (boxCount(f.n) ? '<section class="card"><h4>📦 이 층 결과물<span class="cnt">' + boxCount(f.n) + '개</span></h4>'
       + '<button class="qbtn" type="button" data-box="' + f.n + '" style="width:100%;justify-content:center">📦 ' + pad(f.n) + 'F 결과물 보관함 열기</button></section>' : '')
     + (f.n === 6 ? meetCard() : '')
     + platCard(people[0])
     + '<section class="card"><h4>⚡ 지금 시킬 일<span class="cnt">' + esc(f.n) + 'F</span></h4>'
       + '<div class="quick">' + acts + '</div>'
-      + '<div class="inrow"><textarea id="floorInput" rows="1" maxlength="300" placeholder="이 층 담당자에게 바로 지시  (Enter 전송)" aria-label="이 층에 지시"></textarea>'
+      + '<div class="inrow"><textarea id="floorInput" rows="1" maxlength="300" placeholder="이 층 담당자에게 바로 대화  (Enter 전송)" aria-label="이 층 담당자와 대화"></textarea>'
       + '<button id="floorSend" type="button">전송</button></div>'
       + '<p class="hint">위 버튼을 누르거나 입력창에 쓰면 바로 전달됩니다.</p></section>'
-    + '<section class="card"><h4>💬 대화<span class="cnt">' + esc(people[0] ? STAFF[people[0]].short : '') + ' · 바로 지시</span></h4>' + feedHTML(people[0]) + '</section>';
+    + '<section class="card"><h4>💬 대화<span class="cnt">' + esc(people[0] ? STAFF[people[0]].short : '') + ' · 바로 대화</span></h4>' + feedHTML(people[0]) + '</section>';
 }
 function platRows(agent, subset){
   var d = trafficData();
@@ -6133,13 +6157,13 @@ function agentBody(s, f){
       + '<ul class="dl"><li><span class="em">🔥</span><span>' + esc(s.work) + '<span class="pv"><i style="width:' + s.prog + '%"></i></span></span><b>' + s.prog + '%</b></li></ul>'
       + '<div class="chips">' + kp + '</div></section>'
     + engineCard(s.id)
-    + '<section class="card"><h4>📣 ' + esc(s.short) + '에게 직접 명령</h4>'
+    + '<section class="card"><h4>📣 ' + esc(s.short) + '에게 직접 대화</h4>'
       + '<button class="qbtn" type="button" data-mon="' + s.id + '" style="margin-bottom:6px">🖥 책상 모니터 확대</button>'
       + '<div class="quick">' + ps + '</div>'
-      + '<div class="inrow"><textarea id="agentInput" rows="1" maxlength="300" placeholder="' + esc(s.short) + '에게 바로 지시  (Enter 전송)" aria-label="' + esc(s.name) + '에게 지시"></textarea>'
+      + '<div class="inrow"><textarea id="agentInput" rows="1" maxlength="300" placeholder="' + esc(s.short) + '에게 바로 대화  (Enter 전송)" aria-label="' + esc(s.name) + '에게 말하기"></textarea>'
       + '<button id="agentSend" type="button">전송</button></div>'
       + '<p class="hint">입력창에 쓰고 Enter를 누르면 ' + esc(s.short) + '에게 바로 전달됩니다.</p></section>'
-    + '<section class="card"><h4>💬 대화<span class="cnt">' + esc(s.short) + ' · 바로 지시</span></h4>' + feedHTML(s.id) + '</section>';
+    + '<section class="card"><h4>💬 대화<span class="cnt">' + esc(s.short) + ' · 바로 대화</span></h4>' + feedHTML(s.id) + '</section>';
 }
 function personSVGAvatar(id){
   return personSVG(id).replace('class="person"', 'class="av-svg"');
@@ -6165,12 +6189,12 @@ function overviewBody(){
     + engineBoard()
     + datacenterCard()
     + meet
-    + '<section class="card"><h4>⚡ 사옥 전체에 지시</h4>'
-      + '<p class="hint">아래 입력창에 쓰면 총괄 피클(COO)에게 전달됩니다. 층이나 캐릭터를 고르면 그 사람에게 바로 지시합니다.</p></section>';
+    + '<section class="card"><h4>⚡ 사옥 전체와 대화</h4>'
+      + '<p class="hint">아래 입력창에 쓰면 총괄 피클(COO)에게 전달됩니다. 층이나 캐릭터를 고르면 그 사람에게 바로 대화합니다.</p></section>';
 }
 
 /* ============================================================
-   8. 고르기 · 지시
+   8. 고르기 · 대화
    ============================================================ */
 function renderCrumb(){
   var h = '<button class="cbtn' + (state.view === 'all' ? ' on' : '') + '" data-go="all" style="--dc:#3a5c96" type="button">🏢 전체 사옥</button>';
@@ -6367,7 +6391,7 @@ function visibleInput(){
 function sendCmd(text, agentId, srcEl){
   text = String(text == null ? '' : text).replace(/^[\s\u200b]+|[\s\u200b]+$/g, '');
   var input = srcEl || visibleInput();
-  if (!text){ if (input) { try { input.focus(); } catch(e){} } toast('지시할 내용을 적어 주세요'); return; }
+  if (!text){ if (input) { try { input.focus(); } catch(e){} } toast('먼저 하실 말을 적어 주세요'); return; }
   var now = Date.now(), key = text.slice(0, 120);
   /* 같은 문장이 1초 안에 두 번 들어오면 한 번만 보낸다 — 한글 조합 Enter·연속 클릭 중복 전송 차단 */
   if (SEND_LOCK.key === key && now - SEND_LOCK.at < 1000) return;
@@ -6403,7 +6427,7 @@ function sendCmd(text, agentId, srcEl){
       toast(STAFF[id].short + '에게 보냈습니다 · 답변이 오면 피드에 뜹니다');
       chatNote('폰·앱 화면에서는 사옥 서버(릴레이)에 직접 붙지 않습니다. 답이 오지 않으면 아래 <b>📨 피클에게 직접 전달</b>을 누르세요 — 답변은 피클 채팅에 옵니다. PC 웹은 <a href="' + esc(location.href.split('?')[0]) + '" target="_blank" rel="noopener">이 화면</a>에서 답니다.');
     } else {
-      feedPush(id, { who:'err', text:'화면 연결이 끊겨 지시를 보내지 못했습니다. 새로고침(F5) 후 다시 보내 주세요.', at:nowHM() });
+      feedPush(id, { who:'err', text:'화면 연결이 끊겨 메시지를 보내지 못했습니다. 새로고침(F5) 후 다시 보내 주세요.', at:nowHM() });
     }
   } else if (relayKey() || relayProxy()) {
     relaySend(text, id);
@@ -6427,7 +6451,7 @@ function goingDown(id){ /* 자리 표시 */ }
 
 
 /* ============================================================
-   8-2. 지시 대화창 — 대표님이 바로 지시하고 직원이 답하는 창
+   8-2. 지시 대화창 — 대표님이 바로 대화하고 직원이 답하는 창
    ============================================================ */
 /* AUTOPATCH_V1_JS_START — ⚡ 직원들 업데이트 하기(페이지 스코프 안에서 relayKey·relayProxy·QUOTA 를 그대로 쓴다) */
 (function(){
@@ -6577,7 +6601,7 @@ function fillChatTo(){
     return html ? '<optgroup label="' + label + '">' + html + '</optgroup>' : '';
   };
   sel.innerHTML = group('👑 대표', TOP)
-    + group('⭐ 팀장급 · 지휘 10명', LEAD)
+    + group('⭐ 팀장급 · 팀장 10명', LEAD)
     + group('🧑‍💻 팀원', ORDER.slice());
   sel.value = chatTarget();
 }
@@ -6614,6 +6638,14 @@ function openChat(open){
   if (open){
     fillChatTo();
     chatRender();
+    try { if (window.__V3TIGHT) window.__V3TIGHT(); } catch(e){}
+    /* 2026-12-17 — 넓은 화면에서 처음 열 때 한 번만: 상단 바를 끌면 창이 옮겨진다고 알려 준다 */
+    try {
+      if (window.innerWidth > 899 && lsGet('of_chat_drag_hint', '') !== '1'){
+        lsSet('of_chat_drag_hint', '1');
+        setTimeout(function(){ toast('상단 바를 잡고 끌면 대화창이 이동합니다 · 옮긴 자리는 저장됩니다'); }, 480);
+      }
+    } catch(e){}
     if (p.classList.contains('dragfree')) reclampWin(p, 'of_chat_pos');
     resumeWaits();
     chatSeatNote();
@@ -6629,7 +6661,7 @@ function chatSeatNote(){
   if (IN_APP){
     chatNote('폰·앱 화면에서는 사옥 서버(릴레이)에 직접 붙지 않습니다. 답이 오지 않으면 아래 <b>📨 피클에게 직접 전달</b>을 누르세요 — 답변은 피클 채팅에 옵니다. PC 웹은 <a href="' + esc(location.href.split('?')[0]) + '" target="_blank" rel="noopener">PC 화면</a>에서 바로 답니다.');
   } else {
-    chatNote('이 브라우저에 <b>릴레이 키</b>가 없어 지시가 서버로 가지 않습니다. 오른쪽 위 <b>🔑</b> 를 눌러 릴레이 키를 넣으면 여기서 바로 답합니다.');
+    chatNote('이 브라우저에 <b>릴레이 키</b>가 없어 대화가 서버로 가지 않습니다. 오른쪽 위 <b>🔑</b> 를 눌러 릴레이 키를 넣으면 여기서 바로 답합니다.');
   }
 }
 function chatStatusPaint(){
@@ -7137,6 +7169,10 @@ function makeMovable(win, handle, storeKey, onEnd){
     pid = e.pointerId;
     win.classList.add('dragging');
     document.body.classList.add('chatdrag');
+    /* 2026-12-17 — 넓은 화면(PC)만 창 밖으로 마우스가 나가도 계속 따라오게 포인터를 잡고, 글자 선택을 막는다.
+       좁은 화면(폰)은 예전 실측대로 캡처를 쓰지 않는다 — 캡처가 남으면 버튼 탭이 헤더로 빨려 가 클릭이 죽는다. */
+    try { if (window.innerWidth > 899) handle.setPointerCapture(pid); } catch(err){}
+    try { e.preventDefault(); } catch(err){}
   });
   window.addEventListener('pointermove', function(e){
     if (!st || (pid != null && e.pointerId !== pid)) return;
@@ -7147,6 +7183,7 @@ function makeMovable(win, handle, storeKey, onEnd){
   }, { passive:false });
   function end(e){
     if (!st || (pid != null && e && e.pointerId != null && e.pointerId !== pid)) return;
+    try { if (pid != null) handle.releasePointerCapture(pid); } catch(err){}
     st = null; pid = null;
     win.classList.remove('dragging');
     document.body.classList.remove('chatdrag');
@@ -7155,6 +7192,7 @@ function makeMovable(win, handle, storeKey, onEnd){
     var pos = clampWinPos(win, r.left, r.top);
     placeWin(win, pos);
     DRAG_GUARD = { el: win, at: Date.now() };
+    if (win && win.id === 'chatp') window.__CHAT_DRAG_AT = Date.now();
     if (storeKey) lsSet(storeKey, JSON.stringify({ l: Math.round(pos.l), t: Math.round(pos.t) }));
     if (onEnd) onEnd();
   }
@@ -7202,8 +7240,8 @@ function monitorBody(s){
     + platCard(s.id)
     + engineCard(s.id)
     + '<section class="card"><h4>💬 ' + esc(s.short) + ' 대화<span class="cnt">' + esc(s.title) + '</span></h4><div id="monFeed">' + feedHTML(s.id) + '</div></section>'
-    + '<section class="card"><h4>⚡ 바로 지시</h4><div class="quick">' + ps + '</div>'
-      + '<div class="inrow"><textarea id="monInput" rows="1" maxlength="300" placeholder="' + esc(s.short) + '에게 바로 지시  (Enter 전송 · Shift+Enter 줄바꿈)" aria-label="' + esc(s.name) + '에게 지시"></textarea>'
+    + '<section class="card"><h4>⚡ 바로 대화</h4><div class="quick">' + ps + '</div>'
+      + '<div class="inrow"><textarea id="monInput" rows="1" maxlength="300" placeholder="' + esc(s.short) + '에게 바로 대화  (Enter 전송 · Shift+Enter 줄바꿈)" aria-label="' + esc(s.name) + '에게 말하기"></textarea>'
       + '<button id="monSend" type="button">전송</button></div>'
       + '<p class="hint">보내면 담당자에게 전달되고 답변은 위 대화에 쌓입니다.</p></section>';
 }
@@ -7261,7 +7299,7 @@ function openMeet(){
     return '<div class="fmsg ai" style="--mc:' + (s.color || '#3a5c96') + '"><span class="fa">' + personSVGAvatar(l[0]) + '</span>'
       + '<div class="fb"><div class="fh"><b>' + esc(s.name || l[0]) + '</b>' + (s.title ? '<i>' + esc(s.title) + '</i>' : '') + '<time>' + at + '</time></div>'
       + '<div class="fx">' + esc(l[1]) + '</div>'
-      + '<div class="fact"><button type="button" data-copy="' + esc(l[1]) + '">복사</button><button type="button" data-reply="' + esc(l[1]) + '">후속 지시</button></div></div></div>';
+      + '<div class="fact"><button type="button" data-copy="' + esc(l[1]) + '">복사</button><button type="button" data-reply="' + esc(l[1]) + '">이어서 말하기</button></div></div></div>';
   }).join('');
   var sumTxt = MEET.topic + '\n' + MEET.sum.map(function(t){ return '· ' + t; }).join('\n');
   var body = '<div class="meet-head"><span class="mchip">' + esc(MEET.room) + '</span><span class="mchip soft">' + esc(MEET.at) + '</span><span class="mchip soft">' + esc(MEET.who) + '</span></div>'
@@ -7269,7 +7307,7 @@ function openMeet(){
     + MEET.sum.map(function(t){ return '<li><span class="em">•</span><span>' + esc(t) + '</span></li>'; }).join('')
     + '</ul></section>'
     + '<div class="feed meet-thread">' + rows + '</div>'
-    + '<div class="meet-act"><button type="button" class="mb-main" data-reply="' + esc(sumTxt) + '">이 내용으로 지시</button>'
+    + '<div class="meet-act"><button type="button" class="mb-main" data-reply="' + esc(sumTxt) + '">이 내용으로 말하기</button>'
       + '<button type="button" data-copy="' + esc(sumTxt) + '">회의록 복사</button>'
       + '<button type="button" data-close="1">닫기</button></div>';
   $('mBody').innerHTML = body;
@@ -7315,7 +7353,7 @@ function followUp(text){
   ta.value = '↩ "' + tx + (full.length > 70 ? '…' : '') + '" 에 이어서 ';
   growTa(ta);
   try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch(e){}
-  toast('입력창에 후속 지시를 채웠습니다');
+  toast('입력창에 이어서 말할 내용을 채웠습니다');
 }
 
 /* ============================================================
@@ -7497,6 +7535,15 @@ function bindGlobal(){
   makeMovable($('chatFab'), $('chatFab'), 'of_chatfab_pos');
   restoreWinPos($('chatp'), 'of_chat_pos');
   restoreWinPos($('chatFab'), 'of_chatfab_pos');
+  /* 대표 지시 2026-12-17 — 사옥을 처음 열면 어떤 패널도 떠 있지 않다.
+     대화창은 💬 대화창을 눌렀을 때만 열리고, ✕ 로 닫으면 닫힌 채로 남는다(위치·크기만 저장). */
+  try { $('chatp').hidden = true; document.body.classList.remove('chatopen'); } catch(e){}
+  window.addEventListener('pageshow', function(ev){
+    /* 뒤로 가기로 되살아난 화면(bfcache)도 닫힌 상태로 되돌린다 */
+    if (!ev || !ev.persisted) return;
+    try { $('chatp').hidden = true; document.body.classList.remove('chatopen');
+      var cf = $('chatFab'); if (cf) cf.setAttribute('aria-expanded', 'false'); } catch(e){}
+  });
   var rz = null;
   window.addEventListener('resize', function(){
     if (WIDE.matches) closeSheet();
@@ -7514,7 +7561,7 @@ function bindGlobal(){
       feedClearPend(id);
       if (d.error && !d.text){
         feedPush(id, { who:'err', text:String(d.error), at:nowHM() });
-        toast('지시를 전달하지 못했습니다 · 잠시 뒤 다시 보내 주세요');
+        toast('메시지를 전달하지 못했습니다 · 잠시 뒤 다시 보내 주세요');
       } else {
         feedPush(id, { who:'ai', name:d.name || (STAFF[id] ? STAFF[id].name : 'AI'), text:d.text || '답변이 비어 있습니다', at:nowHM() });
         toast((d.name || STAFF[id].name) + ' 답변이 도착했습니다');
@@ -8932,7 +8979,7 @@ function boot(){
       + '<label>사무실</label>'
       + '<button type="button" data-evlay="orig" class="' + (S.layout === 'orig' ? 'on' : '') + '">기존 배치</button>'
       + '<button type="button" data-evlay="new" class="' + (S.layout === 'new' ? 'on' : '') + '">재배치 후</button>'
-      + '<button type="button" class="evb-go" id="evTest">▶ 테스트 지시</button>'
+      + '<button type="button" class="evb-go" id="evTest">▶ 테스트 실행</button>'
       + '</div></div>';
 
     h += '<div class="evb-live">'
@@ -8978,7 +9025,7 @@ function boot(){
     if (S.live.last) h += '<div class="evb-now">지금: ' + esc2(S.live.last) + (S.live.chain ? ' · ' + esc2(S.live.chain) : '') + '</div>';
     h += '<div class="evb-feed">';
     if (!S.feed.length){
-      h += '<div class="evb-empty">아직 실행한 동선이 없습니다 — ▶ 테스트 지시를 누르면 직원이 자리에서 일어나 가장 가까운 엘리베이터로 걸어가 보고합니다.</div>';
+      h += '<div class="evb-empty">아직 실행한 동선이 없습니다 — ▶ 테스트 실행을 누르면 직원이 자리에서 일어나 가장 가까운 엘리베이터로 걸어가 보고합니다.</div>';
     } else {
       S.feed.slice(0, 10).forEach(function(l){
         h += '<div class="evb-fl"><span class="t">' + l.t + '</span><span class="x">' + esc2(l.x) + '</span><span class="s">' + l.s + '초</span></div>';
@@ -9107,7 +9154,7 @@ function boot(){
     for (i = 0; i < CHAINS.length; i++){
       var legs = CHAINS[i].legs;
       for (j = 0; j < legs.length; j++){
-        if (legs[j][1] === id) return { t:'지시 → ' + (STAFF[id].short || id) + ' 보고 동선', legs:legs.slice(Math.max(0, j - 1), j + 1) };
+        if (legs[j][1] === id) return { t:'요청 → ' + (STAFF[id].short || id) + ' 보고 동선', legs:legs.slice(Math.max(0, j - 1), j + 1) };
       }
     }
     var p = posOf(id), from = null, f = F[p.f];
@@ -9313,7 +9360,7 @@ function boot(){
       var clean = [];
       (legs || []).forEach(function(l){ if (l && l.length === 2 && STAFF[l[0]] && STAFF[l[1]] && l[0] !== l[1]) clean.push([l[0], l[1]]); });
       if (!clean.length) return null;
-      return runChain({ t: title || '지시 인수인계', legs: clean });
+      return runChain({ t: title || '업무 인수인계', legs: clean });
     },
     state: S, geo: towerGeo,
     dump: function(layout, elev){
@@ -9439,7 +9486,7 @@ function boot(){
         .then(function(r){ return r.text().then(function(tx){ var d = null; try { d = JSON.parse(tx); } catch(e){} return { code:r.status, d:d }; }); })
         .then(function(res){
           var d = res.d;
-          if (res.code === 404) throw new Error('사옥 서버가 재시작되어 진행 상태를 잃었습니다 — 다시 지시해 주세요');
+          if (res.code === 404) throw new Error('사옥 서버가 재시작되어 진행 상태를 잃었습니다 — 다시 보내 주세요');
           if (!d || !d.ok) throw new Error((d && (d.detail || d.error)) || ('HTTP ' + res.code + ' · 잠시 혼잡'));
           errs = 0;
           if (ORD.cur !== job) return;
@@ -9481,7 +9528,7 @@ function boot(){
           if (ORD.cur !== job) return;
           errs++;
           var msg = (e && e.message) || '';
-          if (/재시작|다시 지시/.test(msg) || errs >= ORD_ERR_MAX){
+          if (/재시작|다시 보내/.test(msg) || errs >= ORD_ERR_MAX){
             job.status = 'error'; job.error = msg || '상태 확인 실패'; window.__ORD_BUSY = false;
             try { chatRender(); } catch(x){}
             return;
@@ -9507,7 +9554,7 @@ function boot(){
       if (!legs.length) return;
       /* 다른 층 뷰에 있어도 인수인계 동선이 보이게 전체 사옥 뷰로 전환한다 */
       if (state.view !== 'all'){ try { goAll(false); } catch(e){} }
-      var ttl = '⚡ 지시 인수인계 — ' + ((job.route || []).join(' → ') || '실행') + ' → 최종 보고';
+      var ttl = '⚡ 업무 인수인계 — ' + ((job.route || []).join(' → ') || '실행') + ' → 최종 보고';
       setTimeout(function(){ try { window.__EV3.runLegs(legs, ttl); } catch(e){} }, 180);
     } catch(e){}
   }
@@ -9530,7 +9577,7 @@ function boot(){
     var h = '<div class="ordcard" data-ord="1" role="status" aria-live="polite">'
       + '<h5>⚡ 자동 인수인계·실행' + badge
       + (st !== 'running' ? '<button type="button" class="ord-x" data-ordx="1" aria-label="결과 카드 닫기">✕</button>' : '') + '</h5>'
-      + '<p class="ord-q">지시 · ' + esc(job.text || '') + '</p>' + stepsH;
+      + '<p class="ord-q">내용 · ' + esc(job.text || '') + '</p>' + stepsH;
     var steps = job.steps || [];
     if (st === 'running'){
       if (steps.length){
@@ -9543,7 +9590,7 @@ function boot(){
       h += '<ul class="ordlog">' + (steps.length ? steps.slice(-5).map(function(s){
         return '<li><span class="tg">' + esc(ordTag(s)) + '</span><span class="tx">' + esc(s.summary || '') + '</span></li>';
       }).join('') : '') + '</ul>'
-        + '<p class="ord-note">⚠ ' + esc(job.error || '실행하지 못했습니다') + ' — 잠시 뒤 다시 지시해 주세요.</p>';
+        + '<p class="ord-note">⚠ ' + esc(job.error || '실행하지 못했습니다') + ' — 잠시 뒤 다시 보내 주세요.</p>';
     } else {
       h += '<div class="ordfinal"><b>📋 최종 보고</b><div class="fx">' + esc(job.final_report || '') + '</div></div>';
       var ex = steps.filter(function(s){ return s && s.stage === 'execute'; });
@@ -9589,7 +9636,7 @@ function boot(){
     var b = $('cpExec');
     if (b) b.addEventListener('click', function(){
       ORD.on = !ORD.on; lsSet('of_exec_on', ORD.on ? '1' : '0'); paintToggle();
-      try { toast(ORD.on ? '⚡ 자동 실행 ON — 지시하면 팀 배정 → 인수인계 → 실행 → 보고까지 이어집니다' : '자동 실행 OFF — 일반 대화만 합니다'); } catch(e){}
+      try { toast(ORD.on ? '⚡ 자동 실행 ON — 대화하면 팀 배정 → 인수인계 → 실행 → 보고까지 이어집니다' : '자동 실행 OFF — 일반 대화만 합니다'); } catch(e){}
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
@@ -10534,6 +10581,7 @@ body{
         cp.classList.remove('v3-float', 'v3-full');
       }
       try { document.body.classList.toggle('v3-wide', w > 560); } catch (e) {}
+      try { fitHead(); } catch (e) {}
       SIZE.save(w, h, preset);
       SIZE.mark(preset);
       try { if (V3 && typeof V3.reclampWin === 'function') V3.reclampWin(cp, 'of_chat_pos'); } catch (e) {}
@@ -10562,11 +10610,11 @@ body{
       /* 핸들 추가 */
       if (!cp.querySelector('.v3-rz-e')) {
         var e = document.createElement('div');
-        e.className = 'v3-rz v3-rz-e'; e.id = 'v3RzE'; e.setAttribute('aria-label', '명령창 폭 조절');
+        e.className = 'v3-rz v3-rz-e'; e.id = 'v3RzE'; e.setAttribute('aria-label', '대화창 폭 조절');
         cp.appendChild(e);
         var se = document.createElement('div');
         se.className = 'v3-rz v3-rz-se'; se.id = 'v3RzSE';
-        se.setAttribute('aria-label', '명령창 크기 조절');
+        se.setAttribute('aria-label', '대화창 크기 조절');
         cp.appendChild(se);
       }
       var saved = SIZE.get();
@@ -10621,9 +10669,24 @@ body{
       window.addEventListener('resize', function () {
         var s = SIZE.get();
         if (s) SIZE.apply(s.w, s.h, s.preset);
+        try { fitHead(); } catch (e) {}
       });
     }
   };
+
+  /* ──────────────────────────────────────────────────────────
+     제목줄이 좁은 창에서 두 줄로 깨지지 않게 — 폭이 560px 미만이면
+     부제(받는 사람)를 감추고 프리셋 버튼을 좁게 그린다.
+     ────────────────────────────────────────────────────────── */
+  function fitHead() {
+    try {
+      var cp = $('chatp');
+      if (!cp) return;
+      var w = cp.getBoundingClientRect().width;
+      cp.classList.toggle('v3-tight', w > 0 && w < 560);
+    } catch (e) {}
+  }
+  window.__V3TIGHT = fitHead;
 
   /* ──────────────────────────────────────────────────────────
      ④ 총괄 AI (피클 대역) — 데이터센터 무료 풀 1순위
@@ -10641,7 +10704,7 @@ body{
         b.setAttribute('aria-pressed', CMD.on ? 'true' : 'false');
         b.textContent = CMD.on ? '🧠 총괄 AI ON' : '🧠 총괄 AI OFF';
         b.title = CMD.on
-          ? '피클 한도 없이 데이터센터 무료 엔진으로 답합니다 · 명령창 안에서 시안까지'
+          ? '피클 한도 없이 데이터센터 무료 엔진으로 답합니다 · 대화창 안에서 시안까지'
           : '끄면 예전 방식(⚡ 자동 실행 → 팀 인수인계)으로 보냅니다';
       }
       var legacy = $('cpExec');
@@ -10778,7 +10841,7 @@ body{
         order.addEventListener('click', function () {
           var input = $('cpInput');
           var text = input ? String(input.value || '').trim() : '';
-          if (!text) { toast('먼저 지시할 내용을 적어 주세요'); if (input) input.focus(); return; }
+          if (!text) { toast('먼저 하실 말을 적어 주세요'); if (input) input.focus(); return; }
           if (typeof window.__ORD_TRY !== 'function') { toast('자동 실행 모듈을 찾지 못했습니다'); return; }
           var ok = window.__ORD_TRY(text, V3.chatTarget ? V3.chatTarget() : 'pickle');
           if (ok && input) { input.value = ''; }
@@ -10901,13 +10964,18 @@ body{
     try { KEY.get(); } catch (e) {}
     NET.paint();
     try { SIZE.init(); } catch (e) {}
+    try { fitHead(); } catch (e) {}
     try { CMD.init(); } catch (e) {}
     try { PREVIEW.init(); } catch (e) {}
     try { FEAT.init(); } catch (e) {}
     var conn = $('v3Conn');
     if (conn && !conn.dataset.bound) {
       conn.dataset.bound = '1';
-      conn.addEventListener('click', function () { NET.warm({ tries: 3, force: true }); toast('사옥 서버 연결을 다시 확인합니다'); });
+      conn.addEventListener('click', function () {
+        /* 상단 바를 끌어 옮긴 직후의 클릭은 연결 확인으로 치지 않는다 */
+        if (Date.now() - (window.__CHAT_DRAG_AT || 0) < 500) return;
+        NET.warm({ tries: 3, force: true }); toast('사옥 서버 연결을 다시 확인합니다');
+      });
     }
     /* 화면을 열면 곧바로 깨우고, 50초마다 가볍게 유지 */
     setTimeout(function () { NET.warm({ tries: 3 }); }, 400);
