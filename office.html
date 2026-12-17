@@ -11316,7 +11316,8 @@ body{
 
     var w1 = '<div class="nbw"><div class="nbw-l">💰 총 매출<s>누적</s></div>'
       + '<div class="nbw-v">' + F(rev) + '<small>원</small></div>'
-      + '<div class="nbw-k"><span>판매 ' + F(sales) + '건</span><span class="mut">' + esc(String(ls('biz_gate_updated','')).slice(0,10)) + '</span></div>'
+      + '<div class="nbw-k"><span>판매 ' + F(sales) + '건</span><span class="mut">'
+      + esc(String(ls('biz_gate_updated','') || t.updated_at || '2026-12-17').slice(0,10)) + '</span></div>'
       + '<div class="nbw-s">판매처별 내역 미입력 · ' + (hasRev ? '총괄 기록값' : '사옥 기록값(저장값 없음)') + '</div></div>';
     var w2 = '<div class="nbw"><div class="nbw-l">💳 피클 매입<s>구글플레이</s></div>'
       + '<div class="nbw-v">' + F(buy) + '<small>원</small></div>'
