@@ -1433,6 +1433,40 @@ body.chatdrag, body.chatdrag *{ user-select:none !important; -webkit-user-select
   background:#191C22; border:1.5px dashed rgba(148,163,184,0.03); border-radius:9px; padding:5px; }
 /* 앱(폰) 화면에서도 '피클에게 직접 전달'은 남긴다 — 릴레이에 못 붙는 폰의 실제 전달 경로 */
 html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
+/* ===== ORDER_PIPE_V1 (2026-12-17 #44501) — 지시 자동 인수인계·실행 카드 ===== */
+.chatp-f .cp-exec{ flex:0 0 auto; height:32px; padding:0 9px; border-radius:9px; border:1.5px solid rgba(217,190,124,0.45); background:#101826; color:#E8E2D2; font-size:calc(11.4px*var(--s)); font-weight:800; white-space:nowrap; cursor:pointer; }
+.chatp-f .cp-exec.on{ color:#FDF3D2; border-color:#D9BE7C; background:rgba(217,190,124,0.24); }
+.chatp-f .cp-exec:active{ transform:translateY(1px); }
+.ordcard{ margin:8px 0 2px; padding:12px 13px 11px; border-radius:13px; background:#0E1726; border:1.5px solid rgba(217,190,124,0.55); color:#F5F1E8; box-shadow:0 10px 24px -14px rgba(2,6,23,0.75); }
+.ordcard h5{ display:flex; align-items:center; gap:7px; margin:0 0 6px; font-size:calc(13.2px*var(--s)); font-weight:800; color:#F5F1E8; letter-spacing:-.01em; }
+.ordcard h5 .ord-st{ margin-left:auto; font-size:calc(10.6px*var(--s)); font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(217,190,124,0.18); color:#F1DCA7; border:1px solid rgba(217,190,124,0.55); white-space:nowrap; }
+.ordcard h5 .ord-st.done{ background:rgba(52,211,153,0.16); color:#A7F3D0; border-color:rgba(52,211,153,0.55); }
+.ordcard h5 .ord-st.err{ background:rgba(248,113,113,0.18); color:#FECACA; border-color:rgba(248,113,113,0.55); }
+.ordcard h5 .ord-x{ width:24px; height:24px; border-radius:7px; border:1px solid rgba(245,241,232,0.22); background:rgba(245,241,232,0.06); color:#F5F1E8; font-size:12px; line-height:1; cursor:pointer; }
+.ordcard .ord-q{ margin:0 0 8px; font-size:calc(12.2px*var(--s)); line-height:1.45; color:#E8E2D2; word-break:break-word; }
+.ordsteps{ display:flex; gap:5px; list-style:none; margin:0 0 8px; padding:0; }
+.ordsteps li{ flex:1; min-width:0; text-align:center; font-size:calc(10.2px*var(--s)); font-weight:800; padding:6px 2px; border-radius:8px; background:rgba(245,241,232,0.06); border:1px solid rgba(245,241,232,0.16); color:#B9B2A0; white-space:nowrap; }
+.ordsteps li.on{ background:rgba(217,190,124,0.22); color:#FDF3D2; border-color:#D9BE7C; }
+.ordsteps li.ok{ background:rgba(52,211,153,0.14); color:#A7F3D0; border-color:rgba(52,211,153,0.5); }
+.ordlog{ list-style:none; margin:0 0 6px; padding:0; display:flex; flex-direction:column; gap:4px; }
+.ordlog li{ display:flex; gap:6px; font-size:calc(11.6px*var(--s)); line-height:1.45; color:#F5F1E8; }
+.ordlog .tg{ flex:0 0 auto; min-width:52px; font-weight:800; color:#F1DCA7; }
+.ordlog .tx{ min-width:0; word-break:break-word; }
+.ordfinal{ margin-top:8px; padding:10px 11px; border-radius:10px; background:#0A121F; border:1px solid rgba(217,190,124,0.4); }
+.ordfinal b{ display:block; font-size:calc(12.2px*var(--s)); margin-bottom:5px; color:#F1DCA7; }
+.ordfinal .fx{ white-space:pre-wrap; word-break:break-word; font-size:calc(12.4px*var(--s)); line-height:1.62; color:#F5F1E8; }
+.ordart{ margin-top:8px; border-top:1px solid rgba(245,241,232,0.16); padding-top:7px; }
+.ordart summary{ cursor:pointer; font-size:calc(11.8px*var(--s)); font-weight:800; color:#F1DCA7; }
+.ordart pre{ white-space:pre-wrap; word-break:break-word; margin:6px 0 0; font:inherit; font-size:calc(11.8px*var(--s)); line-height:1.58; color:#F5F1E8; }
+.ordmeta{ display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+.ordmeta span{ font-size:calc(10.4px*var(--s)); padding:2px 7px; border-radius:999px; background:rgba(245,241,232,0.08); border:1px solid rgba(245,241,232,0.2); color:#E8E2D2; }
+.ordcard .ord-note{ margin:6px 0 0; font-size:calc(10.8px*var(--s)); line-height:1.45; color:#C9C1AE; }
+/* ===== /ORDER_PIPE_V1 ===== */
+/* ORDER_PIPE_V1 (#44501): PC에서 지시 대화창이 열려 본문 폭이 줄어도 전체 사옥 타워가 짜부라지지 않게 — 데이터센터 사이드바를 접고 타워를 한 칸 전체로 */
+@media (min-width:900px){
+  body.chatopen .bgrid{ grid-template-columns:minmax(0,1fr) !important; }
+  body.chatopen #dcSide{ display:none !important; }
+}
 
 .rline{ display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; margin-left:4px; }
 .rline b{ font-size:calc(11px*var(--s)); font-weight:800; color:#F3F5F6; background:#16181D; border:1.5px solid rgba(148,163,184,0.03);
@@ -2350,6 +2384,7 @@ body.kb .kmodal{ align-items:flex-start; padding:8px; }
   <footer class="chatp-f">
     <div class="cp-row">
       <select id="cpTo" aria-label="지시 받을 직원"></select>
+      <button id="cpExec" class="cp-exec on" type="button" aria-pressed="true" title="켜면 업무 지시가 자동으로 팀 배정 → 인수인계 → 실행 → 최종 보고까지 이어집니다 (끄면 일반 대화만)">⚡ 자동 실행 ON</button>
       <span class="cp-hint">Enter 전송</span>
     </div>
     <div class="cp-in">
@@ -5626,6 +5661,15 @@ function sendCmd(text, agentId, srcEl){
   feedClearPend(id);
   feedPush(id, { who:'me', text:text, at:nowHM() });
   state._dirty = 1;
+  /* ORDER_PIPE_V1 (#44501) — 실행 모드면 업무 지시를 자동 인수인계·실행 파이프라인으로 보낸다 */
+  if (window.__ORD_TRY && window.__ORD_TRY(text, id)) {
+    if (input){ input.value = ''; try { growTa(input); } catch(e){} }
+    renderDock();
+    if (typeof chatRender === 'function') chatRender();
+    try { monFeedPaint(id); } catch(e){}
+    if (input && input.focus){ try { input.focus(); } catch(e){} }
+    return;
+  }
   if (IN_APP) {
     var sent = false;
     try { parent.postMessage({ type:'office:command', agent: RELAY[id] || 'pickle', localId:id, text:text }, '*'); sent = true; } catch(e){ sent = false; }
@@ -5777,6 +5821,8 @@ function goingDown(id){ /* 자리 표시 */ }
 })();
 /* AUTOPATCH_V1_JS_END */
 function relayKey(){ return lsGet('ai_relay_key', ''); }
+/* ORDER_PIPE_V1 (#44501): 폰 미니앱(사옥 백엔드 app.py 프록시)에서는 api/relay 로, PC 깃허브 페이지·파일에서는 직접 릴레이로 */
+function relayProxy(){ try { if (EMBED) return 'api/relay'; return /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:' ? '' : 'api/relay'; } catch(e){ return ''; } }
 function chatTarget(){ return STAFF[state.chatTo] ? state.chatTo : 'pickle'; }
 function fillChatTo(){
   var sel = $('cpTo'); if (!sel) return;
@@ -5899,7 +5945,7 @@ function chatRender(){
   var head = '<div class="engrow" style="margin:0 0 8px"><span class="badge">' + esc(s.name) + '</span>'
     + '<b style="font-size:calc(12.6px*var(--s))">' + esc(s.title) + '</b>' + tokChip(id) + '</div>'
     + '<p class="engnote" style="margin:0 0 8px">담당 · ' + esc(s.duty) + '</p>';
-  feedEl.innerHTML = head + feedHTML(id);
+  feedEl.innerHTML = head + feedHTML(id) + (typeof window.__ORD_HTML === 'function' ? window.__ORD_HTML(id) : '');
   feedEl.scrollTop = feedEl.scrollHeight;
   var sub = $('cpSub'); if (sub) sub.textContent = s.short + '(' + (s.tag || '') + ')에게';
   var sel = $('cpTo'); if (sel && sel.value !== id) sel.value = id;
@@ -7486,6 +7532,7 @@ function boot(){
     feed:[],
     chainIdx:0,
     runToken:0,
+    chainBusy:false, ambientBusy:false, patrolIdx:-1, patrolTimer:null,
     ambient:null,
     model:null,
     gains:{},
@@ -7947,6 +7994,8 @@ function boot(){
   }
   function runChain(chain){
     var tok = ++S.runToken;
+    S.chainBusy = true;
+    S.ambientBusy = false;
     clearStage();
     S.live.chain = chain.t;
     var i = 0;
@@ -8077,9 +8126,11 @@ function boot(){
   }
   function finish(tok){
     if (tok !== S.runToken) return;
+    S.chainBusy = false;
     S.live.chain = '';
     clearStage();
     paintBoard();
+    try { schedulePatrol(); } catch(e){}
   }
 
   /* ── 8. 현황판 ───────────────────────────────────────────────── */
@@ -8336,6 +8387,7 @@ function boot(){
     if (S.ambient) clearInterval(S.ambient);
     S.ambient = setInterval(function(){
       if (!state.motion || document.hidden || state.view !== 'all') return;
+      if (S.chainBusy || S.ambientBusy) return;
       if (!$('evT')) return;
       var idle = CORES.filter(function(c){ return !(S.cars[c.k] && S.cars[c.k].busy); });
       if (!idle.length) return;
@@ -8348,6 +8400,55 @@ function boot(){
         setTimeout(function(){ doors(c, false); }, 900);
       });
     }, 5200);
+  }
+  /* ── 7-2. 평시 순찰(#44529 "직원들이 안 움직이네") — 모션 ON 이면 4~7초마다 직원이 실제로 일어나
+     같은 층을 오가거나 엘리베이터(L-1/C-2/R-3)를 타고 다른 층에 보고·인계한 뒤 복귀한다.
+     지시 대화창에서 진짜 지시가 들어오면 runChain 이 토큰을 올려 이 순찰은 즉시 양보한다. */
+  var PATROLS = [
+    ['secretary','deputy'], ['briefing','deputy'], ['planning','pickle'], ['kpi','pickle'],
+    ['growth','pickle'], ['season','planning'], ['idea','gemini'], ['gemini','pickle'],
+    ['muse','viral'], ['shorts','youtube'], ['blog','copy'], ['community','viral'], ['shorts','viral'],
+    ['excel','notion'], ['claude','review'], ['ebook','claude'], ['kmong','claude'], ['excel','claude'],
+    ['emoticon','goods'], ['littly','emoticon'], ['motion','emoticon'], ['goods','littly'],
+    ['hunter','radar'], ['tax','quant'], ['legal','tax'], ['trenddev','radar'], ['funnel','tax'],
+    ['cs','human'], ['security','qa-ops'], ['deliver','cs'],
+    ['tax','briefing'], ['viral','pickle'], ['shorts','pickle'], ['blog','claude'], ['copy','claude'],
+    ['youtube','pickle'], ['muse','pickle'], ['emoticon','pickle'], ['goods','pickle'], ['littly','pickle'],
+    ['excel','pickle'], ['claude','pickle'], ['kmong','emoticon'], ['ebook','emoticon'],
+    ['tax','pickle'], ['hunter','pickle'], ['legal','pickle'], ['qa-ops','pickle'], ['human','pickle'],
+    ['cs','pickle'], ['security','pickle'], ['deputy','pickle'], ['briefing','pickle'],
+    ['pickle','deputy'], ['pickle','ceo'], ['deputy','ceo'], ['funnel','growth'], ['trenddev','hunter'],
+    ['ceo','bang'], ['ceo','grace'], ['bang','grace'], ['briefing','ceo'], ['tax','ceo'], ['viral','ceo'], ['claude','ceo']
+  ].filter(function(p){ return STAFF[p[0]] && STAFF[p[1]]; });
+  function patrolList(){
+    if (state.view === 'floor' && state.floor){
+      var here = PATROLS.filter(function(p){ return STAFF[p[0]].floor === state.floor || STAFF[p[1]].floor === state.floor; });
+      if (here.length) return here;
+    }
+    return PATROLS;
+  }
+  function schedulePatrol(){
+    if (S.patrolTimer) clearTimeout(S.patrolTimer);
+    S.patrolTimer = setTimeout(patrolTick, 4000 + Math.random() * 3000);
+  }
+  function patrolTick(){
+    S.patrolTimer = null;
+    try {
+      if (state.motion && !document.hidden && !S.chainBusy && !S.ambientBusy){
+        var list = patrolList();
+        if (list.length && (state.view === 'all' ? !!$('evT') : true)){
+          var idx = Math.floor(Math.random() * list.length);
+          if (list.length > 1 && idx === S.patrolIdx) idx = (idx + 1) % list.length;
+          S.patrolIdx = idx;
+          var leg = list[idx];
+          S.ambientBusy = true;
+          var tok = S.runToken;
+          legMove(leg[0], leg[1], tok).then(function(){ S.ambientBusy = false; schedulePatrol(); });
+          return;
+        }
+      }
+    } catch(e){ S.ambientBusy = false; }
+    schedulePatrol();
   }
   function hookPaint(){
     var pt = paintTower, pr = paintRoom, ft = fitTower;
@@ -8437,11 +8538,18 @@ function boot(){
     try { mountMini(); } catch(e){}
     try { if (state.view === 'all') renderElevTower(); else renderElevRoom(); } catch(e){}
     try { ambient(); } catch(e){}
+    try { schedulePatrol(); } catch(e){}
   }, 80);
 
   window.__EV3 = {
     sim: sim, applyLayout: applyLayout, moveList: moveList,
     run: function(i){ runChain(CHAINS[(i || 0) % CHAINS.length]); },
+    runLegs: function(legs, title){
+      var clean = [];
+      (legs || []).forEach(function(l){ if (l && l.length === 2 && STAFF[l[0]] && STAFF[l[1]] && l[0] !== l[1]) clean.push([l[0], l[1]]); });
+      if (!clean.length) return null;
+      return runChain({ t: title || '지시 인수인계', legs: clean });
+    },
     state: S, geo: towerGeo,
     dump: function(layout, elev){
       var out = [];
@@ -8458,6 +8566,277 @@ function boot(){
 })();
 
 /* ===== EV3-JS-END ===== */
+
+/* ══════════════════════════════════════════════════════════════════
+   ORDER_PIPE_V1 (#44501 · 2026-12-17)
+   지시 대화창의 한 줄 지시 → 자동 ① 접수 → ② 팀 2~3개 인수인계 → ③ 데이터센터 실행 → ④ 최종 보고
+   · 실행 모드(⚡ 자동 실행, 기본 ON)면 업무 지시를 자동 판별해 /api/orders/execute 로 보낸다
+   · 진행 단계·결과 카드는 어두운 배경(#0E1726) · 밝은 글씨(#F5F1E8) 카드로 대화창 피드에 붙는다
+   · 결과가 오면 배정된 직원이 엘리베이터(L-1/C-2/R-3)를 타고 인수인계·보고하는 동선을 즉시 재생
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var ORD = {
+    on: lsGet('of_exec_on', '1') !== '0',
+    seq: 0,
+    cur: null,
+    last: null
+  };
+  try { var _ol = JSON.parse(lsGet('of_ord_last', '') || 'null'); if (_ol && _ol.steps) ORD.last = _ol; } catch(e){}
+  window.__ORD_BUSY = false;
+
+  function oProxy(){ try { return relayProxy(); } catch(e){ return ''; } }
+  function ordBase(suffix){
+    var p = oProxy();
+    if (p) return p + '/orders' + (suffix || '');
+    return QUOTA.relay + '/api/orders' + (suffix || '');
+  }
+  function ordHeaders(k){
+    return oProxy() ? { 'Content-Type':'application/json', 'X-Relay-Key':k } : { 'Content-Type':'application/json', 'X-API-Key':k };
+  }
+  function ordOp(){ return state.op === 'bang' ? 'bang' : state.op === 'grace' ? 'grace' : 'ceo'; }
+  function ordStageIdx(p){
+    var s = p && p.stage;
+    if (s === 'done') return 4;
+    if (s === 'handoff') return 1;
+    if (s === 'execute') return 2;
+    if (s === 'report') return 3;
+    return 0;
+  }
+  /* 업무 지시냐 잡담이냐 — 실행 모드가 켜져 있을 때만 이 판별로 파이프라인에 태운다 */
+  var ORD_CHAT = /^(안녕+|하이|ㅎㅇ|헬로|뭐해|뭐하|고마|감사|ㅋㅋ|ㅎㅎ|ㅇㅋ|오케이|응|네|예|잘자|굿밤|좋은 ?아침|어때|누구|너 누구|뭐야\??|왜\??|그래|알겠|확인|반가|수고)/;
+  var ORD_VERB = /(해\s?줘|해\s?라|하자| 만들|만들| 써|써\s?줘|작성|정리|올려|올리|기획|분석|조사|찾아|뽑아|검토|검수|보내|예약|발행|게시|수정|바꿔|추가|삭제|확인해|챙겨|배분|실행|진행|준비|계획|세워|짜\s?줘|작업|리서치|벤치마크|카피|디자인|편집|업로드|등록|계산|정산|검사|점검|세팅|셋업|잡아|붙여|달아|공유|보고|리뷰|요약|번역|다듬|추천|비교|테스트|수정해|개선|최신화|모아|묶어|차려|열어)/;
+  function looksLikeOrder(text){
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (t.length < 6) return false;
+    if (ORD_CHAT.test(t) && t.length < 24) return false;
+    if (ORD_VERB.test(t)) return true;
+    return t.length >= 30 && /(해|하|만들|정리|기획|분석|올려|써)/.test(t);
+  }
+
+  /* 릴레이 직원 id → 사옥 화면 직원 id (RELAY 역맵). 'ceo'는 지시자 자리 */
+  var ORD_REV = null;
+  function ordLocal(rid){
+    if (!rid) return null;
+    if (rid === 'ceo' || rid === 'bang' || rid === 'grace') return STAFF[rid] ? rid : null;
+    if (!ORD_REV){
+      ORD_REV = {};
+      Object.keys(RELAY).forEach(function(k){ if (k === 'ceo') return; if (!ORD_REV[RELAY[k]]) ORD_REV[RELAY[k]] = k; });
+    }
+    if (ORD_REV[rid]) return ORD_REV[rid];
+    return STAFF[rid] ? rid : null;
+  }
+  function ordName(rid){
+    var lk = ordLocal(rid);
+    if (lk && STAFF[lk]) return STAFF[lk].short || STAFF[lk].name || rid;
+    return rid === 'ceo' ? '대표님' : String(rid || '');
+  }
+
+  function startOrder(text, localId){
+    var k = relayKey();
+    if (!k) return false;
+    var job = {
+      jobId: '', localId: localId || chatTarget(), text: String(text).slice(0, 2000), at: nowHM(),
+      status: 'running', progress: { stage:'intake', done:0, total:4, label:'① 접수 중…' },
+      steps: [], final_report: '', result: null, error: ''
+    };
+    ORD.cur = job; window.__ORD_BUSY = true;
+    var payload = { message: job.text, operator: ordOp(), 'async': true };
+    if (oProxy()) payload.relay_key = k;
+    fetch(ordBase('/execute'), { method:'POST', headers: ordHeaders(k), cache:'no-store', body: JSON.stringify(payload) })
+      .then(function(r){ return r.text().then(function(tx){ var d = null; try { d = JSON.parse(tx); } catch(e){} return { code:r.status, d:d }; }); })
+      .then(function(res){
+        var d = res.d;
+        if (!d || !d.ok || !d.job_id) throw new Error((d && (d.detail || d.message || d.error)) || ('HTTP ' + res.code + ' · 사옥 서버가 잠시 혼잡합니다'));
+        job.jobId = d.job_id;
+        ordPoll(job);
+      })
+      .catch(function(e){
+        if (ORD.cur === job){ job.status = 'error'; job.error = (e && e.message) || '요청 실패'; }
+        window.__ORD_BUSY = false;
+        try { chatRender(); } catch(x){}
+      });
+    try { chatRender(); } catch(e){}
+    return true;
+  }
+
+  var ORD_POLL_MS = 1200, ORD_POLL_MAX = 260, ORD_ERR_MAX = 30;
+  function ordPoll(job){
+    var k = relayKey(); if (!k) return;
+    var n = 0, errs = 0;
+    var tick = function(){
+      if (ORD.cur !== job) return;                 /* 새 지시가 시작되면 이전 폴링은 멈춘다 */
+      if (n++ > ORD_POLL_MAX){
+        job.status = 'error'; job.error = '응답이 늦습니다(5분 초과)'; window.__ORD_BUSY = false;
+        try { chatRender(); } catch(e){} return;
+      }
+      fetch(ordBase('/status?job_id=' + encodeURIComponent(job.jobId)), { headers: ordHeaders(k), cache:'no-store' })
+        .then(function(r){ return r.text().then(function(tx){ var d = null; try { d = JSON.parse(tx); } catch(e){} return { code:r.status, d:d }; }); })
+        .then(function(res){
+          var d = res.d;
+          if (res.code === 404) throw new Error('사옥 서버가 재시작되어 진행 상태를 잃었습니다 — 다시 지시해 주세요');
+          if (!d || !d.ok) throw new Error((d && (d.detail || d.error)) || ('HTTP ' + res.code + ' · 잠시 혼잡'));
+          errs = 0;
+          if (ORD.cur !== job) return;
+          if (d.progress) job.progress = d.progress;
+          if (d.steps) job.steps = d.steps;
+          if (d.status === 'running'){
+            job.progress = d.progress || job.progress;
+            try { chatRender(); } catch(e){}
+            setTimeout(tick, ORD_POLL_MS);
+            return;
+          }
+          if (d.status === 'done' && d.result && d.result.ok){
+            var res2 = d.result;
+            job.status = 'done';
+            job.result = res2;
+            job.steps = res2.steps || job.steps;
+            job.final_report = res2.final_report || '';
+            job.engine = res2.engine || '';
+            job.route = res2.route || [];
+            job.degraded = !!res2.degraded;
+            job.elapsed_ms = res2.elapsed_ms;
+            job.progress = { stage:'done', done:1, total:1, label:'보고 완료' };
+            window.__ORD_BUSY = false;
+            ORD.last = job;
+            try {
+              lsSet('of_ord_last', JSON.stringify({ localId:job.localId, text:job.text, at:job.at, status:'done', steps:job.steps,
+                final_report:job.final_report, engine:job.engine, route:job.route, degraded:job.degraded, elapsed_ms:job.elapsed_ms }));
+            } catch(e){}
+            try { chatRender(); } catch(e){}
+            ordPlay(job);
+            return;
+          }
+          job.status = 'error';
+          job.error = d.error || (d.result && (d.result.detail || d.result.error)) || '실행 실패';
+          window.__ORD_BUSY = false;
+          try { chatRender(); } catch(e){}
+        })
+        .catch(function(e){
+          if (ORD.cur !== job) return;
+          errs++;
+          var msg = (e && e.message) || '';
+          if (/재시작|다시 지시/.test(msg) || errs >= ORD_ERR_MAX){
+            job.status = 'error'; job.error = msg || '상태 확인 실패'; window.__ORD_BUSY = false;
+            try { chatRender(); } catch(x){}
+            return;
+          }
+          /* 일시적 502·게이트웨이·네트워크 오류 — 서버 작업은 계속 돌고 있으니 더 기다려 본다 */
+          setTimeout(tick, ORD_POLL_MS * 2);
+        });
+    };
+    setTimeout(tick, 700);
+  }
+
+  /* 결과 도착 → 배정된 직원의 실제 인수인계·보고 동선을 즉시 재생(평시 순찰보다 우선) */
+  function ordPlay(job){
+    try {
+      if (!window.__EV3 || typeof window.__EV3.runLegs !== 'function') return;
+      var steps = (job.steps || []);
+      var legs = [];
+      steps.forEach(function(s){
+        if (!s || (s.stage !== 'handoff' && s.stage !== 'report')) return;
+        var a = ordLocal(s.from), b = ordLocal(s.to);
+        if (a && b && a !== b) legs.push([a, b]);
+      });
+      if (!legs.length) return;
+      /* 다른 층 뷰에 있어도 인수인계 동선이 보이게 전체 사옥 뷰로 전환한다 */
+      if (state.view !== 'all'){ try { goAll(false); } catch(e){} }
+      var ttl = '⚡ 지시 인수인계 — ' + ((job.route || []).join(' → ') || '실행') + ' → 최종 보고';
+      setTimeout(function(){ try { window.__EV3.runLegs(legs, ttl); } catch(e){} }, 180);
+    } catch(e){}
+  }
+
+  function ordTag(s){
+    return s.stage === 'intake' ? '접수' : s.stage === 'handoff' ? '인수인계' : s.stage === 'execute' ? '실행' : s.stage === 'report' ? '보고' : (s.stage || '');
+  }
+  function ordCard(job){
+    var st = job.status || 'running';
+    var p = job.progress || {};
+    var idx = st === 'done' ? 4 : ordStageIdx(p);
+    var names = ['접수','인수인계','실행 중','보고 완료'];
+    var stepsH = '<ol class="ordsteps">' + names.map(function(nm, i){
+      var cls = st === 'done' ? 'ok' : (i < idx ? 'ok' : i === idx ? 'on' : '');
+      return '<li class="' + cls + '">' + (i + 1) + '. ' + esc(nm) + '</li>';
+    }).join('') + '</ol>';
+    var badge = st === 'done' ? '<span class="ord-st done">✓ 보고 완료</span>'
+      : st === 'error' ? '<span class="ord-st err">실패</span>'
+      : '<span class="ord-st">' + esc(p.label || '진행 중…') + '</span>';
+    var h = '<div class="ordcard" data-ord="1" role="status" aria-live="polite">'
+      + '<h5>⚡ 자동 인수인계·실행' + badge
+      + (st !== 'running' ? '<button type="button" class="ord-x" data-ordx="1" aria-label="결과 카드 닫기">✕</button>' : '') + '</h5>'
+      + '<p class="ord-q">지시 · ' + esc(job.text || '') + '</p>' + stepsH;
+    var steps = job.steps || [];
+    if (st === 'running'){
+      if (steps.length){
+        h += '<ul class="ordlog">' + steps.slice(-6).map(function(s){
+          return '<li><span class="tg">' + esc(ordTag(s)) + '</span><span class="tx">' + esc(s.summary || '') + '</span></li>';
+        }).join('') + '</ul>';
+      }
+      h += '<p class="ord-note">① 접수 → ② 인수인계 → ③ 실행 → ④ 최종 보고 — 사옥 AI 데이터센터 무료 엔진이 처리합니다.</p>';
+    } else if (st === 'error'){
+      h += '<ul class="ordlog">' + (steps.length ? steps.slice(-5).map(function(s){
+        return '<li><span class="tg">' + esc(ordTag(s)) + '</span><span class="tx">' + esc(s.summary || '') + '</span></li>';
+      }).join('') : '') + '</ul>'
+        + '<p class="ord-note">⚠ ' + esc(job.error || '실행하지 못했습니다') + ' — 잠시 뒤 다시 지시해 주세요.</p>';
+    } else {
+      h += '<div class="ordfinal"><b>📋 최종 보고</b><div class="fx">' + esc(job.final_report || '') + '</div></div>';
+      var ex = steps.filter(function(s){ return s && s.stage === 'execute'; });
+      if (ex.length){
+        h += '<details class="ordart" open><summary>팀별 실행 결과 ' + ex.length + '건</summary>';
+        ex.forEach(function(s){
+          h += '<pre>▸ ' + esc(s.team || '') + ' · ' + esc(ordName(s.to)) + '\n' + esc(s.artifact || '') + '</pre>';
+        });
+        h += '</details>';
+      }
+      var meta = [];
+      (job.route || []).forEach(function(t){ meta.push('<span>🏷 ' + esc(t) + '</span>'); });
+      if (job.engine) meta.push('<span>🧠 ' + esc(job.engine) + '</span>');
+      if (job.elapsed_ms != null) meta.push('<span>⏱ ' + (Math.round(job.elapsed_ms / 100) / 10) + '초</span>');
+      meta.push('<span>🛗 동선 재생</span>');
+      h += '<div class="ordmeta">' + meta.join('') + '</div>';
+      if (job.degraded) h += '<p class="ord-note">데이터센터 엔진이 혼잡해 일부 팀은 규칙 기반 초안으로 보고했습니다.</p>';
+    }
+    h += '</div>';
+    return h;
+  }
+  window.__ORD_HTML = function(localId){
+    try { return ordCard(ORD.cur || ORD.last); } catch(e){ return ''; }
+  };
+  window.__ORD_TRY = function(text, id){
+    try {
+      if (!ORD.on) return false;
+      if (!looksLikeOrder(text)) return false;
+      if (!relayKey()) return false;
+      return startOrder(text, id || chatTarget());
+    } catch(e){ return false; }
+  };
+  window.__ORD_STATE = ORD;
+
+  function paintToggle(){
+    var b = $('cpExec'); if (!b) return;
+    b.classList.toggle('on', !!ORD.on);
+    b.setAttribute('aria-pressed', ORD.on ? 'true' : 'false');
+    b.textContent = ORD.on ? '⚡ 자동 실행 ON' : '⚡ 자동 실행 OFF';
+  }
+  function bind(){
+    paintToggle();
+    var b = $('cpExec');
+    if (b) b.addEventListener('click', function(){
+      ORD.on = !ORD.on; lsSet('of_exec_on', ORD.on ? '1' : '0'); paintToggle();
+      try { toast(ORD.on ? '⚡ 자동 실행 ON — 지시하면 팀 배정 → 인수인계 → 실행 → 보고까지 이어집니다' : '자동 실행 OFF — 일반 대화만 합니다'); } catch(e){}
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (t && t.closest && t.closest('[data-ordx]')){
+      if (ORD.cur && ORD.cur.status === 'done') ORD.cur = null;
+      ORD.last = null; try { lsSet('of_ord_last', ''); } catch(e){}
+      try { chatRender(); } catch(e){}
+    }
+  }, true);
+})();
 
 boot();
 })();
