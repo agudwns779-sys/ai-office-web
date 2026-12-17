@@ -8376,6 +8376,8 @@ function boot(){
       var r;
       try { r = prev.apply(this, arguments); } catch(e){ r = undefined; }
       try {
+        /* 자동 인수인계·실행 파이프라인이 맡은 지시 — 결과가 도착하면 그 동선을 재생한다 (#44501) */
+        if (window.__ORD_BUSY) return r;
         var id = agentId || state.agent || (state.floor && F[state.floor] ? F[state.floor].staff[0] : 'pickle');
         var ch = chainFor(id);
         if (ch) runChain(ch);
