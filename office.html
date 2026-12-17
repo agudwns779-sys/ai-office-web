@@ -11610,6 +11610,14 @@ body{
     mount('buySync', buyHTML, function(){ return '누적 ' + F(PAY.reduce(function(s, p){ return s + p.amount; }, 0)) + '원 · ' + PAY.length + '건'; });
     mount('bizGate', bizHTML, function(){ return '누적 판매 ' + F(N(ls('sales_total_all', 0), 0)) + '건 · 소득 ' + F(N(ls('revenue_total_krw', 0), 0)) + '원'; });
     mount('taxSync', taxHTML, function(){ return '판매처별 입력 전 · 총괄 1건 · 19,000원'; });
+    /* 저장값이 없는 브라우저는 헤더 방문 칩도 같은 기준(12-17 마감)으로 맞춘다 */
+    try {
+      if (ls('traffic_stats','') === ''){
+        var chipT = $('trChipTotal'), chipD = $('trChipToday');
+        if (chipT) chipT.textContent = F(FB.littly_pv);
+        if (chipD) chipD.textContent = '+' + FB.today_pv;
+      }
+    } catch(e){}
     try { hideDup(); } catch(e){}
     try {
       var body = $('dkBody');
