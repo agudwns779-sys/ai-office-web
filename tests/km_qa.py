@@ -35,13 +35,14 @@ def serve(root: Path):
 OVERLAP_JS = r"""
 () => {
   const LBL = '.char .badge, .char .bubble, .signplate, .roombtns';
-  const WALL = '[data-km="screen"], [data-km="frame"], [data-km="window"], [data-km="chandelier"]';
+  const WALL = '[data-km="screen"], [data-km="frame"], [data-km="window"]';
+  const HANG = '[data-km="chandelier"]';
   const LIFT = '.evh';
   const name = el => (el.getAttribute('data-km') || el.className || el.tagName).toString().slice(0, 34);
   function collect(scope) {
-    const out = {lbl: [], wall: [], lift: []};
+    const out = {lbl: [], wall: [], lift: [], hang: []};
     if (!scope) return out;
-    [['lbl', LBL], ['wall', WALL], ['lift', LIFT]].forEach(([k, sel]) => {
+    [['lbl', LBL], ['wall', WALL], ['lift', LIFT], ['hang', HANG]].forEach(([k, sel]) => {
       scope.querySelectorAll(sel).forEach(el => {
         const cs = getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return;
@@ -74,7 +75,8 @@ OVERLAP_JS = r"""
     res.push(...pairs(c.lbl, c.lift, false));
     res.push(...pairs(c.wall, c.wall, true));
     res.push(...pairs(c.wall, c.lift, false).map(p => ({a: 'LIFT:' + p.a, b: p.b, w: p.w, h: p.h})));
-    return {bad: res, counts: {lbl: c.lbl.length, wall: c.wall.length, lift: c.lift.length}};
+    res.push(...pairs(c.hang, c.lbl, false).map(p => ({a: 'HANG:' + p.a, b: p.b, w: p.w, h: p.h})));
+    return {bad: res, counts: {lbl: c.lbl.length, wall: c.wall.length, lift: c.lift.length, hang: c.hang.length}};
   }
   const room = scan(document.querySelector('#room'));
   let tower = {bad: [], counts: {}};

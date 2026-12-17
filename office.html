@@ -5102,15 +5102,12 @@ function wallDecor(G, f, mode){
     return s;
   }
   /* 층 내부 — 좌: 창 / 좌중: 금장 액자 / 중: 엘리베이터 C / 우: 대형 스크린 2면 / 우끝: 액자·시계 */
-  s += kmWindow(G, kmWall2room(G, 23.6), wh * 0.08, kmWallW(G, 12.2), wh * 0.60);
-  s += kmPortraits(G, kmWall2room(G, 38.4), wh * 0.18, kmWallW(G, 3.9), wh * 0.42, 1, acc);
-  s += kmScreen(G, kmWall2room(G, 50.2), wh * 0.10, kmWallW(G, 14.0), wh * 0.58, 'sns', false);
-  s += kmScreen(G, kmWall2room(G, 65.4), wh * 0.10, kmWallW(G, 18.4), wh * 0.58, 'rev', false);
-  s += kmPortraits(G, kmWall2room(G, 85.6), wh * 0.18, kmWallW(G, 1.9), wh * 0.42, 1, acc);
-  s += wallClock(G, kmWall2room(G, 88.3), wh * 0.33, Math.min(wh * 0.075, BW * 0.016), acc);
-  if (f.exec && G.mode === 'room'){
-    s += '<text x="' + pt(G, kmWall2room(G, 50.2) + kmWallW(G, 14) * 0.5, 1, wh * 0.75)[0].toFixed(1) + '" y="' + pt(G, 0, 1, wh * 0.75)[1].toFixed(1) + '" text-anchor="middle" font-family="Hahmlet,serif" font-size="' + (wh * 0.045).toFixed(1) + '" fill="#EFDFB6" opacity=".55" letter-spacing="4">GOLDEN CIRCLE</text>';
-  }
+  s += kmWindow(G, kmWall2room(G, 23.6), wh * 0.30, kmWallW(G, 12.2), wh * 0.50);
+  s += kmPortraits(G, kmWall2room(G, 38.4), wh * 0.34, kmWallW(G, 3.9), wh * 0.36, 1, acc);
+  s += kmScreen(G, kmWall2room(G, 50.2), wh * 0.26, kmWallW(G, 14.0), wh * 0.50, 'sns', false);
+  s += kmScreen(G, kmWall2room(G, 65.4), wh * 0.26, kmWallW(G, 18.4), wh * 0.50, 'rev', false);
+  s += kmPortraits(G, kmWall2room(G, 85.6), wh * 0.34, kmWallW(G, 1.9), wh * 0.36, 1, acc);
+  s += wallClock(G, kmWall2room(G, 88.3), wh * 0.46, Math.min(wh * 0.075, BW * 0.016), acc);
   return s;
 }
 
@@ -5392,6 +5389,13 @@ function settleCasts(scope, boxEl){
       });
     });
   }
+  /* 좁은 화면(폰)에서는 벽면 화면·액자·창을 덮는 이름표도 숨긴다 — 그래픽 겹침 0 */
+  if ((boxEl || scope).clientWidth && (boxEl || scope).clientWidth < 560 && host && host.querySelectorAll){
+    Array.prototype.forEach.call(host.querySelectorAll('[data-km="screen"], [data-km="frame"], [data-km="window"]'), function(el){
+      var rw = el.getBoundingClientRect();
+      if (rw.width > 2 && rw.height > 2) obstacles.push(rw);
+    });
+  }
   var badges = Array.prototype.slice.call(scope.querySelectorAll('.char .badge'));
   badges.forEach(function(b){
     b.style.visibility = 'visible';
@@ -5439,6 +5443,11 @@ function settleBubbles(){
   ['.signplate', '.roombtns', '.evh'].forEach(function(sel){
     var el = room.querySelector(sel);
     if (el){ var r = el.getBoundingClientRect(); if (r.width) obstacles.push(r); }
+  });
+  /* 벽면 화면·액자·창을 덮는 말풍선은 숨긴다(벽 그래픽을 가리지 않게) */
+  Array.prototype.forEach.call(cell.querySelectorAll('[data-km="screen"], [data-km="frame"], [data-km="window"]'), function(el){
+    var rw2 = el.getBoundingClientRect();
+    if (rw2.width > 2 && rw2.height > 2) obstacles.push(rw2);
   });
   Array.prototype.forEach.call(cell.querySelectorAll('.char .badge'), function(el){
     var rb = el.getBoundingClientRect();
