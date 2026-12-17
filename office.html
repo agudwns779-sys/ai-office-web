@@ -5167,8 +5167,8 @@ function ofKitPlan(kit, f, G, mode){
     taken.push({ l:c * 100 - 3.6, r:c * 100 + 3.6, t:0, b:100 });
   });
   var zones = [
-    { t:0.96, a:95.6, b:99.5 },   /* 우뒤: 벽 쪽 모서리 */
-    { t:0.06, a:0.3, b:4.4 }      /* 좌앞: 앞모서리, 코어 왼쪽 */
+    { t:0.96, a:95.6, b:98.8 },                        /* 우뒤: 벽 쪽 모서리 */
+    { t:0.06, a:0.3, b:4.4, only:['plant','monstera'] } /* 좌앞: 앞모서리(화분만 — 흰 가구는 바닥에 떠 보인다) */
   ];
   (kit || []).forEach(function(k){
     var kind = k[0];
@@ -5181,6 +5181,7 @@ function ofKitPlan(kit, f, G, mode){
       var K2 = K * sc2, w = estW(kind, K2, G);
       zones.forEach(function(z){
         if (best) return;
+        if (z.only && z.only.indexOf(kind) < 0) return;
         var lo = z.a * G.W / 100, hi = z.b * G.W / 100;
         var dtx = dtOf(G, K2 * 0.42);
         var xlo = Math.ceil(lo - G.dx * z.t), xhi = Math.floor(hi - G.dx * (z.t + dtx) - w);
