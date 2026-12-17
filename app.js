@@ -3338,10 +3338,10 @@ function hairSVG(o, hair, c2) {
       title: "📣 바이럴 채널 지표",
       stamp: "12/12 실측",
       rows: [
-        ["인스타 @hyeonjangpaeseulaeb", "팔로워 4 · 팔로잉 50 · 게시물 7"],
+        ["인스타 @dailykit.kr", "팔로워 4 · 팔로잉 50 · 게시물 7"],
         ["만다라트 릴스", "게시 완료 · 첫 댓글 게시 완료"],
         ["릴스 링크", '<a href="https://www.instagram.com/reel/Dg2bYtQMhtF/" target="_blank" rel="noopener">instagram.com/reel/Dg2bYtQMhtF</a>'],
-        ["스레드 @hyeonjangpaeseulaeb", "폰 앱 프로필 생성 대기 중"],
+        ["스레드 @dailykit.kr", "폰 앱 프로필 생성 대기 중"],
         ["리틀리 유입 · 오늘", "인스타 10회(클릭 2 · 22%) · 페북 6회 · 스레드 1회"]
       ],
       note: "릴스 첫 댓글에 리틀리 링크를 남겨 인스타 → 리틀리 유입을 만들고 있습니다."
@@ -3384,8 +3384,8 @@ function hairSVG(o, hair, c2) {
     var pending = num(K.pending, 6), ksales = num(K.sales, 0);
     return [
       ["리틀리 · litt.ly/agudwns779_", "오늘 누적 " + today + "회 · 총 누적 " + total + "회 · 클릭 " + clicks + "회(" + rate + "%) · 매출 " + (sales ? sales.toLocaleString() + "원" : "0원") + "\n1시간마다 자동 갱신 · 상품 클릭 스티커 2 · 텍티컬달력 2 · 디지털명함 2 · 가계부/하트달력/만다라트 각 1"],
-      ["인스타 · @hyeonjangpaeseulaeb", "팔로워 " + followers + "명 · 게시물 " + posts + "개 · 릴스 " + reels + "편 게시 완료\n" + '<a href="https://www.instagram.com/reel/Dg2bYtQMhtF/" target="_blank" rel="noopener">만다라트 릴스 · 첫 댓글 게시 완료</a>'],
-      ["스레드 · @hyeonjangpaeseulaeb", (T.profile || "프로필 개설 완료") + " · " + (T.reels || "릴스 업로드 진행 중")],
+      ["인스타 · @dailykit.kr", "팔로워 " + followers + "명 · 게시물 " + posts + "개 · 릴스 " + reels + "편 게시 완료\n" + '<a href="https://www.instagram.com/reel/Dg2bYtQMhtF/" target="_blank" rel="noopener">만다라트 릴스 · 첫 댓글 게시 완료</a>'],
+      ["스레드 · @dailykit.kr", (T.profile || "프로필 개설 완료") + " · " + (T.reels || "릴스 업로드 진행 중")],
       ["카카오 이모티콘 · 데일리킷", "「하트토끼의 하루」 1탄 심사 대기"],
       ["피크 시간대", P.note || "첫 1시간 자동 집계(00:01)부터 시간대별 증가량 자동 산출"]
     ];
