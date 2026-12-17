@@ -11237,7 +11237,20 @@ body{
     { d:'2026-12-12 19:46', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3306-2915-2466-57415' }
   ];
 
-  function traffic(){ try { var o = JSON.parse(ls('traffic_stats','{}')); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; } }
+  /* 저장값이 없는 브라우저(PC 웹)에서는 platform_traffic_log.json 12-17 마감 실측으로 보여 준다 */
+  var FB = {
+    updated_at:'2026-12-17 23:06', fallback:true,
+    today_pv:3, today_click:2, littly_pv:300, littly_clicks:75, littly_orders:0, littly:{ revenue:0 },
+    instagram_followers:10, instagram_posts:20, instagram:{ followers:10, posts:20 },
+    threads_followers:5, threads_views:500, threads_posts:18, threads:{ followers:5, views:500, posts:18,
+      views_note:'12-16 프로필 조회 198 · 12-17 26(17:00까지) · 30일 500' },
+    gumroad:{ products:5, orders:0, revenue_usd:0 },
+    prev:{ today_pv:18, today_click:5, instagram_followers:9 }
+  };
+  function traffic(){
+    try { var o = JSON.parse(ls('traffic_stats','{}')); if (o && typeof o === 'object' && o.updated_at) return o; } catch(e){}
+    return FB;
+  }
 
   /* ── 영역 묶기 ─────────────────────────────────────────────────── */
   function wrap(){
@@ -11290,7 +11303,9 @@ body{
   /* ══ ① 핵심 요약 벤토 ══════════════════════════════════════════ */
   function kpiHTML(){
     var t = traffic();
-    var rev = N(ls('revenue_total_krw', 0), 0), sales = N(ls('sales_total_all', 0), 0);
+    var hasRev = ls('revenue_total_krw', '') !== '';
+    var rev = hasRev ? N(ls('revenue_total_krw', 0), 0) : 19000;
+    var sales = ls('sales_total_all', '') !== '' ? N(ls('sales_total_all', 0), 0) : 1;
     var buy = PAY.reduce(function(s, p){ return s + p.amount; }, 0);
     var todayPv = N(t.today_pv, null), todayClk = N(t.today_click, null);
     var pvTot = N(t.littly_pv, null), clkTot = N(t.littly_clicks, null);
@@ -11302,7 +11317,7 @@ body{
     var w1 = '<div class="nbw"><div class="nbw-l">💰 총 매출<s>누적</s></div>'
       + '<div class="nbw-v">' + F(rev) + '<small>원</small></div>'
       + '<div class="nbw-k"><span>판매 ' + F(sales) + '건</span><span class="mut">' + esc(String(ls('biz_gate_updated','')).slice(0,10)) + '</span></div>'
-      + '<div class="nbw-s">판매처별 내역 미입력 · 총괄 기록값</div></div>';
+      + '<div class="nbw-s">판매처별 내역 미입력 · ' + (hasRev ? '총괄 기록값' : '사옥 기록값(저장값 없음)') + '</div></div>';
     var w2 = '<div class="nbw"><div class="nbw-l">💳 피클 매입<s>구글플레이</s></div>'
       + '<div class="nbw-v">' + F(buy) + '<small>원</small></div>'
       + '<div class="nbw-k"><span>' + PAY.length + '건</span><span class="mut">12월</span></div>'
@@ -11517,7 +11532,8 @@ body{
 
   /* ══ ④ 비사업자 게이지 ══════════════════════════════════════════ */
   function bizHTML(){
-    var s = N(ls('sales_total_all', 0), 0), r = N(ls('revenue_total_krw', 0), 0);
+    var s = ls('sales_total_all', '') !== '' ? N(ls('sales_total_all', 0), 0) : 1;
+    var r = ls('revenue_total_krw', '') !== '' ? N(ls('revenue_total_krw', 0), 0) : 19000;
     function gauge(label, now, goal, left){
       var p = Math.min(100, now / goal * 100);
       return '<div class="nbw"><div class="nbw-l">' + label + '<s>기준 ' + esc(goal) + '</s></div>'
