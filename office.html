@@ -2215,7 +2215,8 @@ body.kb .kmodal{ align-items:flex-start; padding:8px; }
       <div class="opbar" role="group" aria-label="공동 운영">
         <button class="hbtn hop" id="btnOperator" title="운영자 선택 · 손형준 대표님 / 방미진 이사 / 손은혜(그레이스) 이사" aria-label="운영자 선택" aria-haspopup="dialog"><span id="opIco" aria-hidden="true">👑</span><span id="opTxt">대표님</span></button>
         <button class="hbtn hshare" id="btnShare" title="운영자별 전용 링크 복사 · 홈 화면에 추가해 앱처럼"><span aria-hidden="true">🔗</span><span>전용 링크</span></button>
-        <button class="hbtn hkey" id="btnApiKey" title="내 API 키 설정 · 릴레이 호출 헤더"><span aria-hidden="true">🔑</span><span>API 키</span></button>
+        <button class="hbtn hpatch" id="btnAutoPatch" title="직원들 업데이트 — 팀별 프롬프트·도구를 데이터센터 엔진으로 자동 진단·패치(피클 한도 미사용)"><span aria-hidden="true">⚡</span><span>직원 업데이트</span></button>
+      <button class="hbtn hkey" id="btnApiKey" title="내 API 키 설정 · 릴레이 호출 헤더"><span aria-hidden="true">🔑</span><span>API 키</span></button>
       </div>
       <button class="hbtn hbox" id="btnBox" title="지금까지 만든 결과물 보관함"><span aria-hidden="true">📦</span><span>보관함</span></button>
       <button class="hbtn hbox" id="btnItems" title="우리가 만들고 파는 아이템 전체 현황판 (채널·상태·가격·파일)"><span aria-hidden="true">🗂️</span><span>아이템</span><b class="hbtn-n" id="btnItemsN">27</b></button>
@@ -5659,6 +5660,122 @@ function goingDown(id){ /* 자리 표시 */ }
 /* ============================================================
    8-2. 지시 대화창 — 대표님이 바로 지시하고 직원이 답하는 창
    ============================================================ */
+/* AUTOPATCH_V1_JS_START — ⚡ 직원들 업데이트 하기(페이지 스코프 안에서 relayKey·relayProxy·QUOTA 를 그대로 쓴다) */
+(function(){
+  var POLL_MS = 1200, POLL_MAX = 45;
+  function proxy(){ try { return relayProxy(); } catch(e){ return ''; } }
+  function base(suffix){
+    var p = proxy();
+    if (p) return p + '/auto-patch' + (suffix || '');
+    return QUOTA.relay + '/api/agents/auto-patch' + (suffix || '');
+  }
+  function headers(k){
+    return proxy() ? { 'Content-Type':'application/json', 'X-Relay-Key':k } : { 'Content-Type':'application/json', 'X-API-Key':k };
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'})[c]; }); }
+  function el(id){ return document.getElementById(id); }
+  function state(txt, spin){ var t = el('apStateTxt'), s = el('apSpin'); if (t) t.textContent = txt; if (s) s.hidden = !spin; }
+  function stamp(iso){ try { return String(iso).replace('T',' ').slice(0,16); } catch(e){ return ''; } }
+  function open(){ el('apWrap').hidden = false; }
+  function close(){ el('apWrap').hidden = true; }
+
+  function render(d){
+    var meta = [];
+    if (d.patch_version) meta.push('<span class="apBadge v">패치 ' + esc(d.patch_version) + '</span>');
+    if (d.agents_updated) meta.push('<span class="apBadge">직원 ' + d.agents_updated + '명</span>');
+    if (d.engine) meta.push('<span class="apBadge">엔진 ' + esc(d.engine) + '</span>');
+    if (d.llm_calls != null) meta.push('<span class="apBadge">엔진 호출 ' + esc(d.llm_calls) + '회</span>');
+    if (d.elapsed_ms != null) meta.push('<span class="apBadge">' + Math.round(d.elapsed_ms/100)/10 + '초</span>');
+    if (!d.llm_ok) meta.push('<span class="apBadge">규칙 기반 패치</span>');
+    meta.push('<span class="apBadge">' + esc(stamp(d.patched_at)) + ' KST</span>');
+    el('apMeta').innerHTML = meta.join('');
+    el('apTeams').innerHTML = (d.teams || []).map(function(t){
+      var tools = (t.tool_labels || []).map(function(l){ return '<span class="apTool">' + esc(l) + '</span>'; }).join('');
+      return '<div class="apTeam"><h5>' + esc(t.team) + ' <span class="apBadge">' + (t.agents || []).length + '명</span></h5>'
+        + '<p>' + esc(t.addendum) + '</p>' + (tools ? '<div class="apTools">' + tools + '</div>' : '') + '</div>';
+    }).join('');
+    var find = d.static_findings || [];
+    el('apFind').innerHTML = find.length ? '<ul class="apFind">' + find.map(function(f){ return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '';
+    var again = el('apAgain'); if (again) again.disabled = false;
+  }
+
+  function run(force){
+    var k = relayKey();
+    if (!k){
+      try { if (typeof openKeyModal === 'function') openKeyModal(true); } catch(e){}
+      try { toast('🔑 릴레이 키를 먼저 넣어 주세요'); } catch(e){}
+      return;
+    }
+    open();
+    el('apMeta').innerHTML = ''; el('apTeams').innerHTML = ''; el('apFind').innerHTML = '';
+    el('apAgain').disabled = true;
+    state(force ? '강제 패치 중… 팀별 진단 → 적용' : '팀별 프롬프트·도구를 데이터센터 엔진으로 진단합니다…', true);
+    fetch(base(), { method:'POST', headers: headers(k), cache:'no-store',
+      body: JSON.stringify({ 'async': true, force: !!force, relay_key: proxy() ? k : undefined }) })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (!res || !res.ok) throw new Error((res && (res.detail || res.error)) || 'request_failed');
+        var job = res.job_id, n = 0;
+        var tick = function(){
+          if (n++ > POLL_MAX){ state('응답이 늦습니다 · 잠시 뒤 다시 눌러 주세요', false); el('apAgain').disabled = false; return; }
+          fetch(base('/status?job_id=' + encodeURIComponent(job)), { headers: headers(k), cache:'no-store' })
+            .then(function(r){ return r.json(); })
+            .then(function(st){
+              if (!st || !st.ok) throw new Error((st && st.detail) || 'status_failed');
+              if (st.status === 'running'){ setTimeout(tick, POLL_MS); return; }
+              if (st.status !== 'done' || !st.result || !st.result.ok){
+                state('패치 실패 · ' + ((st.result && (st.result.detail || st.result.error)) || st.error || '다시 시도해 주세요'), false);
+                el('apAgain').disabled = false; return;
+              }
+              var d = st.result;
+              state(d.cooldown
+                ? ('최근 패치 결과입니다 · ' + (d.retry_after_seconds || 0) + '초 뒤 다시 패치할 수 있습니다')
+                : ('패치 ' + d.patch_version + ' 완료 · ' + d.agents_updated + '명 프롬프트에 즉시 적용'), false);
+              render(d);
+              try { if (typeof refreshHealth === 'function') refreshHealth(); } catch(e){}
+            })
+            .catch(function(e){ state('상태 확인 실패 · ' + e.message, false); el('apAgain').disabled = false; });
+        };
+        tick();
+      })
+      .catch(function(e){ state('패치 요청 실패 · ' + e.message, false); el('apAgain').disabled = false; });
+  }
+
+  /* 킹스맨 정장(#44413) — 기존 personSVG 결과 위에 다크네이비 재킷·흰 셔츠 V·넥타이·라펠 핀을 덧입힌다(임원은 브라스 골드) */
+  try {
+    if (typeof personSVG === 'function' && !personSVG.__king) {
+      var ksBase = personSVG;
+      personSVG = function(id, pose){
+        var out = ksBase(id, pose);
+        try {
+          var s = STAFF[id] || {};
+          var exec = (s.floor === 8) || s.tag === 'COO' || s.tag === 'CEO';
+          var suit = '<g class="ks-suit">'
+            + '<rect x="9" y="58" width="17" height="45" rx="8.5" fill="#1A2436" stroke="#0B1220" stroke-width="1.4"/>'
+            + '<rect x="72" y="58" width="17" height="45" rx="8.5" fill="#1A2436" stroke="#0B1220" stroke-width="1.4"/>'
+            + '<rect x="28" y="55" width="44" height="52" rx="13" fill="#1A2436" stroke="#0B1220" stroke-width="1.4"/>'
+            + '<polygon points="38,56 50,82 62,56" fill="#F5F1E8"/>'
+            + '<polygon points="38,56 50,56 50,75" fill="#22304A"/>'
+            + '<polygon points="62,56 50,56 50,75" fill="#22304A"/>'
+            + '<polygon points="48.4,60 51.6,60 52.6,80 50,88 47.4,80" fill="' + (exec ? '#B08A44' : '#3A4A6B') + '" stroke="#0B1220" stroke-width=".7"/>'
+            + (exec ? '<circle cx="50" cy="91" r="1.7" fill="#E3CB92"/><rect x="63.5" y="66" width="7" height="2.2" rx="1" fill="#E3CB92" opacity=".9"/>' : '')
+            + '</g>';
+          return out.indexOf('</svg>') > 0 ? out.replace('</svg>', suit + '</svg>') : out + suit;
+        } catch(e){ return out; }
+      };
+      personSVG.__king = 1;
+    }
+  } catch(e){}
+
+  function bind(){
+    var b = el('btnAutoPatch'); if (b) b.addEventListener('click', function(){ run(false); });
+    var again = el('apAgain'); if (again) again.addEventListener('click', function(){ run(true); });
+    ['apClose','apClose2'].forEach(function(id){ var x = el(id); if (x) x.addEventListener('click', close); });
+    var wrap = el('apWrap'); if (wrap) wrap.addEventListener('click', function(e){ if (e.target === wrap) close(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
+/* AUTOPATCH_V1_JS_END */
 function relayKey(){ return lsGet('ai_relay_key', ''); }
 function chatTarget(){ return STAFF[state.chatTo] ? state.chatTo : 'pickle'; }
 function fillChatTo(){
@@ -8675,5 +8792,123 @@ boot();
 
 </style>
 <!--EV3-CSS-END-->
+<!-- KINGSMAN_V1_START · 2026-12-17 #44367 사옥 테마 — 사빌로우 핀스트라이프 다크네이비 + 월넛 원목 + 브러시드 브라스 -->
+<style>
+:root{
+  --bg:#0A1120; --sky1:#0D1728; --sky2:#152238;
+  --paper:#101A2C; --paper2:#0D1626; --paper3:#16223A;
+  --ink:#F6F0E2; --ink2:#EDE5D3; --muted:#BCB196; --faint:#948A72;
+  --line:#C9A96A3D; --line2:#C9A96A7A;
+  --gold:#C9A96A; --gold2:#F0E0B6;
+  --out:#070C16;
+  --r:12px;
+  --f-title:'Hahmlet','Pretendard',-apple-system,system-ui,'Malgun Gothic',serif;
+  --f-num:'Bodoni Moda','Barlow Condensed','Pretendard',serif;
+}
+html,body{ background-color:#0A1120; }
+body{
+  background:
+    repeating-linear-gradient(90deg, rgba(201,169,106,.055) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg,#0D1728 0%,#0A1120 44%,#080E1A 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+}
+.hdr{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.2)),
+    repeating-linear-gradient(93deg,#5C4329 0 7px,#4C3722 7px 14px,#6B4E31 14px 21px);
+  border:1px solid var(--line2);
+  box-shadow:0 12px 26px -20px #000, inset 0 -1px 0 rgba(201,169,106,.35);
+}
+.app.v2 .hdr{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.2)),
+    repeating-linear-gradient(93deg,#5C4329 0 7px,#4C3722 7px 14px,#6B4E31 14px 21px);
+  border:1.5px solid rgba(201,169,106,.55);
+  box-shadow:0 12px 30px -22px #000, inset 0 1px 0 rgba(240,224,182,.25);
+}
+.app.v2 .mark{ background:linear-gradient(160deg,#1B2740,#121C2E); border-color:rgba(201,169,106,.45); }
+.app.v2 .bt h1{ color:var(--gold2); font-family:var(--f-title); letter-spacing:.1px; }
+.app.v2 .brand{ background:linear-gradient(160deg, rgba(201,169,106,.16), rgba(6,10,18,.35)); }
+.hdr .brand b, .hdr h1, .hdr .ttl{ font-family:var(--f-title); color:var(--gold2); letter-spacing:.2px; }
+.hchip{ background:rgba(9,15,28,.78); border-color:var(--line2); color:var(--ink2); }
+.hbtn{ background:linear-gradient(180deg,#13203A,#0E1829); border-color:var(--line2); color:var(--ink2); }
+.app.v2 .hbtn{ background:linear-gradient(180deg,#13203A,#0E1829); border-color:var(--line2); color:var(--ink2); }
+.hbtn.on{ box-shadow:inset 0 0 0 1px rgba(240,224,182,.6); }
+.hbtn.hpatch, .apBtn.primary{
+  background:linear-gradient(135deg,#E3CB92,#B08A44 62%,#8E6C2F);
+  border:1px solid #F3E5BE; color:#1E1708; font-weight:800;
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+.notice3{ border-color:var(--line2) !important; background:linear-gradient(180deg,#111C2E,#0C1525) !important; }
+.ts-tt{ color:var(--gold2); font-family:var(--f-title); letter-spacing:.15px; }
+.apCard{ background:linear-gradient(180deg,#101B2D,#0B1424); border-color:#C9A96A73; }
+.apH{ background:linear-gradient(180deg,#16213540,#0F1A2A); border-bottom-color:#C9A96A3D; }
+.apTeam{ background:linear-gradient(180deg,#0F1929,#0C1422); border-color:#C9A96A3D; }
+.apBadge{ background:#122036; border-color:#C9A96A55; color:#E9DAB3; }
+.apBadge.v{ background:#14261C; border-color:#3F6B4A; color:#A8E6B8; }
+.apTool{ background:#16233A; border-color:#C9A96A55; color:#EAD9A8; }
+/* 지시 대화창 — 배경이 어두우면 밝은 글씨로 명확한 대비(#44424) */
+.chatp{ background:linear-gradient(180deg,#101B2D,#0B1424); border-color:#C9A96A73; }
+.chatp .fb, .chatp .fx, .chatp .fb b, .chatp .fb .at{ color:#F5F1E8; }
+.chatp .fmsg .fb{ background:#152238; border-color:#C9A96A3D; }
+.chatp .fmsg.me .fb{ background:#1B2A44; border-color:#C9A96A66; }
+.chatp .fmsg.sys .fb{ background:#121B2B; border-color:#C9A96A2E; }
+.chatp .fb b, .chatp .cp-sub, .chatp .fb .at, .chatp .cp-note{ color:#C9BFA6 !important; }
+.chatp input, .chatp textarea{ color:#F5F1E8; }
+.chatp input::placeholder, .chatp textarea::placeholder{ color:#A99E86; }
+</style>
+<!-- KINGSMAN_V1_END -->
+
+<!-- ══ 2026-12-17 #44281 ⚡ 직원들 업데이트 하기 (AUTOPATCH_V1) ══ -->
+<!-- AUTOPATCH_V1_HTML_START -->
+<style>
+.hbtn.hpatch{ background:linear-gradient(135deg,#1E3A8A,#1D4ED8); color:#fff; border-color:transparent; }
+.hbtn.hpatch:active{ transform:translateY(1px); }
+.apWrap{ position:fixed; inset:0; z-index:9999; background:rgba(8,10,14,.64); display:flex; align-items:center; justify-content:center; padding:14px; }
+.apWrap[hidden]{ display:none; }
+.apCard{ width:min(560px,100%); max-height:86vh; overflow:auto; background:#171B22; color:#E8EDF4; border:1px solid #2A3240; border-radius:16px; box-shadow:0 18px 50px rgba(0,0,0,.5); font-size:13px; }
+.apH{ display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid #242C38; position:sticky; top:0; background:#171B22; }
+.apH b{ font-size:15px; }
+.apX{ margin-left:auto; background:none; border:0; color:#9AA7BA; font-size:18px; cursor:pointer; line-height:1; }
+.apBody{ padding:12px 14px 16px; }
+.apState{ display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:10px; background:#10141A; border:1px solid #232B36; margin-bottom:10px; line-height:1.45; }
+.apSpin{ width:14px; height:14px; flex:0 0 auto; border-radius:50%; border:2px solid #2E3A4C; border-top-color:#4F8CFF; animation:apSpin .8s linear infinite; }
+.apSpin[hidden]{ display:none; }
+@keyframes apSpin{ to{ transform:rotate(360deg); } }
+.apMeta{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px; }
+.apBadge{ font-size:11.5px; padding:3px 8px; border-radius:999px; background:#1E2632; border:1px solid #2C3746; color:#B9C6D8; }
+.apBadge.v{ background:#123526; border-color:#1E5C3F; color:#7BE0AC; }
+.apTeam{ border:1px solid #242C38; border-radius:10px; padding:9px 10px; margin:8px 0; background:#12161D; }
+.apTeam h5{ margin:0 0 4px; font-size:12.5px; color:#DCE6F5; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.apTeam p{ margin:0; color:#C3CEDE; line-height:1.5; }
+.apTools{ display:flex; gap:5px; flex-wrap:wrap; margin-top:5px; }
+.apTool{ font-size:11px; padding:2px 7px; border-radius:6px; background:#1B2A44; color:#9EC0FF; border:1px solid #274067; }
+.apNote{ font-size:11.5px; color:#8C9AB0; margin-top:8px; line-height:1.5; }
+.apFind{ margin:8px 0 0; padding-left:16px; color:#A9B6C8; font-size:12px; line-height:1.55; }
+.apAct{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.apBtn{ flex:1 1 auto; min-width:120px; padding:9px 12px; border-radius:10px; border:1px solid #2C3746; background:#1B2230; color:#D7E2F2; font-size:12.5px; cursor:pointer; }
+.apBtn.primary{ background:linear-gradient(135deg,#1E3A8A,#1D4ED8); border-color:transparent; color:#fff; }
+.apBtn[disabled]{ opacity:.55; cursor:default; }
+@media (max-width:420px){ .apCard{ font-size:12.5px; } .apH b{ font-size:14px; } }
+</style>
+<div class="apWrap" id="apWrap" hidden>
+  <div class="apCard" role="dialog" aria-modal="true" aria-labelledby="apTitle">
+    <div class="apH"><span aria-hidden="true">⚡</span><b id="apTitle">직원들 업데이트</b><button class="apX" id="apClose" type="button" aria-label="닫기">✕</button></div>
+    <div class="apBody">
+      <div class="apState"><span class="apSpin" id="apSpin" aria-hidden="true"></span><span id="apStateTxt">팀별 프롬프트·도구를 데이터센터 엔진으로 진단합니다…</span></div>
+      <div class="apMeta" id="apMeta"></div>
+      <div id="apTeams"></div>
+      <div id="apFind"></div>
+      <div class="apAct">
+        <button class="apBtn primary" id="apAgain" type="button">강제로 다시 패치</button>
+        <button class="apBtn" id="apClose2" type="button">닫기</button>
+      </div>
+      <p class="apNote">데이터센터 무료 엔진만 사용합니다 · 팀 단위 배치 1~2회 호출 · 같은 클릭은 10분 쿨다운으로 쿼터를 아낍니다.</p>
+    </div>
+  </div>
+</div>
+<!-- AUTOPATCH_V1_HTML_END -->
+
 </body>
 </html>
