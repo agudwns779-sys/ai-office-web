@@ -2470,8 +2470,8 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
       <div class="stat2" id="stat2" data-acc="stat2" data-acc-open="0" data-acc-title="📋 현황판 · 오늘 한 일 / 진행 중"></div>
       <div class="traffic" id="traffic" data-acc="traffic" data-acc-open="0"></div>
       <section class="bizgate" id="bizGate" data-acc="bizGate" data-acc-open="0" aria-label="비사업자 운영 · 사업자 전환 기준 게이지"></section>
-      <section class="taxsync buysync" id="buySync" data-acc="buySync" data-acc-open="1" aria-label="매입 · 피클(Google Play) 결제 내역"></section>
-      <section class="taxsync" id="taxSync" data-acc="taxSync" data-acc-open="1" aria-label="국내·해외 법정 세무 &amp; 판매처별 현황"></section>
+      <section class="taxsync buysync" id="buySync" data-acc="buySync" data-acc-open="0" aria-label="매입 · 피클(Google Play) 결제 내역"></section>
+      <section class="taxsync" id="taxSync" data-acc="taxSync" data-acc-open="0" aria-label="국내·해외 법정 세무 &amp; 판매처별 현황"></section>
       <section class="iboard" id="iboard" data-acc="iboard" data-acc-open="0" aria-label="아이템 현황판"></section>
       <div class="pans" id="pans" data-acc="pans" data-acc-open="0" data-acc-title="🧰 업무 보드 · 팀 카드">
         <div class="dk-body" id="dkBody"></div>
@@ -8975,6 +8975,8 @@ function boot(){
     var pct = function(v){ return loadTot ? Math.round(v / loadTot * 100) : 0; };
     var mv = moveList();
     var gainTot = Math.max(0, S.cost0 - S.cost);
+    try { window.NBEV = { n: live.n, avg: (live.n ? avg : null), load: [pct(live.load.L), pct(live.load.C), pct(live.load.R)],
+      bot: ma.bottleneck, bot0: mb.bottleneck, gain: gainTot }; } catch(e){}
     var h = '';
 
     h += '<div class="evb-h"><b>🛗 동선 최적화 현황판</b>'
@@ -9702,6 +9704,8 @@ boot();
 
   /* ── ② 지시 대화창 크기 조절 — v3 모듈(src/v3.js SIZE)이 자유 리사이즈·프리셋·저장을 맡는다.
      기존 '높이만 + sessionStorage' 로직은 v3 에서 제거했다. */
+
+
 })();
 
 
@@ -11005,5 +11009,607 @@ body{
 })();
 
 </script>
+<!-- ══════════════════════════════════════════════════════════════════════
+     2026-12-18 · 대표 지시 묶음 (#46032 · #46044 · #46055 · #46066 · #46077)
+     사옥 건물(빌딩 뷰·3대 엘리베이터·직원·대화창)은 그대로 두고,
+     건물 아래 '정보 영역'만 Neutral Bento 위젯으로 정돈한다.
+     팔레트·서체·보더: reports/dailykit-design-playbook.md 8번 Neutral Bento
+     ══════════════════════════════════════════════════════════════════════ -->
+<style id="nbtcss">
+/* ── 토큰 ───────────────────────────────────────────────────────────── */
+.nbt{
+  --nb-bg:#F4F5F2; --nb-card:#FFFFFF; --nb-line:#E2E5DF; --nb-line2:#EDEFEA;
+  --nb-ink:#191B18; --nb-mute:#555A53; --nb-faint:#8A9086;
+  --nb-acc:#1C6E4E; --nb-acc2:#9E4C17; --nb-tint:#EFF2EE; --nb-tint2:#F7F8F4;
+  background:var(--nb-bg); border:1px solid var(--nb-line); border-radius:20px;
+  padding:14px 14px 16px; margin:10px 0 0; display:flex; flex-direction:column; gap:10px;
+  color:var(--nb-ink); box-shadow:0 1px 2px rgba(24,28,24,.05), 0 26px 44px -38px rgba(24,28,24,.55);
+}
+.nbt *{ box-sizing:border-box; }
+/* ── 영역 머리 ─────────────────────────────────────────────────────── */
+.nbt-h{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:1px 2px 0; }
+.nbt-h b{ font-family:var(--f-body); font-size:calc(14.4px*var(--s)); font-weight:800; color:var(--nb-ink); letter-spacing:-.01em; }
+.nbt-h s{ text-decoration:none; font-size:calc(10.6px*var(--s)); font-weight:600; color:var(--nb-mute); }
+.nbt-h .nb-live{ margin-left:auto; display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 10px;
+  border-radius:99px; background:var(--nb-card); border:1px solid var(--nb-line);
+  font-size:calc(10.2px*var(--s)); font-weight:700; color:var(--nb-mute); white-space:nowrap; }
+.nbt-h .nb-live i{ width:6px; height:6px; border-radius:50%; background:var(--nb-acc); }
+/* ── 벤토 그리드 ───────────────────────────────────────────────────── */
+.nbt .nbg{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; align-items:stretch; }
+.nbt .nbw{ min-width:0; background:var(--nb-card); border:1px solid var(--nb-line); border-radius:16px;
+  padding:12px 13px; display:flex; flex-direction:column; gap:5px;
+  box-shadow:0 1px 2px rgba(24,28,24,.04), 0 14px 22px -20px rgba(24,28,24,.35); }
+.nbt .nbw.sp2{ grid-column:span 2; }
+.nbt .nbw.sp4{ grid-column:span 4; }
+@media (max-width:1023px){
+  .nbt .nbg{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .nbt .nbw.sp2, .nbt .nbw.sp4{ grid-column:span 2; }
+}
+@media (max-width:430px){
+  .nbt{ padding:10px; border-radius:16px; gap:8px; margin:8px 0 0; }
+  .nbt .nbg{ gap:8px; }
+  .nbt .nbw{ padding:10px 11px; border-radius:13px; }
+  .nbt-h s{ display:none; }
+}
+/* ── 위젯 안쪽 ─────────────────────────────────────────────────────── */
+.nbt .nbw-l{ display:flex; align-items:center; gap:5px; min-width:0;
+  font-size:calc(10.6px*var(--s)); font-weight:700; color:var(--nb-mute); letter-spacing:.01em; }
+.nbt .nbw-l s{ margin-left:auto; text-decoration:none; font-size:calc(9.2px*var(--s)); font-weight:600; color:var(--nb-faint); white-space:nowrap; }
+.nbt .nbw-v{ font-family:var(--f-body); font-size:calc(27px*var(--s)); font-weight:800; line-height:1.08;
+  letter-spacing:-.025em; color:var(--nb-ink); font-variant-numeric:tabular-nums; }
+.nbt .nbw-v small{ font-size:calc(11.4px*var(--s)); font-weight:700; color:var(--nb-mute); margin-left:3px; letter-spacing:0; }
+.nbt .nbw-v.na{ font-size:calc(15px*var(--s)); color:var(--nb-faint); letter-spacing:0; }
+@media (max-width:430px){ .nbt .nbw-v{ font-size:calc(21px*var(--s)); } }
+.nbt .nbw-k{ display:flex; flex-wrap:wrap; gap:4px; }
+.nbt .nbw-k span{ display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:99px;
+  background:var(--nb-tint); border:1px solid #DFE7DD; color:var(--nb-acc);
+  font-size:calc(9.8px*var(--s)); font-weight:700; white-space:nowrap; }
+.nbt .nbw-k span.dn{ background:#FBF1EC; border-color:#F1DFD5; color:var(--nb-acc2); }
+.nbt .nbw-k span.mut{ background:var(--nb-tint2); border-color:var(--nb-line); color:var(--nb-mute); }
+.nbt .nbw-s{ font-size:calc(9.8px*var(--s)); font-weight:600; color:var(--nb-mute); line-height:1.4; }
+.nbt .nbw-s b{ font-weight:800; color:var(--nb-ink); }
+/* ── 묶음 머리 · 지표 줄 · 링크 카드 ─────────────────────────────── */
+.nbt .nbgrp{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 2px 7px;
+  font-size:calc(11px*var(--s)); font-weight:800; color:var(--nb-ink); }
+.nbt .nbgrp s{ text-decoration:none; font-size:calc(9.8px*var(--s)); font-weight:600; color:var(--nb-mute); }
+.nbt a.nbw{ color:inherit; text-decoration:none; transition:border-color .15s, box-shadow .15s; }
+.nbt a.nbw:hover{ border-color:#C9D2C6; box-shadow:0 2px 4px rgba(24,28,24,.05), 0 16px 24px -20px rgba(24,28,24,.42); }
+.nbt .nbw-r{ display:flex; flex-direction:column; gap:3px; margin-top:2px; }
+.nbt .nbw-r>div{ display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+  font-size:calc(9.8px*var(--s)); line-height:1.35; }
+.nbt .nbw-r span{ color:var(--nb-mute); font-weight:600; }
+.nbt .nbw-r b{ color:var(--nb-ink); font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+/* ── 막대 그래프 ───────────────────────────────────────────────────── */
+.nbt .nbb{ display:grid; grid-template-columns:66px minmax(0,1fr) 52px; align-items:center; gap:8px; }
+.nbt .nbb>i{ font-style:normal; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:calc(10.4px*var(--s)); font-weight:700; color:var(--nb-ink); }
+.nbt .nbb .tr{ height:8px; border-radius:99px; background:#EDEFEA; overflow:hidden; }
+.nbt .nbb .tr u{ display:block; height:100%; border-radius:99px; background:var(--nb-acc); min-width:3px; }
+.nbt .nbb .tr u.o{ background:var(--nb-acc2); }
+.nbt .nbb>b{ font-size:calc(10.4px*var(--s)); font-weight:800; color:var(--nb-ink);
+  text-align:right; font-variant-numeric:tabular-nums; }
+/* ── SVG 차트 ──────────────────────────────────────────────────────── */
+.nbt .nbc{ width:100%; height:auto; display:block; overflow:visible; }
+/* ── 층별 진행률 ───────────────────────────────────────────────────── */
+.nbt .nbf{ display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:7px; }
+.nbt .nbf-c{ min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.nbt .nbf-t{ width:100%; height:44px; border-radius:6px; background:#EDEFEA; display:flex; align-items:flex-end; overflow:hidden; }
+.nbt .nbf-t i{ display:block; width:100%; border-radius:6px 6px 0 0; background:var(--nb-acc); }
+.nbt .nbf-c small{ font-size:calc(9.2px*var(--s)); font-weight:700; color:var(--nb-mute); white-space:nowrap; }
+.nbt .nbf-c b{ font-size:calc(9.6px*var(--s)); font-weight:800; color:var(--nb-ink); font-variant-numeric:tabular-nums; }
+@media (max-width:639px){ .nbt .nbf{ grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:9px; } }
+/* ── 접기(상세) ────────────────────────────────────────────────────── */
+.nbt details.nbd{ margin-top:2px; padding-top:7px; border-top:1px dashed var(--nb-line); }
+.nbt details.nbd>summary{ cursor:pointer; list-style:none; font-size:calc(10.2px*var(--s));
+  font-weight:700; color:var(--nb-mute); }
+.nbt details.nbd>summary::-webkit-details-marker{ display:none; }
+.nbt details.nbd>summary::after{ content:' ›'; color:var(--nb-acc); }
+.nbt details.nbd[open]>summary::after{ content:' ⌃'; }
+.nbt .nbtbl{ width:100%; border-collapse:collapse; margin-top:6px; }
+.nbt .nbtbl th, .nbt .nbtbl td{ padding:5px 3px; font-size:calc(9.8px*var(--s)); color:var(--nb-ink);
+  border-bottom:1px solid var(--nb-line2); text-align:left; vertical-align:top; }
+.nbt .nbtbl th{ color:var(--nb-mute); font-weight:700; }
+.nbt .nbtbl td.r, .nbt .nbtbl th.r{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.nbt .nbtbl tr:last-child td{ border-bottom:0; }
+.nbt .nbtbl a{ color:var(--nb-acc); text-decoration:none; font-weight:700; }
+/* ── 패널 껍데기 · 아코디언 머리 ───────────────────────────────────── */
+.nbt #kpiHero{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
+.nbt [data-acc]{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; border-radius:0 !important; }
+.nbt [data-acc][data-open="1"]{ background:var(--nb-card) !important; border:1px solid var(--nb-line) !important;
+  border-radius:16px !important; padding:11px 12px 13px !important; }
+.nbt .acc-h{ background:var(--nb-card) !important; border:1px solid var(--nb-line) !important; border-radius:14px !important;
+  box-shadow:none !important; padding:10px 12px !important; color:var(--nb-ink) !important;
+  font-size:calc(12.4px*var(--s)) !important; }
+.nbt [data-acc][data-open="1"]>.acc-h{ border:0 !important; border-bottom:1px solid var(--nb-line) !important;
+  border-radius:0 !important; padding:0 0 8px !important; margin-bottom:10px !important; background:transparent !important; }
+.nbt .acc-h .acc-t{ color:var(--nb-ink) !important; }
+.nbt .acc-h .acc-s{ color:var(--nb-mute) !important; font-weight:600 !important; font-size:calc(10.2px*var(--s)) !important; }
+.nbt .acc-h .acc-c{ background:var(--nb-tint) !important; border:1px solid var(--nb-line) !important;
+  color:var(--nb-acc) !important; font-weight:700 !important; }
+.nbt [data-acc]>h4{ display:none !important; }
+/* ── stat2 (오늘 한 일 / 진행 현황) ──────────────────────────────────── */
+.nbt #stat2{ grid-template-columns:1fr 1fr; gap:12px; }
+.nbt #stat2 .st{ background:var(--nb-card); border:1px solid var(--nb-line); border-radius:16px;
+  box-shadow:none; padding:12px 13px; color:var(--nb-ink); }
+.nbt #stat2 .st.live{ background:var(--nb-card); }
+.nbt #stat2 .st h4{ color:var(--nb-ink); font-size:calc(11.4px*var(--s)); margin-bottom:8px; }
+.nbt #stat2 .st h4 .dt{ background:var(--nb-acc); box-shadow:0 0 0 3px var(--nb-tint); }
+.nbt #stat2 .st h4 span{ color:var(--nb-mute); }
+.nbt #stat2 .st li, .nbt #stat2 .st li b{ color:var(--nb-ink); }
+.nbt #stat2 .st li i{ color:var(--nb-mute); }
+.nbt #stat2 .st.live .bar{ background:#EDEFEA; }
+.nbt #stat2 .st.live .bar i{ background:var(--nb-acc); }
+.nbt #stat2 .st.live .rem{ color:var(--nb-mute); }
+@media (max-width:639px){ .nbt #stat2{ grid-template-columns:1fr; gap:8px; } }
+/* ── iboard (아이템 현황판) ─────────────────────────────────────────── */
+.nbt #iboard .ib-sc, .nbt #iboard .ibgh .bd{ background:var(--nb-tint2); border:1px solid var(--nb-line); color:var(--nb-mute); }
+.nbt #iboard .ib-sc b{ color:var(--nb-ink); }
+.nbt #iboard .ib-col{ background:var(--nb-tint2); border:1px solid var(--nb-line); border-radius:12px; }
+.nbt #iboard .ib-col .ch, .nbt #iboard .ib-col .ch b{ color:var(--nb-ink); }
+.nbt #iboard .ib-item{ color:var(--nb-ink); border-color:var(--nb-line2); }
+.nbt #iboard .ib-item .inm i, .nbt #iboard .ib-item .ipr{ color:var(--nb-mute); }
+.nbt #iboard .ib-dot.sale{ background:var(--nb-acc); }
+.nbt #iboard .ib-dot.review{ background:#C7A24A; }
+.nbt #iboard .ib-dot.open, .nbt #iboard .ib-dot.prep{ background:#C9CEC4; }
+.nbt #iboard .ib-foot, .nbt #iboard .ib-promo{ border-color:var(--nb-line); }
+.nbt #iboard .ib-foot .fnote{ color:var(--nb-mute); }
+.nbt #iboard .ib-more{ background:var(--nb-ink); border:1px solid var(--nb-ink); color:#fff; }
+.nbt #iboard .ib-promo .pc{ background:var(--nb-tint2); border:1px solid var(--nb-line); }
+.nbt #iboard .ib-promo .pc b, .nbt #iboard .ib-promo .pc span{ color:var(--nb-ink); }
+.nbt #iboard .ib-promo .pc span{ color:var(--nb-mute); }
+/* ── pans (업무 보드 · 팀 카드) — 안쪽 카드까지 뉴트럴로 ─────────────── */
+.nbt #pans .card{ background:var(--nb-card) !important; border:1px solid var(--nb-line) !important;
+  box-shadow:none !important; border-radius:14px !important; color:var(--nb-ink) !important; }
+.nbt #pans .card *{ color:var(--nb-ink) !important; }
+.nbt #pans .card h4{ color:var(--nb-ink) !important; }
+.nbt #pans .card h4 .cnt, .nbt #pans .card .engnote, .nbt #pans .card .hint{ color:var(--nb-mute) !important; }
+.nbt #pans .goal, .nbt #pans .pl, .nbt #pans .qbtn, .nbt #pans .pcard,
+.nbt #pans .inrow textarea, .nbt #pans .dk-foot{ background:var(--nb-tint2) !important; border-color:var(--nb-line) !important; }
+.nbt #pans .gauge{ background:#EDEFEA !important; }
+.nbt #pans .gauge i{ background:var(--nb-acc) !important; }
+.nbt #pans .badge{ background:var(--nb-tint) !important; border:1px solid #DFE7DD !important; color:var(--nb-acc) !important; }
+.nbt #pans .tokchip{ background:var(--nb-tint2) !important; border-color:var(--nb-line) !important; }
+.nbt #pans .plats .pl b{ color:var(--nb-ink) !important; }
+.nbt #pans .dk-body{ gap:10px; }
+/* ── 안쪽 칩 · 입력칸 (팀 카드) ─────────────────────────────────────── */
+.nbt #pans .stt, .nbt #pans .pcard .stt{ background:var(--nb-tint) !important; border:1px solid #DFE7DD !important; color:var(--nb-acc) !important; }
+.nbt #pans .tgh .bd, .nbt #pans .bd{ background:var(--nb-tint2) !important; border:1px solid var(--nb-line) !important; color:var(--nb-mute) !important; }
+.nbt #pans .ch, .nbt #pans .chips .ch{ background:var(--nb-tint2) !important; border:1px solid var(--nb-line) !important; color:var(--nb-mute) !important; }
+.nbt #pans .xgo{ color:var(--nb-mute) !important; }
+.nbt #pans .fr textarea, .nbt #pans #cmdInput, .nbt #pans textarea{ background:var(--nb-tint2) !important; border:1px solid var(--nb-line) !important; color:var(--nb-ink) !important; }
+.nbt #pans .fr textarea::placeholder, .nbt #pans #cmdInput::placeholder{ color:var(--nb-faint) !important; }
+.nbt #pans .fr button, .nbt #pans .dk-foot button{ background:var(--nb-ink) !important; color:#fff !important; border:1px solid var(--nb-ink) !important; }
+.nbt #pans .av{ border-color:var(--nb-line) !important; }
+/* ── 남은 저대비 글자 정리 ──────────────────────────────────────────── */
+.nbt #iboard .ibgh .sub{ color:var(--nb-mute) !important; }
+.nbt #iboard .xgo, .nbt #iboard .ib-promo .xgo{ color:var(--nb-mute) !important; }
+.nbt #pans .tt{ color:var(--nb-ink) !important; }
+.nbt #pans .dk-foot .tt, .nbt #pans .fr .tt{ color:var(--nb-ink) !important; }
+/* ── 채널 링크 줄 (홍보·판매·수익화) ────────────────────────────────── */
+.nbt-ln .ch3g{ background:var(--nb-card) !important; border:1px solid var(--nb-line) !important; box-shadow:none !important; }
+.nbt-ln .ch3g .ch3h b{ color:var(--nb-ink) !important; }
+.nbt-ln .ch3g .ch3h span{ color:var(--nb-mute) !important; }
+.nbt-ln .ch3g .ch3l a{ background:var(--nb-tint2) !important; border:1px solid var(--nb-line) !important; color:var(--nb-ink) !important; }
+.nbt-ln .ch3x span, .nbt-ln .ch3x a{ color:var(--nb-mute) !important; }
+.nbt-ln .ch3x a{ background:var(--nb-card) !important; border:1px solid var(--nb-line) !important; }
+</style>
+
+
+
+
+
+
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   사옥 정보 영역 — Neutral Bento 위젯판 (2026-12-18 대표 지시 #46032·#46044·#46055·#46066·#46077)
+   · 건물(빌딩 뷰·3대 엘리베이터·직원·대화창)은 건드리지 않고, 그 아래 정보 영역만 위젯으로 정돈한다.
+   · 값은 화면·저장값에서 그대로 읽는다: traffic_stats(state) · platform_traffic_log.json(사본) ·
+     PICKLE_PAYMENTS · revenue_total_krw · #dcChipTxt · #stat2 진행률 · window.NBEV(동선 실측)
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  function ls(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }
+  function N(v, d){ var n = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return (v === null || v === undefined || v === '' || isNaN(n)) ? d : n; }
+  function F(n){ try { return Math.round(Number(n)).toLocaleString('ko-KR'); } catch(e){ return String(n); } }
+
+  /* platform_traffic_log.json (2026-12-17 23:06 마감) — 리틀리 누적 PV·클릭과 채널별 누적 방문 */
+  var LOG = {
+    at:'12-17 23:06',
+    days:[['12-12',64],['12-13',115],['12-14',235],['12-15',266],['12-16',295],['12-17',300]],
+    ch:[['📸','인스타',20],['📘','페이스북',18],['🧵','스레드',16],['▶️','유튜브',8]]
+  };
+  /* PICKLE_PAYMENTS 사본 — 사옥 원본 목록(12-12 ~ 12-16, 11건)과 같은 값 */
+  var PAY = [
+    { d:'2026-12-16 21:31', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3396-8923-3882-45014' },
+    { d:'2026-12-15 16:30', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3364-2759-6293-34454' },
+    { d:'2026-12-15 12:42', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3364-7212-0380-83553' },
+    { d:'2026-12-15 10:37', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3303-3343-7729-93083' },
+    { d:'2026-12-14 20:24', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3343-3070-2904-92172' },
+    { d:'2026-12-14 12:00', item:'전체 티켓 3장', amount:13800, vat:1255, order:'GPA.3331-3574-3277-61158' },
+    { d:'2026-12-13 19:26', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3395-1756-3849-53526' },
+    { d:'2026-12-13 11:04', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3307-1516-4796-60951' },
+    { d:'2026-12-12 23:43', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3340-9152-1066-16597' },
+    { d:'2026-12-12 22:10', item:'절반 티켓', amount:2300, vat:209, order:'GPA.3391-2751-2448-03400' },
+    { d:'2026-12-12 19:46', item:'전체 티켓', amount:4600, vat:418, order:'GPA.3306-2915-2466-57415' }
+  ];
+
+  function traffic(){ try { var o = JSON.parse(ls('traffic_stats','{}')); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; } }
+
+  /* ── 영역 묶기 ─────────────────────────────────────────────────── */
+  function wrap(){
+    if ($('nbtWrap')) return;
+    var first = $('kpiHero'), last = $('pans');
+    if (!first || !last || !first.parentNode) return;
+    var w = document.createElement('section');
+    w.className = 'nbt'; w.id = 'nbtWrap';
+    w.setAttribute('aria-label','사옥 정보 · 핵심 요약');
+    w.innerHTML = '<div class="nbt-h"><b>📊 사옥 정보 · 핵심 요약</b>'
+      + '<s>매출·매입·유입·동선을 한 화면에</s>'
+      + '<span class="nb-live" id="nbLive"><i></i>집계</span></div>';
+    first.parentNode.insertBefore(w, first);
+    var node = first, guard = 0;
+    while (node && guard++ < 40){
+      var nx = node.nextSibling;
+      w.appendChild(node);
+      if (node === last) break;
+      node = nx;
+    }
+  }
+
+  /* ── 다시 그려져도 위젯으로 되돌리는 장치 ─────────────────────── */
+  function mount(id, build, summary){
+    var el = $(id); if (!el) return;
+    var writing = false;
+    var paint = function(){
+      var html;
+      try { html = build(); } catch(e){ return; }
+      if (!html) return;
+      var head = el.querySelector('.acc-h');
+      writing = true;
+      el.innerHTML = html;
+      if (head){ el.insertBefore(head, el.firstChild); }
+      if (head && summary){
+        var s = head.querySelector('.acc-s');
+        if (s){ try { var t = summary(); if (t) s.textContent = t; } catch(e){} }
+      }
+      setTimeout(function(){ writing = false; }, 0);
+    };
+    try {
+      new MutationObserver(function(){
+        if (writing) return;
+        paint();
+      }).observe(el, { childList:true });
+    } catch(e){}
+    paint();
+  }
+
+  /* ══ ① 핵심 요약 벤토 ══════════════════════════════════════════ */
+  function kpiHTML(){
+    var t = traffic();
+    var rev = N(ls('revenue_total_krw', 0), 0), sales = N(ls('sales_total_all', 0), 0);
+    var buy = PAY.reduce(function(s, p){ return s + p.amount; }, 0);
+    var todayPv = N(t.today_pv, null), todayClk = N(t.today_click, null);
+    var pvTot = N(t.littly_pv, null), clkTot = N(t.littly_clicks, null);
+    var pPv = N((t.prev || {}).today_pv, null);
+    var stamp = t.updated_at ? String(t.updated_at).replace('T',' ').slice(5, 16) : LOG.at;
+    var ctr = (pvTot && clkTot !== null) ? Math.round(clkTot / pvTot * 100) : null;
+    var live = $('nbLive'); if (live) live.innerHTML = '<i></i>' + esc(stamp) + ' 집계';
+
+    var w1 = '<div class="nbw"><div class="nbw-l">💰 총 매출<s>누적</s></div>'
+      + '<div class="nbw-v">' + F(rev) + '<small>원</small></div>'
+      + '<div class="nbw-k"><span>판매 ' + F(sales) + '건</span><span class="mut">' + esc(String(ls('biz_gate_updated','')).slice(0,10)) + '</span></div>'
+      + '<div class="nbw-s">판매처별 내역 미입력 · 총괄 기록값</div></div>';
+    var w2 = '<div class="nbw"><div class="nbw-l">💳 피클 매입<s>구글플레이</s></div>'
+      + '<div class="nbw-v">' + F(buy) + '<small>원</small></div>'
+      + '<div class="nbw-k"><span>' + PAY.length + '건</span><span class="mut">12월</span></div>'
+      + '<div class="nbw-s">VAT 포함 실결제 · KT 결제</div></div>';
+    var mx = Math.max(rev, buy, 1);
+    var w3 = '<div class="nbw sp2"><div class="nbw-l">📊 매출 vs 매입<s>12월 누적</s></div>'
+      + '<div class="nbb"><i>매출</i><span class="tr"><u style="width:' + (rev / mx * 100).toFixed(1) + '%"></u></span><b>' + F(rev) + '원</b></div>'
+      + '<div class="nbb"><i>매입</i><span class="tr"><u class="o" style="width:' + (buy / mx * 100).toFixed(1) + '%"></u></span><b>' + F(buy) + '원</b></div>'
+      + '<div class="nbw-k"><span class="dn">순 ' + (rev - buy < 0 ? '−' : '+') + F(Math.abs(rev - buy)) + '원</span>'
+      + '<span class="mut">매출은 매입의 ' + (buy ? Math.round(rev / buy * 100) : 0) + '%</span></div></div>';
+
+    var d = LOG.days, deltas = [], i;
+    for (i = 0; i < d.length; i++) deltas.push(i ? d[i][1] - d[i-1][1] : d[i][1]);
+    var dmax = Math.max.apply(null, deltas) || 1;
+    var W = 320, H = 104, base = H - 18, top = 18, slot = (W - 8) / d.length, bw = Math.min(30, slot * 0.54);
+    var bars = '', xl = '';
+    for (i = 0; i < d.length; i++){
+      var hgt = Math.max(2, deltas[i] / dmax * (base - top));
+      var x = 4 + slot * i + (slot - bw) / 2;
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + (base - hgt).toFixed(1) + '" width="' + bw.toFixed(1)
+        + '" height="' + hgt.toFixed(1) + '" rx="3.5" fill="#1C6E4E" fill-opacity="' + (i === d.length - 1 ? '1' : '.26') + '"/>'
+        + '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (base - hgt - 5).toFixed(1) + '" text-anchor="middle"'
+        + ' font-size="9" font-weight="700" fill="#555A53">' + deltas[i] + '</text>';
+      xl += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle"'
+        + ' font-size="8.6" font-weight="600" fill="#8A9086">' + d[i][0] + '</text>';
+    }
+    var w4 = '<div class="nbw sp2"><div class="nbw-l">📈 일별 유입<s>리틀리 · 새 방문</s></div>'
+      + '<svg class="nbc" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="12월 12일부터 17일까지 리틀리 일별 새 방문 막대 그래프">'
+      + '<line x1="4" y1="' + base + '" x2="' + (W - 4) + '" y2="' + base + '" stroke="#E2E5DF" stroke-width="1"/>'
+      + bars + xl + '</svg>'
+      + '<div class="nbw-s">최고 <b>' + dmax + '명</b> (12-14) · 오늘 <b>' + deltas[deltas.length-1] + '명</b> · 누적 <b>'
+      + (pvTot === null ? '—' : F(pvTot) + '명') + '</b></div></div>';
+
+    var cmax = 1;
+    LOG.ch.forEach(function(c){ if (c[2] > cmax) cmax = c[2]; });
+    var w5 = '<div class="nbw sp2"><div class="nbw-l">🧭 채널별 유입<s>누적 방문</s></div>'
+      + LOG.ch.map(function(c){
+          return '<div class="nbb"><i>' + c[0] + ' ' + esc(c[1]) + '</i>'
+            + '<span class="tr"><u style="width:' + (c[2] / cmax * 100).toFixed(1) + '%"></u></span><b>' + c[2] + '</b></div>';
+        }).join('')
+      + '<div class="nbw-s">4대 플랫폼 · 12-12 ~ 12-17 누적 순 방문자</div></div>';
+
+    var w6 = '<div class="nbw"><div class="nbw-l">👀 오늘<s>' + esc(String(stamp).slice(0, 5)) + '</s></div>'
+      + '<div class="nbw-v' + (todayPv === null ? ' na' : '') + '">' + (todayPv === null ? '집계 전' : F(todayPv) + '<small>명</small>') + '</div>'
+      + '<div class="nbw-k">' + (todayClk === null ? '' : '<span>클릭 ' + F(todayClk) + '</span>')
+      + (pPv !== null && todayPv !== null && todayPv !== pPv
+          ? '<span class="' + (todayPv < pPv ? 'dn' : '') + '">전일 대비 ' + (todayPv > pPv ? '+' : '−') + F(Math.abs(todayPv - pPv)) + '</span>' : '')
+      + '</div><div class="nbw-s">누적 <b>' + (pvTot === null ? '—' : F(pvTot) + '명') + '</b> · 클릭률 <b>'
+      + (ctr === null ? '—' : ctr + '%') + '</b></div></div>';
+
+    var headTxt = (document.querySelector('.brand p') || {}).textContent || '';
+    var aiM = headTxt.match(/AI 직원\s*(\d+)\s*명/);
+    var aiN = aiM ? Number(aiM[1]) : null;
+    var w7 = '<div class="nbw"><div class="nbw-l">👥 가동 인원<s>8개 층</s></div>'
+      + '<div class="nbw-v">' + (aiN === null ? '—' : (aiN + 3)) + '<small>명</small></div>'
+      + '<div class="nbw-k">' + (aiN === null ? '' : '<span>AI ' + aiN + '</span>') + '<span class="mut">임원 3</span></div>'
+      + '<div class="nbw-s">대표님 포함 · 전 층 가동</div></div>';
+
+    var chip = ($('dcChipTxt') || {}).textContent || '';
+    var sideTxt = ($('dcSide') || {}).innerText || '';
+    var remM = chip.match(/남은\s*([\d,]+)\s*회/) || sideTxt.match(/남은\s*([\d,]+)\s*회/);
+    var engM = chip.match(/엔진\s*(\d+)/) || sideTxt.match(/(\d+)\s*종/);
+    var rem = remM ? Number(remM[1].replace(/,/g, '')) : null;
+    var remLabel = '남은 호출';
+    if (rem === null){
+      var lims = sideTxt.match(/([\d,]+)회\/일/g) || [];
+      var sumLim = lims.reduce(function(a, x){ return a + Number(x.replace(/[^0-9]/g, '')); }, 0);
+      if (sumLim > 0){ rem = sumLim; remLabel = '하루 한도 합계 · 잔여 100%'; }
+    }
+    var w8 = '<div class="nbw"><div class="nbw-l">🔋 엔진<s>무료 풀</s></div>'
+      + '<div class="nbw-v' + (rem === null ? ' na' : '') + '">' + (rem === null ? (engM ? engM[1] + '종' : '집계 전') : F(rem) + '<small>회</small>') + '</div>'
+      + '<div class="nbw-k">' + (engM ? '<span>' + engM[1] + '종 가동</span>' : '<span class="mut">확인 중</span>')
+      + '<span class="mut">' + remLabel + '</span></div>'
+      + '<div class="nbw-s">그로 · 재미 · 오픈 (무료 엔진 풀)</div></div>';
+
+    var ev = window.NBEV || null;
+    var w9 = '<div class="nbw"><div class="nbw-l">🛗 동선<s>3대 엘리베이터</s></div>'
+      + '<div class="nbw-v' + (!ev ? ' na' : '') + '">' + (ev ? Math.round(ev.bot) + '<small>%</small>' : '—') + '</div>'
+      + '<div class="nbw-k"><span class="mut">피크 대기 병목</span>'
+      + (ev ? '<span' + (ev.bot <= ev.bot0 ? '' : ' class="dn"') + '>개편 전 ' + Math.round(ev.bot0) + '%</span>' : '') + '</div>'
+      + '<div class="nbw-s">' + (ev ? '코어 부하 <b>' + ev.load.join(' : ') + '</b> · 보고 동선 <b>' + ev.n + '건</b>' : '테스트 실행 전') + '</div></div>';
+
+    /* 층별 진행률 — stat2 의 LIVE 목록(페이지가 계산한 값)에서 읽는다 */
+    var fcells = '', sum = 0, cnt = 0;
+    var lis = document.querySelectorAll('#stat2 .st.live ul li');
+    var arr = [];
+    Array.prototype.forEach.call(lis, function(li){
+      var b = li.querySelector('span'), iEl = li.querySelector('i');
+      var nm = b ? b.textContent.trim() : '', v = iEl ? iEl.textContent.trim() : '';
+      var m = v.match(/(\d+)\s*%/);
+      if (nm) arr.push([nm.slice(0, 2).replace(/[^0-9]/g, ''), m ? Number(m[1]) : null, nm]);
+    });
+    arr.sort(function(a, b){ return Number(b[0]) - Number(a[0]); });
+    arr.forEach(function(x){
+      if (x[1] !== null){ sum += x[1]; cnt++; }
+      fcells += '<div class="nbf-c"><span class="nbf-t"><i style="height:' + Math.max(6, x[1] === null ? 0 : x[1]) + '%"></i></span>'
+        + '<small>' + (x[0] ? x[0] + 'F' : '') + '</small><b>' + (x[1] === null ? '—' : x[1] + '%') + '</b></div>';
+    });
+    var avg = cnt ? Math.round(sum / cnt) : 0;
+    var w10 = '<div class="nbw sp4"><div class="nbw-l">📋 층별 업무 진행률<s>진행 중 건 기준</s></div>'
+      + '<div class="nbf">' + (fcells || '<div class="nbw-s">집계 전</div>') + '</div>'
+      + '<div class="nbw-s">전 층 평균 <b>' + avg + '%</b> · 진행 <b>' + cnt + '건</b> · 매일 07:32 자가체크</div></div>';
+
+    return '<div class="nbg">' + w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8 + w9 + w10 + '</div>';
+  }
+
+  /* ══ ② 채널 현황 — 판매/홍보 구분 · 플랫폼별 지표 ═══════════════ */
+  function chHref(key){
+    var M = { store:'https://litt.ly/agudwns779_', gumroad:'https://agudwns.gumroad.com',
+      insta:'https://www.instagram.com/dailykit.kr/', threads:'https://www.threads.com/@dailykit.kr',
+      youtube:'https://www.youtube.com/@dailykitnote', blog:'https://dailykitnote.blogspot.com',
+      kakao:'https://emoticonstudio.kakao.com', global:'' };
+    return M[key] || '';
+  }
+  var REF = { insta:20, threads:16, youtube:8 };   /* platform_traffic_log.json 리틀리 유입(누적 방문) */
+  function trafficHTML(){
+    var t = traffic();
+    var stamp = t.updated_at ? String(t.updated_at).replace('T',' ').slice(5, 16) : LOG.at;
+    var g = t.gumroad || {}, th = t.threads || {};
+    var pvT = N(t.littly_pv, null), clkT = N(t.littly_clicks, null), ordT = N(t.littly_orders, null);
+    var todayPv = N(t.today_pv, null), todayClk = N(t.today_click, null), todayOrd = N(t.today_orders, null);
+    var igF = N(t.instagram_followers, null), igP = N(t.instagram_posts, N((t.instagram||{}).posts, null));
+    var thF = N(t.threads_followers, N(th.followers, null)), thV = N(t.threads_views, N(th.views, null)), thP = N(t.threads_posts, N(th.posts, null));
+    var thNote = String(th.views_note || '');
+    var thToday = (thNote.match(/12-17\s*(\d+)/) || [])[1] || null;   /* 30일 조회 메모의 12-17 값 */
+    var prevIg = N((t.prev || {}).instagram_followers, null);
+
+    function rows(list){
+      return '<div class="nbw-r">' + list.map(function(r){
+        return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>';
+      }).join('') + '</div>';
+    }
+    function widget(o){
+      var inner = '<div class="nbw-l">' + o.icon + ' ' + esc(o.name) + '<s>' + esc(o.sub) + '</s></div>'
+        + '<div class="nbw-v' + (o.val === null ? ' na' : '') + '">'
+        + (o.val === null ? '집계중' : esc(o.val) + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '')) + '</div>'
+        + (o.chips && o.chips.length ? '<div class="nbw-k">' + o.chips.map(function(c){
+            return '<span class="' + (c[1] || '') + '">' + esc(c[0]) + '</span>'; }).join('') + '</div>' : '')
+        + rows(o.rows || []);
+      var u = chHref(o.key);
+      var cls = 'nbw' + (o.sp2 ? ' sp2' : '');
+      return u ? '<a class="' + cls + '" href="' + u + '" target="_blank" rel="noopener noreferrer" title="' + esc(o.name) + ' 새 창에서 열기" style="text-decoration:none">' + inner + '</a>'
+               : '<div class="' + cls + '">' + inner + '</div>';
+    }
+    var sell = ''
+      + widget({ icon:'🛍️', name:'리틀리', sub:'판매 · 3F', key:'store', sp2:true,
+          val: todayPv === null ? null : F(todayPv), unit:'명 · 오늘 방문',
+          chips: [[clkT !== null ? '상품 클릭 ' + F(clkT) : ''], [ordT === 0 ? '판매 0' : (ordT === null ? '' : '판매 ' + ordT),
+                  ordT === 0 ? 'dn' : '']],
+          rows: [['누적 방문', pvT === null ? '집계중' : F(pvT) + ' PV'],
+                 ['상품 클릭', clkT === null ? '집계중' : F(clkT) + (pvT ? ' (' + Math.round(clkT / pvT * 100) + '%)' : '')],
+                 ['판매', ordT === null ? '집계중' : F(ordT) + '건 · 매출 ' + F(N((t.littly || {}).revenue, 0)) + '원']] })
+      + widget({ icon:'🌐', name:'Gumroad', sub:'판매 · 해외', key:'gumroad', sp2:true,
+          val: N(g.orders, 0) === 0 ? '0' : F(g.orders), unit:'건 · 판매',
+          chips: [['상품 ' + N(g.products, 0) + '종', 'mut'], ['$' + N(g.revenue_usd, 0), 'mut']],
+          rows: [['상품 조회', '집계중'],
+                 ['판매', F(N(g.orders, 0)) + '건'],
+                 ['매출', '$' + N(g.revenue_usd, 0).toFixed(2)]] });
+    var promo = ''
+      + widget({ icon:'📸', name:'인스타그램', sub:'홍보 · 5F', key:'insta',
+          val: igF === null ? null : F(igF), unit:'명 · 팔로워',
+          chips: [['리틀리 유입 ' + REF.insta, 'mut']],
+          rows: [['프로필 조회', '집계중'],
+                 ['게시물', igP === null ? '집계중' : F(igP) + '개'],
+                 ['팔로워 증감', (prevIg !== null && igF !== null) ? (igF - prevIg >= 0 ? '+' : '−') + Math.abs(igF - prevIg) + ' (전일)' : '집계중']] })
+      + widget({ icon:'🧵', name:'스레드', sub:'홍보 · 5F', key:'threads',
+          val: thToday === null ? null : F(thToday), unit:'회 · 프로필 조회',
+          chips: [['30일 ' + (thV === null ? '집계중' : F(thV)), 'mut'], ['리틀리 유입 ' + REF.threads, 'mut']],
+          rows: [['팔로워', thF === null ? '집계중' : F(thF) + '명'],
+                 ['게시물', thP === null ? '집계중' : F(thP) + '개'],
+                 ['30일 조회', thV === null ? '집계중' : F(thV) + '회']] })
+      + widget({ icon:'▶️', name:'유튜브', sub:'홍보 · 5F', key:'youtube',
+          val: null, unit:'', chips: [['구독자 집계중', 'mut'], ['리틀리 유입 ' + REF.youtube, 'mut']],
+          rows: [['오늘 조회', '집계중'], ['누적 조회', '집계중'], ['구독자', '집계중']] })
+      + widget({ icon:'📝', name:'블로그', sub:'홍보 · 5F', key:'blog',
+          val: null, unit:'', chips: [['애드센스 심사 중', 'mut']],
+          rows: [['오늘 조회', '집계중'], ['누적 조회', '집계중'], ['색인', '집계중']] });
+    return '<div class="nbgrp">🛒 판매 채널<s>결제·정산이 일어나는 곳</s></div>'
+      + '<div class="nbg">' + sell + '</div>'
+      + '<div class="nbgrp" style="margin-top:12px">📣 홍보 채널<s>사람을 모으는 곳</s></div>'
+      + '<div class="nbg">' + promo + '</div>'
+      + '<div class="nbw-s" style="margin-top:8px">' + esc(stamp) + ' 집계 · platform_traffic_log.json · 집계되지 않은 항목은 숫자를 만들지 않고 <b>집계중</b>으로 둡니다</div>';
+  }
+
+  /* ══ ③ 매입 · 피클 결제 ═════════════════════════════════════════ */
+  function buyHTML(){
+    var total = PAY.reduce(function(s, p){ return s + p.amount; }, 0);
+    var vat = PAY.reduce(function(s, p){ return s + (p.vat || 0); }, 0);
+    var by = {};
+    PAY.forEach(function(p){ by[p.item] = (by[p.item] || 0) + p.amount; });
+    var keys = Object.keys(by).sort(function(a, b){ return by[b] - by[a]; });
+    var imax = Math.max.apply(null, keys.map(function(k){ return by[k]; }).concat([1]));
+    var rows = PAY.slice().sort(function(a, b){ return a.d < b.d ? 1 : -1; }).map(function(p){
+      return '<tr><td>' + esc(p.d.slice(5)) + '</td><td>' + esc(p.item) + '<br><small style="color:#8A9086">' + esc(p.order) + '</small></td>'
+        + '<td class="r">' + F(p.amount) + '원</td></tr>';
+    }).join('');
+    return '<div class="nbg">'
+      + '<div class="nbw sp2"><div class="nbw-l">💳 피클 매입 총액<s>누적</s></div>'
+      + '<div class="nbw-v">' + F(total) + '<small>원</small></div>'
+      + '<div class="nbw-k"><span>' + PAY.length + '건</span><span class="mut">VAT ' + F(vat) + '원 포함</span></div>'
+      + '<div class="nbw-s">Google Play · KT 결제 · 12-12 ~ 12-16</div></div>'
+      + '<div class="nbw sp2"><div class="nbw-l">🧾 상품 구성<s>항목별 금액</s></div>'
+      + keys.map(function(k){
+          return '<div class="nbb"><i>' + esc(k) + '</i>'
+            + '<span class="tr"><u class="o" style="width:' + (by[k] / imax * 100).toFixed(1) + '%"></u></span>'
+            + '<b>' + F(by[k]) + '원</b></div>';
+        }).join('')
+      + '<details class="nbd"><summary>영수증 ' + PAY.length + '건 보기</summary>'
+      + '<table class="nbtbl"><thead><tr><th>일시</th><th>상품 · 주문번호</th><th class="r">금액</th></tr></thead><tbody>' + rows + '</tbody></table></details>'
+      + '</div></div>';
+  }
+
+  /* ══ ④ 비사업자 게이지 ══════════════════════════════════════════ */
+  function bizHTML(){
+    var s = N(ls('sales_total_all', 0), 0), r = N(ls('revenue_total_krw', 0), 0);
+    function gauge(label, now, goal, left){
+      var p = Math.min(100, now / goal * 100);
+      return '<div class="nbw"><div class="nbw-l">' + label + '<s>기준 ' + esc(goal) + '</s></div>'
+        + '<div class="nbw-v">' + (p < 10 ? p.toFixed(1) : Math.round(p)) + '<small>%</small></div>'
+        + '<div class="nbb" style="grid-template-columns:1fr"><span class="tr"><u style="width:' + p.toFixed(1) + '%"></u></span></div>'
+        + '<div class="nbw-s">' + left + '</div></div>';
+    }
+    return '<div class="nbg">'
+      + gauge('🧾 사업자등록 권고선', s, 20, '지금 <b>' + F(Math.max(0, 20 - s)) + '건</b> 남음 · 누적 ' + F(s) + '건')
+      + gauge('📮 통신판매업 면제선', s, 50, '지금 <b>' + F(Math.max(0, 50 - s)) + '건</b> 남음')
+      + gauge('💰 연 소득 상한', r, 19000000, '상한까지 <b>' + F(Math.max(0, 19000000 - r)) + '원</b>')
+      + '<div class="nbw"><div class="nbw-l">🟢 상태<s>비사업자</s></div>'
+      + '<div class="nbw-v">안전<small>구간</small></div>'
+      + '<div class="nbw-s">18건·45건·1,710만 원에서 알림 · 법정 2,000만 원선 별도</div></div></div>';
+  }
+
+  /* ══ ⑤ 국내·해외 세무 ═══════════════════════════════════════════ */
+  function taxHTML(){
+    var fx = N(ls('fx_usd_krw', 0), 0) || 1340.71;
+    var ln = N(ls('sales_littly_n', 0), 0), lk = N(ls('sales_littly_krw', 0), 0);
+    var gn = N(ls('sales_gumroad_n', 0), 0), gu = N(ls('sales_gumroad_usd', 0), 0);
+    var ap = N(ls('adsense_pays', 0), 0), au = N(ls('adsense_usd', 0), 0), ak = N(ls('adsense_krw', 0), 0);
+    var lf = lk * 0.0869;
+    var akrw = ak > 0 ? ak : au * fx;
+    var net = Math.max(0, lk - lf) + akrw;
+    var CAP = 19000000;
+    var p = Math.min(100, net / CAP * 100);
+    function seller(e, nm, key, cells, foot){
+      var inner = '<div class="nbw-l">' + e + ' ' + esc(nm) + '</div>'
+        + cells.map(function(c){ return '<div class="nbb" style="grid-template-columns:1fr 66px"><i>' + esc(c[0]) + '</i><b>' + esc(c[1]) + '</b></div>'; }).join('')
+        + '<div class="nbw-s">' + foot + '</div>';
+      var u = chHref(key);
+      return u ? '<a class="nbw" href="' + u + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none" title="' + esc(nm) + ' 새 창에서 열기">' + inner + '</a>'
+               : '<div class="nbw">' + inner + '</div>';
+    }
+    return '<div class="nbg">'
+      + '<div class="nbw sp4"><div class="nbw-l">🧾 연 소득 안전 상한<s>1,900만 원</s></div>'
+      + '<div class="nbw-v">' + (p < 10 ? p.toFixed(1) : Math.round(p)) + '<small>% 사용</small></div>'
+      + '<div class="nbb" style="grid-template-columns:1fr"><span class="tr"><u style="width:' + p.toFixed(1) + '%"></u></span></div>'
+      + '<div class="nbw-s">실수령 기준 <b>' + F(net) + '원</b> · 상한까지 <b>' + F(Math.max(0, CAP - net)) + '원</b> · 법정 2,000만 원선(건보) 별도 · 환율 <b>' + F(fx) + '원/$</b></div></div>'
+      + seller('🛍️','리틀리','store',[['판매', F(ln) + '건'], ['매출', F(lk) + '원'], ['실수령', F(Math.max(0, lk - lf)) + '원']], '수수료 8.69% · 매주 금요일 정산')
+      + seller('🌐','Gumroad','gumroad',[['판매', F(gn) + '건'], ['매출', '$' + gu.toFixed(2)]], '수수료 10%+$0.50 · $100부터 입금')
+      + seller('📝','블로그 애드센스','blog',[['지급', F(ap) + '회'], ['수익', '$' + au.toFixed(2)]], '$100 넘으면 매월 지급')
+      + seller('▶️','유튜브','youtube',[['수익화', '심사 전'], ['광고', '$0.00']], '구독 1,000 · 시청 4,000시간 요건 후')
+      + '<div class="nbw sp4"><details class="nbd" style="border-top:0;padding-top:0"><summary>계산 기준 · 주의사항</summary>'
+      + '<div class="nbw-s" style="margin-top:6px">국내·해외 전부 합산해 관리하고, 해외 달러 수익도 5월 종합소득세 신고 대상입니다. 건보 보수외소득 기준선은 연 2,000만 원(초과분에만 부과), 사내 안전 상한은 1,900만 원입니다. 판매처별 금액이 아직 입력되지 않아 판매처 카드는 0건·0원이며, 위 요약의 누적 1건·19,000원은 총괄 기록값입니다.</div>'
+      + '</details></div></div>';
+  }
+
+  /* 팀 카드(전체 보기)에서 위 채널 위젯과 겹치는 '수익·판매 플랫폼 현황판' 카드는 접는다
+     — 같은 내용이 두 번 나오고, 그 카드의 미집계 값(135+ · +20+)은 실측이 아니기 때문. */
+  function hideDup(){
+    var body = $('dkBody'); if (!body) return;
+    var cards = body.children;
+    if (!cards || !cards.length) return;
+    var firstH = (cards[0].querySelector && cards[0].querySelector('h4')) ? cards[0].querySelector('h4').textContent : '';
+    if (String(firstH).indexOf('오늘 사옥') < 0) return;
+    Array.prototype.forEach.call(cards, function(c){
+      if (!c.querySelector) return;
+      var h = c.querySelector('h4');
+      if (h && String(h.textContent).indexOf('수익·판매') >= 0) c.style.display = 'none';
+    });
+  }
+
+  /* ══ 실행 ═══════════════════════════════════════════════════════ */
+  function boot(){
+    try { wrap(); } catch(e){}
+    mount('kpiHero', kpiHTML);
+    mount('traffic', trafficHTML, function(){
+      var t = traffic();
+      var pv = N(t.littly_pv, null);
+      return (pv === null ? '' : '리틀리 누적 ' + F(pv) + ' PV') + (N(t.instagram_followers, null) !== null ? ' · 인스타 ' + t.instagram_followers + '명' : '');
+    });
+    mount('buySync', buyHTML, function(){ return '누적 ' + F(PAY.reduce(function(s, p){ return s + p.amount; }, 0)) + '원 · ' + PAY.length + '건'; });
+    mount('bizGate', bizHTML, function(){ return '누적 판매 ' + F(N(ls('sales_total_all', 0), 0)) + '건 · 소득 ' + F(N(ls('revenue_total_krw', 0), 0)) + '원'; });
+    mount('taxSync', taxHTML, function(){ return '판매처별 입력 전 · 총괄 1건 · 19,000원'; });
+    try { hideDup(); } catch(e){}
+    try {
+      var body = $('dkBody');
+      if (body && !body.__nbDup){
+        body.__nbDup = 1;
+        new MutationObserver(function(){ try { hideDup(); } catch(e){} }).observe(body, { childList:true });
+      }
+    } catch(e){}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 60); });
+  else setTimeout(boot, 60);
+  setTimeout(boot, 800);
+  setTimeout(boot, 2600);
+  setTimeout(boot, 5200);
+})();
+</script>
+
 </body>
 </html>
