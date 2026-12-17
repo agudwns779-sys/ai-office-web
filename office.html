@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="데일리킷 사옥">
-<title>데일리킷 AI 사옥</title>
+<title>데일리킷 AI 사옥 v3 시안</title>
 <style>
 /* ============================================================
    데일리킷 AI 사옥 — 임원실(8F)·전 직원 착석·토큰바 2D 타이쿤 화면
@@ -2138,6 +2138,144 @@ body.kb .kmodal{ align-items:flex-start; padding:8px; }
   box-shadow:0 0 0 2px rgba(212,175,55,0.22); }
 
 </style>
+<style id="v3css">
+/* ══════════════════════════════════════════════════════════════════
+   데일리킷 AI 사옥 v3 시안 — 명령창 자유 리사이즈 · 총괄 AI · 연결 상태
+   (기존 office.html 위에 얹는 추가 스타일만 담는다)
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 명령창 리사이즈 손잡이 ───────────────────────────────── */
+.chatp{ position:fixed; }
+.chatp.v3-sized{ width:auto; height:auto; }
+.v3-rz{ position:absolute; z-index:6; background:transparent; touch-action:none; }
+.v3-rz-e{ top:44px; right:-1px; bottom:26px; width:12px; cursor:ew-resize;
+  border-radius:0 18px 18px 0; }
+.v3-rz-e::after{ content:''; position:absolute; top:50%; right:3px; width:3px; height:36px; margin-top:-18px;
+  border-radius:99px; background:rgba(217,190,124,.34); transition:background .15s; }
+.v3-rz-e:hover::after, .chatp.v3-resizing .v3-rz-e::after{ background:#D9BE7C; }
+.v3-rz-se{ right:-1px; bottom:-1px; width:22px; height:22px; cursor:nwse-resize; }
+.v3-rz-se::after{ content:''; position:absolute; right:5px; bottom:5px; width:11px; height:11px;
+  border-right:3px solid rgba(217,190,124,.55); border-bottom:3px solid rgba(217,190,124,.55);
+  border-radius:0 0 4px 0; }
+.v3-rz-se:hover::after, .chatp.v3-resizing .v3-rz-se::after{ border-color:#D9BE7C; }
+.chatp.v3-resizing{ user-select:none; }
+.chatp.v3-resizing .chatp-feed{ pointer-events:none; }
+.chatp-grip{ cursor:ns-resize; }
+.chatp-grip::before{ background:rgba(217,190,124,.38); }
+
+/* ── ② 크기 프리셋 (S · M · L · 전체) ─────────────────────── */
+.v3-presets{ display:inline-flex; gap:3px; margin-left:auto; padding:2px; border-radius:9px;
+  background:rgba(9,14,22,.42); border:1px solid rgba(148,163,184,.16); }
+.v3-presets button{ width:27px; height:24px; border-radius:6px; border:0; background:transparent;
+  color:#C9D2DE; font:800 calc(10.5px*var(--s))/1 var(--f-num,monospace); cursor:pointer; }
+.v3-presets button:hover{ background:rgba(217,190,124,.14); color:#F3E7CB; }
+.v3-presets button.on{ background:rgba(217,190,124,.26); color:#FDF3D2; box-shadow:inset 0 0 0 1px rgba(217,190,124,.6); }
+.chatp-h .cp-sub{ margin-right:2px; }
+
+/* ── ③ 연결 상태 배지 ──────────────────────────────────────── */
+.v3-conn{ display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:99px;
+  font-size:calc(10px*var(--s)); font-weight:900; letter-spacing:.01em; white-space:nowrap;
+  background:rgba(148,163,184,.12); color:#C9D2DE; border:1px solid rgba(148,163,184,.22); cursor:pointer; }
+.v3-conn.ok{ background:rgba(52,211,153,.16); color:#A7F3D0; border-color:rgba(52,211,153,.5); }
+.v3-conn.wake{ background:rgba(217,190,124,.18); color:#F1DCA7; border-color:rgba(217,190,124,.55); }
+.v3-conn.wake i{ display:inline-block; width:7px; height:7px; border-radius:50%; background:#D9BE7C; animation:v3pulse 1.1s ease-in-out infinite; }
+.v3-conn.bad{ background:rgba(248,113,113,.16); color:#FECACA; border-color:rgba(248,113,113,.5); }
+.v3-conn.nokey{ background:rgba(217,190,124,.12); color:#F1DCA7; border-color:rgba(217,190,124,.4); }
+@keyframes v3pulse{ 0%,100%{ opacity:.35; transform:scale(.8) } 50%{ opacity:1; transform:scale(1.15) } }
+
+/* ── ④ 총괄 AI 바 ──────────────────────────────────────────── */
+.v3-cmd{ display:flex; align-items:center; gap:5px; margin-bottom:6px; }
+.v3-mode{ flex:0 0 auto; height:30px; padding:0 10px; border-radius:9px; cursor:pointer; white-space:nowrap;
+  font-size:calc(11.4px*var(--s)); font-weight:900; color:#E8E2D2;
+  background:#101826; border:1.5px solid rgba(217,190,124,.4); }
+.v3-mode.on{ color:#0B1120; background:linear-gradient(180deg,#F0DCA8,#D9BE7C); border-color:#F0DCA8;
+  box-shadow:0 2px 0 rgba(217,190,124,.45); }
+.v3-cmd select{ flex:0 0 auto; height:30px; max-width:96px; border-radius:9px; padding:0 4px;
+  background:#101826; color:#E8E2D2; border:1.5px solid rgba(217,190,124,.3);
+  font-family:inherit; font-size:calc(11px*var(--s)); font-weight:800; }
+.v3-ctx{ flex:1; min-width:0; font-size:calc(9.8px*var(--s)); font-weight:800; color:#93A0B4;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.v3-ctx b{ color:#EBDAB0; }
+
+/* ── ⑤ 시안 미리보기 패널 ──────────────────────────────────── */
+.v3-prev{ flex:0 0 auto; display:flex; flex-direction:column; max-height:38%; min-height:120px;
+  border-top:1.5px solid rgba(217,190,124,.45); background:#0B1220; }
+.v3-prev[hidden]{ display:none; }
+.v3-prev>header{ display:flex; align-items:center; gap:6px; padding:6px 9px; background:#0E1726;
+  border-bottom:1px solid rgba(217,190,124,.22); }
+.v3-prev>header b{ font-size:calc(11.4px*var(--s)); font-weight:900; color:#F1DCA7; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; }
+.v3-prev-tabs{ display:inline-flex; gap:2px; margin-left:auto; }
+.v3-prev-tabs button{ height:23px; padding:0 8px; border-radius:7px; border:1px solid rgba(245,241,232,.18);
+  background:rgba(245,241,232,.06); color:#E8E2D2; font-size:calc(10px*var(--s)); font-weight:900; cursor:pointer; }
+.v3-prev-tabs button.on{ background:rgba(217,190,124,.26); color:#FDF3D2; border-color:#D9BE7C; }
+.v3-prev-x{ width:23px; height:23px; border-radius:7px; border:1px solid rgba(245,241,232,.18);
+  background:rgba(245,241,232,.06); color:#F5F1E8; font-size:12px; cursor:pointer; }
+.v3-prev-body{ flex:1; min-height:0; overflow:auto; padding:8px; }
+.v3-prev-body iframe{ width:100%; min-height:240px; height:100%; border:0; border-radius:10px; background:#fff; }
+.v3-prev-body pre{ margin:0; white-space:pre-wrap; word-break:break-word; font:calc(11px*var(--s))/1.55 var(--f-num,monospace);
+  color:#D8E2EE; }
+.v3-prev-body .v3-copy{ white-space:pre-wrap; word-break:break-word; font-size:calc(12.2px*var(--s)); line-height:1.6; color:#F5F1E8; }
+.v3-prev-foot{ display:flex; gap:6px; padding:0 9px 7px; }
+.v3-prev-foot button{ flex:1; height:30px; border-radius:9px; font-size:calc(11px*var(--s)); font-weight:900; cursor:pointer;
+  background:#101826; color:#E8E2D2; border:1.5px solid rgba(217,190,124,.36); }
+.v3-prev-foot button:hover{ border-color:#D9BE7C; color:#FDF3D2; }
+
+/* 총괄 AI 답변 카드 — 피드 안에서 한눈에 */
+.v3-ans{ margin:6px 0 2px; padding:11px 12px; border-radius:12px; background:#0E1726;
+  border:1.5px solid rgba(217,190,124,.45); color:#F5F1E8; }
+.v3-ans h5{ display:flex; align-items:center; gap:6px; margin:0 0 6px; font-size:calc(12.6px*var(--s)); font-weight:900; color:#F1DCA7; }
+.v3-ans h5 .m{ margin-left:auto; display:flex; gap:4px; }
+.v3-ans h5 .m span{ font-size:calc(9.4px*var(--s)); font-weight:800; padding:1px 7px; border-radius:999px;
+  background:rgba(217,190,124,.16); border:1px solid rgba(217,190,124,.45); color:#F1DCA7; }
+.v3-ans .tx{ white-space:pre-wrap; word-break:break-word; font-size:calc(12.4px*var(--s)); line-height:1.62; }
+.v3-ans .go{ display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; }
+.v3-ans .go button{ height:28px; padding:0 9px; border-radius:8px; font-size:calc(10.6px*var(--s)); font-weight:900; cursor:pointer;
+  background:rgba(217,190,124,.18); color:#FDF3D2; border:1px solid rgba(217,190,124,.55); }
+
+/* 직원 업데이트 — '새로 쓸 수 있게 된 기능' 목록 */
+.v3-feat{ margin-top:10px; padding:10px 11px; border-radius:11px; background:#0E1726;
+  border:1.5px solid rgba(52,211,153,.4); }
+.v3-feat>b{ display:block; font-size:calc(12px*var(--s)); font-weight:900; color:#A7F3D0; margin-bottom:5px; }
+.v3-feat ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.v3-feat li{ display:flex; gap:6px; font-size:calc(11.4px*var(--s)); line-height:1.5; color:#E8F1EC; }
+.v3-feat li i{ font-style:normal; flex:0 0 auto; }
+
+/* ── ⑥ 폰(≤939px) — 기본은 전체 화면, S/M/L·손잡이로 '띄운 창' ──
+   사옥은 폰에서 대화창을 화면 전체로 강제한다(height:auto !important).
+   그 상태로는 미리보기가 붙으면 입력창이 화면 밖으로 밀리므로,
+   크기를 고르면 아래에서 올라오는 '띄운 창'으로 바꿔 높이를 고정한다. */
+@media (max-width:939px){
+  .v3-rz-e{ display:none; }
+  .v3-presets button{ width:30px; height:26px; }
+  .v3-prev{ max-height:44%; }
+  .v3-prev-body iframe{ min-height:150px; }
+  .v3-ctx{ display:none; }
+  .chatp-h b{ font-size:calc(13.4px*var(--s)); white-space:nowrap; }
+  .chatp-h .cp-sub{ display:none; }
+  body.chatopen .chatp.v3-float{
+    top:auto !important; bottom:0 !important; left:0 !important; right:0 !important;
+    width:auto !important; height:var(--v3h, 64vh) !important;
+    max-height:calc(100dvh - 52px) !important;
+    border-radius:18px 18px 0 0 !important; border:2px solid var(--line2) !important; border-bottom:0 !important;
+  }
+  body.chatopen .chatp.v3-float .chatp-h{ padding-top:8px; }
+  body.chatopen .chatp.v3-float .chatp-grip{ display:flex !important; }
+  /* 전체(F) — 앱의 전체 화면 그대로. 다만 높이는 고정해야 미리보기가 입력창을 밀어내지 않는다 */
+  body.chatopen .chatp.v3-float.v3-full{
+    height:100dvh !important; max-height:100dvh !important; border-radius:0 !important; border:0 !important;
+  }
+  body.chatopen .chatp.v3-float.v3-full .chatp-grip{ display:none !important; }
+}
+
+/* 창이 좁을 때(S·M)는 사옥을 짜부라뜨리지 않는다 — L·전체일 때만 데이터센터 사이드바를 접는다
+   (기존 규칙은 창을 열기만 해도 사이드바를 지워 오른쪽이 비어 보였다) */
+@media (min-width:900px){
+  body.chatopen:not(.v3-wide) .bgrid{ grid-template-columns:minmax(0,1fr) 348px !important; }
+  body.chatopen:not(.v3-wide) #dcSide{ display:block !important; }
+}
+
+</style>
 </head>
 <body>
 <div class="app v2" id="app">
@@ -2374,14 +2512,35 @@ body.kb .kmodal{ align-items:flex-start; padding:8px; }
 <section class="chatp" id="chatp" hidden aria-label="지시 대화창">
   <header class="chatp-h" id="cpHead" title="헤더를 잡고 끌면 창을 옮길 수 있습니다">
     <b>💬 지시 대화창</b><span class="cp-sub" id="cpSub">피클(COO)에게</span><span class="cp-hand" id="cpHand" hidden></span>
-    <button class="cp-key cp-size" id="cpSize" type="button" aria-label="대화창 높이 바꾸기" title="누를 때마다 작게 → 보통 → 크게 (아래 손잡이로 직접 끌 수도 있습니다)">↕ <span id="cpSizeN">보통</span></button>
+    <span class="v3-conn" id="v3Conn" role="status" title="사옥 서버 연결 상태">⚪ 확인 중…</span>
+    <div class="v3-presets" id="v3Presets" role="group" aria-label="대화창 크기 프리셋">
+      <button type="button" data-v3size="s" title="작게">S</button>
+      <button type="button" data-v3size="m" title="보통">M</button>
+      <button type="button" data-v3size="l" title="크게">L</button>
+      <button type="button" data-v3size="full" title="전체 화면 크기">F</button>
+    </div>
     <button class="cp-key" id="cpKey" type="button" aria-label="릴레이 키 설정" title="릴레이 키 · 연결 상태">🔑</button>
     <button class="cp-x" id="cpClose" type="button" aria-label="닫기">✕</button>
   </header>
   <p class="chatp-note" id="cpNote" hidden></p>
   <div class="chatp-st" id="cpSt"></div>
   <div class="chatp-feed" id="cpFeed"></div>
+  <section class="v3-prev" id="v3Prev" hidden aria-label="시안 미리보기">
+    <header><b id="v3PrevTitle">시안 미리보기</b>
+      <div class="v3-prev-tabs"><button type="button" data-v3tab="view" class="on">보기</button><button type="button" data-v3tab="code">코드</button><button type="button" data-v3tab="copy">복사</button></div>
+      <button type="button" class="v3-prev-x" id="v3PrevClose" aria-label="미리보기 닫기">✕</button>
+    </header>
+    <div class="v3-prev-body" id="v3PrevBody"></div>
+  </section>
   <footer class="chatp-f">
+    <div class="v3-cmd" id="v3CmdBar">
+      <button id="v3Mode" class="v3-mode" type="button" aria-pressed="true" title="피클 한도 없이 데이터센터 무료 엔진으로 답합니다 · 명령창 안에서 시안까지">🧠 총괄 AI ON</button>
+      <select id="v3Preset" aria-label="총괄 AI 프리셋" title="빠름=1콜 · 균형=자동 · 2단계 검증=초안→검수">
+        <option value="auto">균형</option><option value="fast">빠름</option><option value="verify">2단계 검증</option>
+      </select>
+      <button id="v3Order" class="v3-mode" type="button" title="적어 둔 지시를 ⚡ 팀 인수인계·실행 파이프라인으로 넘깁니다">⚡ 팀 실행</button>
+      <span class="v3-ctx" id="v3Ctx">맥락 · 인계 보드 + 최근 대화 자동 주입</span>
+    </div>
     <div class="cp-row">
       <select id="cpTo" aria-label="지시 받을 직원"></select>
       <button id="cpExec" class="cp-exec on" type="button" aria-pressed="true" title="켜면 업무 지시가 자동으로 팀 배정 → 인수인계 → 실행 → 최종 보고까지 이어집니다 (끄면 일반 대화만)">⚡ 자동 실행 ON</button>
@@ -2706,7 +2865,7 @@ body.kb .kmodal{ align-items:flex-start; padding:8px; }
   <div class="box-card ibox-card" role="dialog" aria-label="아이템 현황판">
     <div class="box-head">
       <span class="box-em">🗂️</span>
-      <div class="box-tt"><b>아이템 현황판</b><i>데일리킷이 만들고 파는 상품·아이템 전체 <b id="itTotal">27</b>건 · 🛒 판매 5곳 · 📣 홍보 4곳 · 기준 2026-12-16</i></div>
+      <div class="box-tt"><b>아이템 현황판</b><i>데일리킷이 만들고 파는 상품·아이템 전체 <b id="itTotal">28</b>건 · 🛒 판매 5곳 · 📣 홍보 4곳 · 기준 2026-12-17</i></div>
       <button class="box-x" id="itX" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="ib-tabs" id="itTabs"></div>
@@ -3364,11 +3523,11 @@ function healthAllowed(){
 function refreshHealth(after){
   var done = function(ok){ try { paintTokens(); if (typeof chatStatusPaint === 'function') chatStatusPaint(); } catch(e){} if (after) after(ok); };
   if (!window.fetch || QUOTA.busy) { done(false); return; }
-  if (!healthAllowed()){ QUOTA.live = false; done(false); return; }
+  if (!healthAllowed() && !relayProxy()){ QUOTA.live = false; done(false); return; }
   QUOTA.busy = 1;
   var ctl = null, to = null;
   try { ctl = new AbortController(); to = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 7000); } catch(e){ ctl = null; }
-  fetch(QUOTA.relay + '/health', { cache:'no-store', signal: ctl ? ctl.signal : undefined })
+  fetch(v3RelayUrl('/health'), { cache:'no-store', signal: ctl ? ctl.signal : undefined })
     .then(function(r){ if (to) clearTimeout(to); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function(d){
       var q = d && d.quota;
@@ -5128,9 +5287,12 @@ function wallDecor(G, f, mode){
   s += kmWindow(G, kmWall2room(G, 29.2), wh * 0.47, kmWallW(G, 9.2), wh * 0.42);
   s += kmPortraits(G, kmWall2room(G, 40.2), wh * 0.46, kmWallW(G, 3.4), wh * 0.28, 1, acc);
   s += kmScreen(G, kmWall2room(G, 50.2), wh * 0.44, kmWallW(G, 14.0), wh * 0.42, 'sns', false);
-  s += kmScreen(G, kmWall2room(G, 65.4), wh * 0.44, kmWallW(G, 18.4), wh * 0.42, 'rev', false);
-  s += kmPortraits(G, kmWall2room(G, 85.6), wh * 0.42, kmWallW(G, 1.9), wh * 0.32, 1, acc);
-  s += wallClock(G, kmWall2room(G, 88.3), wh * 0.54, Math.min(wh * 0.075, BW * 0.016), acc);
+  s += kmScreen(G, kmWall2room(G, 65.4), wh * 0.44, kmWallW(G, 13.2), wh * 0.42, 'rev', false);
+  s += kmPortraits(G, kmWall2room(G, 79.8), wh * 0.42, kmWallW(G, 1.9), wh * 0.32, 1, acc);
+  /* v3 #5 — 예전 반지름(BW*0.016 → 11px 남짓)은 화면에서 보이지 않았다. 벽 높이 기준 14~26px로 키우고,
+     액자(79.8)와 엘리베이터 코어(88.4) 사이 빈 구간 85.0에 앉혀 이름표·말풍선(아래 44% 레인)과 겹치지 않게 한다. */
+  var ckr = Math.max(14, Math.min(26, wh * 0.078));
+  s += wallClock(G, kmWall2room(G, 86.2), wh * 0.63, ckr, acc);
   return s;
 }
 
@@ -6132,7 +6294,7 @@ function saveKey(){
     return;
   }
   if (v) lsSet('ai_office_operator_key', v);
-  if (rv) lsSet('ai_relay_key', rv);
+  if (rv) { lsSet('ai_relay_key', rv); if (window.__V3KEY) window.__V3KEY.set(rv); }
   try { parent.postMessage({ type:'office:api-key', has: !!v }, '*'); } catch(e){}
   if (i) i.value = '';
   if (rk) rk.value = '';
@@ -6142,8 +6304,9 @@ function saveKey(){
   setTimeout(function(){ openKeyModal(false); if (rv && $('chatp') && !$('chatp').hidden) chatStatusPaint(); }, 300);
 }
 function clearKey(){
+  /* v3 — 삭제는 이 버튼(명시적)에서만. 401·502·타임아웃 같은 일시 오류로는 절대 지우지 않는다. */
   lsSet('ai_office_operator_key', '');
-  lsSet('ai_relay_key', '');
+  if (window.__V3KEY) window.__V3KEY.clear(); else lsSet('ai_relay_key', '');
   try { parent.postMessage({ type:'office:api-key', has: false }, '*'); } catch(e){}
   keyNote();
   chatSeatNote();
@@ -6215,6 +6378,14 @@ function sendCmd(text, agentId, srcEl){
   feedClearPend(id);
   feedPush(id, { who:'me', text:text, at:nowHM() });
   state._dirty = 1;
+  /* v3 #2/#7/#8 — 총괄 AI(피클 대역)가 켜져 있으면 데이터센터 무료 풀로 먼저 답한다 */
+  if (window.__CMDR && window.__CMDR.try(text, id)) {
+    if (input){ input.value = ''; try { growTa(input); } catch(e){} }
+    renderDock();
+    try { monFeedPaint(id); } catch(e){}
+    if (input && input.focus){ try { input.focus(); } catch(e){} }
+    return;
+  }
   /* ORDER_PIPE_V1 (#44501) — 실행 모드면 업무 지시를 자동 인수인계·실행 파이프라인으로 보낸다 */
   if (window.__ORD_TRY && window.__ORD_TRY(text, id)) {
     if (input){ input.value = ''; try { growTa(input); } catch(e){} }
@@ -6234,7 +6405,7 @@ function sendCmd(text, agentId, srcEl){
     } else {
       feedPush(id, { who:'err', text:'화면 연결이 끊겨 지시를 보내지 못했습니다. 새로고침(F5) 후 다시 보내 주세요.', at:nowHM() });
     }
-  } else if (relayKey()) {
+  } else if (relayKey() || relayProxy()) {
     relaySend(text, id);
   } else {
     /* PC 웹 · 이 브라우저에 릴레이 키가 없다 — 예전에는 화면 밖 prompt: 링크를 눌러 아무 일도 없었다 */
@@ -6293,6 +6464,7 @@ function goingDown(id){ /* 자리 표시 */ }
         + '<p>' + esc(t.addendum) + '</p>' + (tools ? '<div class="apTools">' + tools + '</div>' : '') + '</div>';
     }).join('');
     var find = d.static_findings || [];
+    try { if (window.__V3FEAT) window.__V3FEAT(d.feature_notes || []); } catch(e){}
     el('apFind').innerHTML = find.length ? '<ul class="apFind">' + find.map(function(f){ return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '';
     var again = el('apAgain'); if (again) again.disabled = false;
   }
@@ -6374,9 +6546,18 @@ function goingDown(id){ /* 자리 표시 */ }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
 })();
 /* AUTOPATCH_V1_JS_END */
-function relayKey(){ return lsGet('ai_relay_key', ''); }
+function relayKey(){ return (window.__V3KEY ? window.__V3KEY.get() : lsGet('ai_relay_key', '')); }
 /* ORDER_PIPE_V1 (#44501): 폰 미니앱(사옥 백엔드 app.py 프록시)에서는 api/relay 로, PC 깃허브 페이지·파일에서는 직접 릴레이로 */
 function relayProxy(){ try { if (EMBED) return 'api/relay'; return /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:' ? '' : 'api/relay'; } catch(e){ return ''; } }
+/* v3 #3 — 폰 미니앱(WebView)은 바깥 네트워크로 fetch 할 수 없다. 모든 릴레이 호출을
+   '프록시가 있으면 프록시, 없으면 직접'으로 통일한다(예전에는 대화 전송만 직접 URL을 써서
+   폰에서 늘 '연결하지 못했습니다'가 떴다 — 키는 멀쩡했는데 경로가 막혀 있던 것). */
+var V3_PROXY_MAP = { '/health':'/health', '/api/muse-chat/send':'/send', '/api/muse-chat/replies':'/replies',
+  '/api/agents/auto-patch':'/auto-patch', '/api/agents/auto-patch/status':'/auto-patch/status',
+  '/api/orders/execute':'/orders/execute', '/api/orders/status':'/orders/status',
+  '/api/commander/chat':'/commander/chat', '/api/commander/models':'/commander/models' };
+function v3RelayUrl(p){ var pr = relayProxy(); if (!pr) return QUOTA.relay + p; return pr + (V3_PROXY_MAP[p] || p); }
+function v3RelayHeaders(k){ var h = { 'Content-Type':'application/json' }; if (k){ h['X-API-Key'] = k; h['X-Relay-Key'] = k; } return h; }
 function chatTarget(){ return STAFF[state.chatTo] ? state.chatTo : 'pickle'; }
 function fillChatTo(){
   var sel = $('cpTo'); if (!sel) return;
@@ -6444,7 +6625,7 @@ function openChat(open){
 function chatSeatNote(){
   var kb = $('cpKey');
   if (kb) kb.classList.toggle('on', !!relayKey());
-  if (relayKey()){ chatNote(''); return; }
+  if (relayKey() || relayProxy()){ chatNote(''); return; }
   if (IN_APP){
     chatNote('폰·앱 화면에서는 사옥 서버(릴레이)에 직접 붙지 않습니다. 답이 오지 않으면 아래 <b>📨 피클에게 직접 전달</b>을 누르세요 — 답변은 피클 채팅에 옵니다. PC 웹은 <a href="' + esc(location.href.split('?')[0]) + '" target="_blank" rel="noopener">PC 화면</a>에서 바로 답니다.');
   } else {
@@ -6514,12 +6695,13 @@ function relaySend(text, id){
   chatRender();
   var ctl = null, to = null;
   try { ctl = new AbortController(); to = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 20000); } catch(e){ ctl = null; }
-  fetch(QUOTA.relay + '/api/muse-chat/send', {
+  fetch(v3RelayUrl('/api/muse-chat/send'), {
     method:'POST',
-    headers:{ 'Content-Type':'application/json', 'X-API-Key':key },
+    headers: v3RelayHeaders(key),
     body: JSON.stringify({ message:text, source: RELAY[id] || 'pickle',
       operator: state.op === 'bang' ? 'bang' : state.op === 'grace' ? 'grace' : 'ceo',
-      history: chatHistory(id, text), task_size: 'chat' }),
+      history: chatHistory(id, text), task_size: 'chat',
+      relay_key: relayProxy() ? key : undefined }),
     signal: ctl ? ctl.signal : undefined
   }).then(function(r){
     if (to) clearTimeout(to);
@@ -6615,7 +6797,7 @@ function pollReply(itemId, localId, since, startedAt){
       return;
     }
     waitNote();
-    fetch(QUOTA.relay + '/api/muse-chat/replies?limit=40&since=' + encodeURIComponent(since), { headers:{ 'X-API-Key':key }, cache:'no-store' })
+    fetch(v3RelayUrl('/api/muse-chat/replies') + '?limit=40&since=' + encodeURIComponent(since), { headers: v3RelayHeaders(key), cache:'no-store' })
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (d && d.ok === false) throw new Error('relay');
@@ -7747,11 +7929,15 @@ function renderV2(){
 var ICH = {
   littly:{ k:'리틀리', e:'🛍️', kn:'리틀리 스토어', sub:'litt.ly/agudwns779_ · 결제 즉시 자동발송' },
   global:{ k:'노션·글로벌', e:'🌍', kn:'노션·글로벌', sub:'DailyKit · 노션 마켓·Gumroad·Payhip 검토' },
-  gumroad:{ k:'Gumroad', e:'🌐', kn:'Gumroad', sub:'agudwns.gumroad.com · 공개 4종 · $8.99~$14.99' },
+  gumroad:{ k:'Gumroad', e:'🌐', kn:'Gumroad', sub:'agudwns.gumroad.com · 공개 5종 · $8.99~$14.99' },
   kakao:{ k:'카카오 이모티콘', e:'💬', kn:'카카오 이모티콘', sub:'이모티콘 스튜디오 · 심사 대기' }
 };
 var IST = { sale:{ t:'판매 중' }, review:{ t:'심사 대기' }, open:{ t:'공개 완료' }, prep:{ t:'준비 중' } };
 var ITEMS = [
+  { ch:'gumroad', st:'sale', nm:'AI JOB HUNT OS — ATS 이력서 점검기·이력서 4종·커버레터 3종·AI 프롬프트 62 (13파일)', price:'$12.99', p:'$12.99',
+    fmt:'오프라인 ATS 이력서 점검기 HTML(100점 진단·공고 키워드 대조·불릿별 동사·숫자 태그·.txt·인쇄·localStorage·390~1280) · 이력서 DOCX 4종(Classic·Modern·Compact·Career Switch) · 커버레터 DOCX 3종 · AI 프롬프트 62개 PDF·CSV(9단계) · 구직 트래커 CSV 13열 · 한영 가이드·라이선스 PDF 4쪽 · ZIP 375.6KB', auto:'자동발송',
+    memo:'12-17 Gumroad 공개 · 영문 상세 · 개인 사용 라이선스(재판매·재배포 금지) · 계정·서버·설치 없음 · 기존 4종과 겹치지 않는 구직 실무 키트 · 스토어 5번째 상품',
+    url:'https://agudwns.gumroad.com/l/ai-job-hunt-os' },
   { ch:'gumroad', st:'sale', nm:'SUBSCRIPTION RESET — 2027 구독·고정비 감사 대시보드 (6파일)', price:'$12.99', p:'$12.99',
     fmt:'엑셀 7시트(대시보드·구독목록·갱신캘린더·카테고리·월별장부·설정, 2027 기준·수식 217개·매크로 0·샘플 14건) · 오프라인 HTML 감사 계산기(월·연 환산·미사용 플래그·JSON 백업/복원·390·1280 반응형) · 노션 CSV 2종(subscriptions_db 11열 14행 · renewal_calendar_db 124행, BOM) · 한·영 해지 체크리스트 PDF 3쪽 · README · ZIP 90KB', auto:'자동발송',
     memo:'12-16 Gumroad 공개 · 영문 상세 · 개인·업무용 라이선스(재판매·재배포 금지) · 계정·서버·설치 없음 · Excel·Numbers·Google Sheets 호환 · 스토어 4번째 상품',
@@ -7772,9 +7958,10 @@ var ITEMS = [
     fmt:'엑셀 9시트 (달력·가계부·연차·습관·경조사·한국형 길일 만세력) · 5색 테마 · 사용가이드 PDF · 매크로 0%',
     auto:'자동발송', memo:'12-15 리틀리 공개(cfg yOlYsNV) · 단품 7,900원 / 5색 풀패키지 11,900원 · 12-16 스레드 홍보 게시 · 12-17 인스타 캐러셀 5장 준비 완료',
     url:'https://litt.ly/agudwns779_/sale/yOlYsNV' },
-  { ch:'littly', st:'sale', nm:'오피스킷 v2 · 직장인 올인원 워크시트', price:'19,000원', p:'19,000원',
-    fmt:'단일 HTML 워크시트 v2.1(킹스맨 아머리) · 7개 선반 30개 도구 · 수식 52종 · 실무 도구 10종 · 로즈골드 시계 · 프라이버시 실드 · 사격 표적 · 구매자 인증코드 잠금 · 사용설명서 PDF 1장 · ZIP 546KB', auto:'자동발송',
-    memo:'12-16 오피스킷 v2 전면 교체(cfg cz7HiuE) · 19,000원(정가 29,000원 34%) · 상세 이미지 4장(v2) · 개인 미니앱 v2·GitHub Pages officekit.html 라이브 · 인스타 DhA1kVdGEJ_ · 스레드 DhA190Jm_ME',
+  { ch:'littly', st:'sale', nm:'오피스킷 v2.2 · 직장인 올인원 워크시트', price:'19,000원', p:'19,000원',
+    fmt:'단일 HTML 워크시트 v2.2 · 도구 화면 43개(인테리어 실무 4종 신설) · 7개 선반 · 상단 뒤로/앞으로/홈 · 권총·나이프 1인칭 사격 · 저장하기(.txt·CSV·PDF 인쇄) · 구매자 인증코드 잠금 · 사용설명서 PDF 1장 · ZIP', auto:'자동발송',
+    memo:'12-17 v2.2 전면 교체(cfg cz7HiuE · 19,000원 유지) · 개인 미니앱 df98bfe5 v2.2 · 구매자 잠금판 officekit.html·무료 체험판 officekit-free.html 라이브 · 인스타 DhA1kVdGEJ_ · 스레드 DhA190Jm_ME',
+    free:'https://agudwns779-sys.github.io/dailykit-calc/officekit-free.html', freeLabel:'무료 체험판',
     url:'https://litt.ly/agudwns779_/sale/cz7HiuE' },
   { ch:'littly', st:'sale', nm:'10초 생활비 컷 계산기', price:'3,900 / 7,900원', p:'3,900원~',
     fmt:'HTML 계산기 · 체크리스트 PDF 2쪽 (풀패키지 엑셀 3시트)', auto:'자동발송', memo:'스토어 1위 · 12-13 공개',
@@ -7843,7 +8030,7 @@ var ITEMS = [
 /* 🛒 판매 채널 5곳 — 아이템이 있는 채널만 한 칸씩. 📣 홍보 채널은 판매 상품이 없어 아래 PROMOS 줄로 따로 보여 준다. */
 var ITGROUPS = [
   { key:'littly', g:'sell', chs:['littly'], e:'🛍️', kn:'리틀리', title:'🛍️ 리틀리 스토어', sub:'공개 판매 21건 · 등록 대기 1건 · 수수료 8.69%' },
-  { key:'gumroad', g:'sell', chs:['gumroad'], e:'🌐', kn:'Gumroad', title:'🌐 Gumroad (해외)', sub:'agudwns.gumroad.com · 공개 4종 · $8.99~$14.99 · 수수료 10%+$0.50' },
+  { key:'gumroad', g:'sell', chs:['gumroad'], e:'🌐', kn:'Gumroad', title:'🌐 Gumroad (해외)', sub:'agudwns.gumroad.com · 공개 5종 · $8.99~$14.99 · 수수료 10%+$0.50' },
   { key:'global', g:'sell', chs:['global'], e:'🌍', kn:'노션 글로벌', title:'🌍 노션 글로벌', sub:'한·영 템플릿 1종 · 판매가 확정 전' },
   { key:'kakao', g:'sell', chs:['kakao'], e:'💬', kn:'카카오 이모티콘', title:'💬 카카오 이모티콘', sub:'「하트토끼의 하루」 1탄 심사 대기 · 2탄 시안 준비' }
 ];
@@ -7879,14 +8066,14 @@ function renderItems(){
     return '<a class="pc chlink" href="' + esc(chHref(p.key)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(p.k + ' · 새 창에서 열기') + '">'
       + '<b>' + p.e + ' ' + esc(p.k) + '</b><span>' + esc(p.a) + '</span><i class="xgo" aria-hidden="true">↗</i></a>';
   }).join('');
-  el.innerHTML = '<h4><i class="dt"></i>아이템 현황판<span class="stamp">2026-12-16 기준 · ' + n + '건</span></h4>'
+  el.innerHTML = '<h4><i class="dt"></i>아이템 현황판<span class="stamp">2026-12-17 기준 · ' + n + '건</span></h4>'
     + '<div class="ib-stat">' + ['sale','review','open','prep'].filter(function(k){ return itStat()[k] > 0; }).map(chip).join('')
     + '<span class="ib-sc tot">전체 <b>' + n + '</b></span></div>'
     + '<div class="ibgh sell"><span class="bd">🛒 판매 채널</span><span class="sub">돈이 들어오는 곳 · ' + ITGROUPS.length + '곳 · ' + n + '건</span></div>'
     + '<div class="ib-cols">' + ITGROUPS.map(colOf).join('') + '</div>'
     + '<div class="ib-promo"><div class="ibgh promo"><span class="bd">📣 홍보 채널</span><span class="sub">사람이 오는 곳 · ' + PROMOS.length + '곳 · 파는 상품 없음</span></div>'
     + '<div class="pcs">' + promoCards + '</div></div>'
-    + '<div class="ib-foot"><span class="fnote">판매는 리틀리(국내)+Gumroad(해외) — 지금 팔리는 ' + itOf('littly').filter(function(x){ return x.st==='sale'; }).length + '건 + Gumroad 4건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 0건·수익 0원 (12-15 집계)</span>'
+    + '<div class="ib-foot"><span class="fnote">판매는 리틀리(국내)+Gumroad(해외) — 지금 팔리는 ' + itOf('littly').filter(function(x){ return x.st==='sale'; }).length + '건 + Gumroad ' + itOf('gumroad').length + '건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 0건·수익 0원 (12-15 집계)</span>'
     + '<button class="ib-more" type="button" data-ipen="1">전체 ' + n + '건 표로 보기 ›</button></div>';
   var bn = $('btnItemsN'); if (bn) bn.textContent = n;
   var itt = $('itTotal'); if (itt) itt.textContent = n;
@@ -7914,7 +8101,7 @@ function renderItemsModal(){
         + '<div class="ipr">' + esc(x.price) + '</div>'
         + '<div class="ifm">' + esc(x.fmt) + '</div>'
         + '<div class="ist"><span class="ib-tag ' + x.st + '">' + esc(IST[x.st].t) + '</span></div>'
-        + '<div class="ilk">' + (x.url ? '<a class="lk" href="' + esc(x.url) + '" target="_blank" rel="noopener">열기 ›</a>' : '') + '</div>'
+        + '<div class="ilk" style="gap:6px">' + (x.free ? '<a class="lk" href="' + esc(x.free) + '" target="_blank" rel="noopener">' + esc(x.freeLabel || '무료판') + ' ›</a>' : '') + (x.url ? '<a class="lk" href="' + esc(x.url) + '" target="_blank" rel="noopener">열기 ›</a>' : '') + '</div>'
         + '</div>';
     }).join('');
     return '<div class="igrp"><div class="igh"><span class="gn"><i class="ib-sc sale" style="height:21px;padding:0 8px;margin-right:6px;font-size:10px">🛒 판매</i>' + esc(g.title) + '<span class="n">' + list.length + '건</span></span>'
@@ -7994,8 +8181,9 @@ function boot(){
   renderCrumb();
   renderTower();
   fitTower();
-  state.view = 'floor'; state.floor = 8;
-  goFloor(8, true);
+  /* v3 #4 — 앱을 열면 특정 층이 아니라 전체 사옥이 먼저 보인다 */
+  state.view = 'all'; state.floor = null;
+  goAll(WIDE.matches ? false : undefined);
   applyScene();
   applyWx();
   tickClock();
@@ -8013,8 +8201,13 @@ function boot(){
   setInterval(function(){ if (!QUOTA.busy) refreshHealth(); }, 90000);
   /* 엔진 사용량·초기화까지 남은 시간을 1분마다 다시 그린다 */
   setInterval(function(){ try { paintUsage(); paintDatacenter(); chatStatusPaint(); } catch(e){} }, 60000);
-  window.scrollTo(0, 0);
-  setTimeout(function(){ window.scrollTo(0, 0); }, 120);
+  /* v3 #4 — 폰은 첫 화면부터 전체 사옥이 보이게 사옥 위치로 내린다(PC는 맨 위) */
+  if (WIDE.matches){ window.scrollTo(0, 0); setTimeout(function(){ window.scrollTo(0, 0); }, 120); }
+  else {
+    /* 폰: 공지·조직도·채널 묶음이 load 뒤에 위로 재배치되어 사옥이 밀린다 — 세 번 맞춰 준다 */
+    var goB = function(){ try { var bp = $('bpanel'); if (!bp) return; var y = bp.getBoundingClientRect().top + window.pageYOffset - 4; window.scrollTo({ top: Math.max(0, y), behavior: 'auto' }); } catch(e){} };
+    setTimeout(goB, 260); setTimeout(goB, 900); setTimeout(goB, 1700);
+  }
   if (EMBED) { try { parent.postMessage({ type:'office:hello' }, '*'); } catch(e){} }
   if (location.search.indexOf('box') >= 0) setTimeout(function(){ openBox({}); }, 350);
   if (location.search.indexOf('items') >= 0) setTimeout(function(){ openItems(); }, 350);
@@ -9410,6 +9603,15 @@ function boot(){
   }, true);
 })();
 
+/* v3 export — 시안 모듈이 사옥 내부 함수를 그대로 쓴다 */
+window.__V3 = {
+  feedPush: feedPush, feedGet: feedGet, feedClearPend: feedClearPend, feedKey: feedKey,
+  chatRender: chatRender, chatTarget: chatTarget, chatHistory: chatHistory,
+  relayKey: relayKey, relayProxy: relayProxy, state: state, toast: toast,
+  lsGet: lsGet, lsSet: lsSet, QUOTA: QUOTA, opName: opName, refreshHealth: refreshHealth,
+  openKeyModal: openKeyModal, reclampWin: reclampWin, relayStateText: relayStateText
+};
+
 boot();
 })();
 
@@ -9444,64 +9646,10 @@ boot();
     noticeApply(ss('noticeOpen', '0') === '1');
   }
 
-  /* ── ② 지시 대화창 높이 조절 ────────────────────────────── */
-  var cp = byId('chatp'), grip = byId('cpGrip'), szBtn = byId('cpSize'), szName = byId('cpSizeN');
-  var MINH = 260;
-  function limit(){ return Math.max(MINH, Math.round((window.innerHeight || 720) * 0.94)); }
-  function cpApply(px){
-    if (!cp) return null;
-    if (px === null) { cp.style.height = ''; return null; }
-    px = Math.round(Math.min(limit(), Math.max(MINH, px)));
-    cp.style.height = px + 'px';
-    ssSet('cpH', px);
-    if (szName) szName.textContent = px <= 400 ? '작게' : (px >= Math.round((window.innerHeight || 720) * 0.8) ? '크게' : '보통');
-    return px;
-  }
-  function curH(){ return cp ? Math.round(cp.getBoundingClientRect().height) : 0; }
-  function sizeTo(key){
-    var H = window.innerHeight || 720;
-    if (key === 's') return cpApply(Math.min(360, Math.round(H * 0.42)));
-    if (key === 'l') return cpApply(Math.min(860, Math.round(H * 0.92)));
-    return cpApply(Math.min(780, Math.round(H * 0.86)));
-  }
-  if (cp) {
-    var saved = parseFloat(ss('cpH', ''));
-    if (!isNaN(saved) && saved > 0) cpApply(saved);
-    else if (szName) szName.textContent = '보통';
-    if (szBtn) szBtn.addEventListener('click', function(ev){
-      ev.stopPropagation();
-      var h = curH();
-      var next = h <= 400 ? 'm' : (h >= Math.round((window.innerHeight || 720) * 0.8) ? 's' : 'l');
-      sizeTo(next);
-    });
-    if (grip) {
-      var drag = null;
-      grip.addEventListener('pointerdown', function(ev){
-        if (ev.button !== undefined && ev.button !== 0) return;
-        drag = { y: ev.clientY, h: curH() };
-        try { grip.setPointerCapture(ev.pointerId); } catch(e){}
-        document.body.classList.add('chatdrag');
-        ev.preventDefault();
-      });
-      grip.addEventListener('pointermove', function(ev){
-        if (!drag) return;
-        cpApply(drag.h + (drag.y - ev.clientY));
-        ev.preventDefault();
-      });
-      function endDrag(ev){
-        if (!drag) return;
-        drag = null;
-        document.body.classList.remove('chatdrag');
-        try { grip.releasePointerCapture(ev.pointerId); } catch(e){}
-      }
-      grip.addEventListener('pointerup', endDrag);
-      grip.addEventListener('pointercancel', endDrag);
-    }
-    window.addEventListener('resize', function(){
-      if (cp.style.height && parseFloat(cp.style.height) > limit()) cpApply(limit());
-    });
-  }
+  /* ── ② 지시 대화창 크기 조절 — v3 모듈(src/v3.js SIZE)이 자유 리사이즈·프리셋·저장을 맡는다.
+     기존 '높이만 + sessionStorage' 로직은 v3 에서 제거했다. */
 })();
+
 
 </script>
 <!--EV3-CSS-START-->
@@ -10109,5 +10257,678 @@ body{
 })();
 </script>
 
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   데일리킷 AI 사옥 v3 시안 — 명령창 개편
+   ① 자유 리사이즈(모서리·오른쪽 + S/M/L/전체 + 크기 저장)
+   ② 총괄 AI(피클 대역) — 데이터센터 무료 풀 1순위 · 맥락 주입 · 시안 미리보기
+   ③ API 키·연결 안정화 — 키 3중 보관, 콜드스타트 자동 워밍업, 재연결 상태 표시
+   ④ 직원 업데이트 '새로 쓸 수 있게 된 기능' 보고
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var V3 = window.__V3 || {};
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  function nowHM() {
+    var d = new Date();
+    return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+  }
+  function toast(t) { try { if (typeof V3.toast === 'function') V3.toast(t); } catch (e) {} }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+  /* ──────────────────────────────────────────────────────────
+     ① 키 3중 보관 — 일시 오류로는 절대 지우지 않는다
+     ────────────────────────────────────────────────────────── */
+  var KEY = {
+    PRIMARY: 'ai_relay_key',
+    BACKUP: 'ai_relay_key_bak',
+    SESSION: 'ai_relay_key_sess',
+    get: function () {
+      var k = String(lsGet(KEY.PRIMARY, '') || '').trim();
+      if (k) return k;
+      k = String(lsGet(KEY.BACKUP, '') || '').trim();
+      if (k) { lsSet(KEY.PRIMARY, k); return k; }
+      try { k = String(sessionStorage.getItem(KEY.SESSION) || '').trim(); } catch (e) { k = ''; }
+      if (k) { lsSet(KEY.PRIMARY, k); lsSet(KEY.BACKUP, k); return k; }
+      var m = /[?&#](?:relay_key|key)=([^&]+)/.exec((location.search || '') + (location.hash || ''));
+      if (m) {
+        try { k = decodeURIComponent(m[1]).trim(); } catch (e) { k = ''; }
+        if (k) { KEY.set(k, true); return k; }
+      }
+      return '';
+    },
+    set: function (k, quiet) {
+      k = String(k || '').trim();
+      if (!k) return false;
+      lsSet(KEY.PRIMARY, k);
+      lsSet(KEY.BACKUP, k);
+      try { sessionStorage.setItem(KEY.SESSION, k); } catch (e) {}
+      if (!quiet) {
+        NET.state = 'idle';
+        NET.warm();
+      }
+      return true;
+    },
+    clear: function () {           /* 명시적 삭제 버튼에서만 호출된다 */
+      try { localStorage.removeItem(KEY.PRIMARY); } catch (e) {}
+      try { localStorage.removeItem(KEY.BACKUP); } catch (e) {}
+      try { sessionStorage.removeItem(KEY.SESSION); } catch (e) {}
+      NET.state = 'nokey';
+      NET.paint();
+    }
+  };
+  window.__V3KEY = KEY;
+
+  /* ──────────────────────────────────────────────────────────
+     ② 연결 계층 — 프록시(폰) ↔ 직접(PC) 통일 · 콜드스타트 대응
+     ────────────────────────────────────────────────────────── */
+  var MAP = {
+    '/health': '/health',
+    '/api/muse-chat/send': '/send',
+    '/api/muse-chat/replies': '/replies',
+    '/api/agents/auto-patch': '/auto-patch',
+    '/api/agents/auto-patch/status': '/auto-patch/status',
+    '/api/orders/execute': '/orders/execute',
+    '/api/orders/status': '/orders/status',
+    '/api/commander/chat': '/commander/chat',
+    '/api/commander/models': '/commander/models'
+  };
+  function proxyBase() {
+    /* relayProxy 는 사옥 모듈 내부 함수다 — 전역이 아니므로 __V3 로 받아 쓴다(폰 미니앱에서 이걸 놓쳐
+       대화 전송만 바깥 URL로 나가 늘 실패했던 것이 'API 키가 계속 끊기는' 진짜 원인이었다). */
+    try {
+      if (V3 && typeof V3.relayProxy === 'function') return V3.relayProxy() || '';
+      if (typeof relayProxy === 'function') return relayProxy() || '';
+      return '';
+    } catch (e) { return ''; }
+  }
+  function relayBase() {
+    var q = V3.QUOTA || {};
+    return String(q.relay || 'https://ai-office-relay-kulk.onrender.com');
+  }
+  function urlFor(path) {
+    var p = proxyBase();
+    if (p) return p + (MAP[path] || path);
+    return relayBase() + path;
+  }
+  function headersFor(key) {
+    var h = { 'Content-Type': 'application/json' };
+    if (key) { h['X-API-Key'] = key; h['X-Relay-Key'] = key; }
+    return h;
+  }
+
+  var NET = {
+    state: 'idle',          /* idle | ok | wake | bad | nokey */
+    lastError: '',
+    lastOkAt: 0,
+    engine: '',
+    attempts: 0,
+    warming: false,
+    timer: null,
+
+    paint: function () {
+      var el = $('v3Conn');
+      if (!el) return;
+      var k = KEY.get(), viaProxy = !!proxyBase();
+      var cls = 'v3-conn', txt = '', tip = '';
+      if (!k && !viaProxy && NET.state !== 'ok' && NET.state !== 'wake') {
+        cls += ' nokey'; txt = '🔑 키 등록';
+        tip = '릴레이 키가 없습니다 · 🔑 를 눌러 한 번만 넣어 주세요 (넣은 키는 이 브라우저에 3중으로 보관됩니다)';
+      } else if (NET.state === 'ok') {
+        cls += ' ok'; txt = '🟢 연결됨';
+        tip = '사옥 서버와 연결되어 있습니다' + (NET.engine ? ' · 엔진 ' + NET.engine : '')
+          + (viaProxy ? ' · 폰 미니앱은 서버가 키를 대신 씁니다' : '') + ' (누르면 다시 확인)';
+      } else if (NET.state === 'idle') {
+        txt = '⚪ 확인 중…'; tip = '사옥 서버에 연결을 확인하고 있습니다';
+      } else {
+        cls += ' wake'; txt = '🟡 재연결 중… (자동 복구)';
+        tip = '일시적으로 응답이 늦습니다 · 저절로 다시 연결됩니다'
+          + (NET.lastError ? ' · ' + NET.lastError : '') + ' (누르면 바로 재시도)';
+      }
+      el.className = cls;
+      el.innerHTML = (cls.indexOf('wake') >= 0 ? '<i></i>' : '') + '<span>' + esc(txt) + '</span>';
+      el.title = tip;
+    },
+
+    /* 한 번의 호출 — 결과/오류를 구분해 돌려준다(키는 절대 건드리지 않는다) */
+    call: function (path, opt) {
+      opt = opt || {};
+      var key = opt.key !== undefined ? opt.key : KEY.get();
+      var ctl = null, to = null, started = Date.now();
+      try {
+        ctl = new AbortController();
+        to = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opt.timeout || 12000);
+      } catch (e) { ctl = null; }
+      var init = { method: opt.method || 'GET', headers: headersFor(key), cache: 'no-store', signal: ctl ? ctl.signal : undefined };
+      if (opt.body != null) init.body = JSON.stringify(opt.body);
+      return fetch(urlFor(path), init).then(function (r) {
+        if (to) clearTimeout(to);
+        return r.text().then(function (tx) {
+          var data = null;
+          try { data = JSON.parse(tx); } catch (e) { data = null; }
+          return { status: r.status, ok: r.ok, data: data, text: tx, ms: Date.now() - started };
+        });
+      }, function (err) {
+        if (to) clearTimeout(to);
+        return { status: 0, ok: false, data: null, text: '', ms: Date.now() - started, error: (err && err.name) || 'network' };
+      });
+    },
+
+    /* 콜드스타트 대비 — 지수 백오프 3회 자동 재시도 후에도 실패하면 50초 주기로 계속 시도 */
+    callRetry: function (path, opt) {
+      opt = opt || {};
+      var tries = opt.tries || 3;
+      var waits = opt.waits || [1200, 2600, 4800];
+      var i = 0;
+      function once() {
+        return NET.call(path, opt).then(function (res) {
+          var waking = res.status === 202 || (res.data && res.data.waking);
+          var transient = res.status === 0 || res.status === 502 || res.status === 503 || res.status === 504 || (res.status === 202) ||
+            (res.status === 429);
+          if (transient && i < tries - 1) {
+            if (res.status === 429) {
+              var ra = 0;
+              try { ra = Number((res.data && res.data.retry_after) || 3); } catch (e) {}
+              waits[i] = Math.min(8000, Math.max(2000, ra * 1000));
+            }
+            NET.state = 'wake';   /* 일시 오류 = '재연결 중…(자동 복구)' — '키 없음/끊김'으로 단정하지 않는다 */
+            NET.lastError = res.status ? ('서버 응답 ' + res.status) : '네트워크 지연';
+            NET.paint();
+            var w = waits[Math.min(i, waits.length - 1)];
+            i++;
+            return new Promise(function (ok) { setTimeout(ok, w); }).then(once);
+          }
+          return res;
+        });
+      }
+      return once();
+    },
+
+    /* /health 로 워밍업 + 상태 확인 — 키 없이도 된다(공개 엔드포인트) */
+    warm: function (opts) {
+      opts = opts || {};
+      if (NET.warming && !opts.force) return Promise.resolve(null);
+      NET.warming = true;
+      NET.attempts++;
+      if (NET.state !== 'ok') NET.state = NET.attempts > 1 ? 'wake' : 'idle';
+      NET.paint();
+      return NET.callRetry('/health', { tries: opts.tries || 3, timeout: 9000 })
+        .then(function (res) {
+          NET.warming = false;
+          var ok = !!(res && res.ok && res.data && (res.data.ok !== false));
+          if (ok) {
+            NET.state = 'ok';
+            NET.lastOkAt = Date.now();
+            NET.lastError = '';
+            var d = res.data || {};
+            NET.engine = (d.engine && d.engine.model) ? ((d.engine.provider || '') + ':' + d.engine.model) : (d.engine_label || '');
+            if (d && d.commander && d.commander.presets) NET.presets = d.commander.presets;
+            NET.paint();
+            return res;
+          }
+          /* 일시 오류 — 키가 있어도 '끊김'으로 단정하지 않는다 */
+          NET.state = (KEY.get() || proxyBase()) ? 'wake' : 'nokey';
+          NET.lastError = res && res.status ? ('서버 응답 ' + res.status) : '네트워크 지연';
+          NET.paint();
+          return res;
+        }, function () {
+          NET.warming = false;
+          NET.state = (KEY.get() || proxyBase()) ? 'wake' : 'nokey';
+          NET.lastError = '네트워크 지연';
+          NET.paint();
+          return null;
+        });
+    },
+
+    startKeepAlive: function () {
+      if (NET.timer) clearInterval(NET.timer);
+      NET.timer = setInterval(function () {
+        try { if (document.visibilityState === 'hidden') return; } catch (e) {}
+        NET.warm({ tries: 2 });
+      }, 50000);   /* 무료 인스턴스 슬립(15분) 전에 50초마다 가볍게 깨워 둔다 */
+      document.addEventListener('visibilitychange', function () {
+        try { if (document.visibilityState === 'visible') NET.warm({ tries: 2 }); } catch (e) {}
+      });
+    }
+  };
+  window.__V3NET = NET;
+
+  /* ──────────────────────────────────────────────────────────
+     ③ 명령창 자유 리사이즈 + 프리셋 + 크기 저장
+     ────────────────────────────────────────────────────────── */
+  var SIZE = {
+    KEY: 'of_chat_size',
+    MINW: 330, MINH: 250,
+    get: function () {
+      try { var o = JSON.parse(lsGet(SIZE.KEY, 'null')); return (o && o.w) ? o : null; } catch (e) { return null; }
+    },
+    save: function (w, h, preset) { lsSet(SIZE.KEY, JSON.stringify({ w: Math.round(w), h: Math.round(h), preset: preset || '' })); },
+    max: function () {
+      var W = window.innerWidth || 390, H = window.innerHeight || 720;
+      return { w: Math.max(SIZE.MINW, W - 20), h: Math.max(SIZE.MINH, H - 96) };
+    },
+    apply: function (w, h, preset) {
+      var cp = $('chatp'); if (!cp) return;
+      var M = SIZE.max(), narrow = (window.innerWidth || 390) <= 939;
+      if (narrow) w = M.w;                      /* 폰: 폭은 화면 폭 고정, 높이만 자유 */
+      w = Math.min(M.w, Math.max(narrow ? M.w : SIZE.MINW, Math.round(w)));
+      h = Math.min(M.h, Math.max(SIZE.MINH, Math.round(h)));
+      cp.classList.add('v3-sized');
+      cp.style.width = w + 'px';
+      cp.style.height = h + 'px';
+      /* 폰에서는 '전체(F)'가 아니면 아래에서 올라오는 띄운 창으로 — 입력창이 화면 밖으로 밀리지 않게 */
+      if (narrow) {
+        var isFull = preset === 'full';
+        /* 폰은 앱이 height:auto !important 로 전체 화면을 강제한다 — 미리보기가 붙으면 입력창이 화면 밖으로
+           밀리므로, 높이를 항상 고정한 '띄운 창'으로 둔다(전체는 100dvh). */
+        cp.classList.add('v3-float');
+        cp.classList.toggle('v3-full', isFull);
+        cp.style.setProperty('--v3h', isFull ? '100dvh' : (h + 'px'));
+      } else {
+        cp.classList.remove('v3-float', 'v3-full');
+      }
+      try { document.body.classList.toggle('v3-wide', w > 560); } catch (e) {}
+      SIZE.save(w, h, preset);
+      SIZE.mark(preset);
+      try { if (V3 && typeof V3.reclampWin === 'function') V3.reclampWin(cp, 'of_chat_pos'); } catch (e) {}
+    },
+    mark: function (preset) {
+      var wrap = $('v3Presets'); if (!wrap) return;
+      Array.prototype.forEach.call(wrap.querySelectorAll('[data-v3size]'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-v3size') === preset);
+      });
+    },
+    preset: function (key) {
+      var M = SIZE.max(), H = window.innerHeight || 720;
+      var narrow = (window.innerWidth || 390) <= 939;
+      if (key === 'full') return SIZE.apply(M.w, M.h, 'full');
+      if (narrow) {                       /* 폰: 높이 비율로 */
+        var vh = key === 's' ? 0.46 : key === 'l' ? 0.86 : 0.64;
+        return SIZE.apply(M.w, Math.round(H * vh), key);
+      }
+      if (key === 's') return SIZE.apply(Math.min(430, M.w), Math.min(400, Math.round(H * 0.44)), 's');
+      if (key === 'l') return SIZE.apply(Math.min(720, M.w), Math.min(880, Math.round(H * 0.90)), 'l');
+      return SIZE.apply(Math.min(520, M.w), Math.min(640, Math.round(H * 0.74)), 'm');
+    },
+    init: function () {
+      var cp = $('chatp'); if (!cp) return;
+      try { var rr = cp.getBoundingClientRect(); document.body.classList.toggle('v3-wide', rr.width > 560); } catch (e) {}
+      /* 핸들 추가 */
+      if (!cp.querySelector('.v3-rz-e')) {
+        var e = document.createElement('div');
+        e.className = 'v3-rz v3-rz-e'; e.id = 'v3RzE'; e.setAttribute('aria-label', '명령창 폭 조절');
+        cp.appendChild(e);
+        var se = document.createElement('div');
+        se.className = 'v3-rz v3-rz-se'; se.id = 'v3RzSE';
+        se.setAttribute('aria-label', '명령창 크기 조절');
+        cp.appendChild(se);
+      }
+      var saved = SIZE.get();
+      if (saved) { SIZE.apply(saved.w, saved.h, saved.preset); }
+      else { var r = cp.getBoundingClientRect(); SIZE.mark(r.width >= 500 ? 'm' : 'm'); }
+
+      /* 프리셋 버튼 */
+      var wrap = $('v3Presets');
+      if (wrap && !wrap.dataset.bound) {
+        wrap.dataset.bound = '1';
+        wrap.addEventListener('click', function (ev) {
+          var b = ev.target.closest('[data-v3size]');
+          if (!b) return;
+          ev.stopPropagation();
+          SIZE.preset(b.getAttribute('data-v3size'));
+        });
+      }
+
+      function dragHandle(handle, axes) {
+        if (!handle || handle.dataset.bound) return;
+        handle.dataset.bound = '1';
+        var st = null, pid = null;
+        handle.addEventListener('pointerdown', function (ev) {
+          if (ev.button != null && ev.button !== 0) return;
+          var r = cp.getBoundingClientRect();
+          st = { x: ev.clientX, y: ev.clientY, w: r.width, h: r.height };
+          pid = ev.pointerId;
+          cp.classList.add('v3-resizing');
+          try { handle.setPointerCapture(pid); } catch (e) {}
+          ev.preventDefault(); ev.stopPropagation();
+        });
+        handle.addEventListener('pointermove', function (ev) {
+          if (!st || (pid != null && ev.pointerId !== pid)) return;
+          var w = axes.x ? st.w + (ev.clientX - st.x) : st.w;
+          var h = axes.y ? st.h - (ev.clientY - st.y) : st.h;
+          SIZE.apply(w, h, '');
+          ev.preventDefault();
+        });
+        function end(ev) {
+          if (!st) return;
+          st = null; pid = null;
+          cp.classList.remove('v3-resizing');
+          try { handle.releasePointerCapture(ev.pointerId); } catch (e) {}
+        }
+        handle.addEventListener('pointerup', end);
+        handle.addEventListener('pointercancel', end);
+      }
+      dragHandle($('v3RzE'), { x: true, y: false });
+      dragHandle($('v3RzSE'), { x: true, y: true });
+      dragHandle($('cpGrip'), { x: false, y: true });
+
+      window.addEventListener('resize', function () {
+        var s = SIZE.get();
+        if (s) SIZE.apply(s.w, s.h, s.preset);
+      });
+    }
+  };
+
+  /* ──────────────────────────────────────────────────────────
+     ④ 총괄 AI (피클 대역) — 데이터센터 무료 풀 1순위
+     ────────────────────────────────────────────────────────── */
+  var CMD = {
+    KEY: 'of_cmdr_on',
+    on: lsGet('of_cmdr_on', '1') !== '0',
+    busy: false,
+    last: null,
+
+    paint: function () {
+      var b = $('v3Mode');
+      if (b) {
+        b.classList.toggle('on', !!CMD.on);
+        b.setAttribute('aria-pressed', CMD.on ? 'true' : 'false');
+        b.textContent = CMD.on ? '🧠 총괄 AI ON' : '🧠 총괄 AI OFF';
+        b.title = CMD.on
+          ? '피클 한도 없이 데이터센터 무료 엔진으로 답합니다 · 명령창 안에서 시안까지'
+          : '끄면 예전 방식(⚡ 자동 실행 → 팀 인수인계)으로 보냅니다';
+      }
+      var legacy = $('cpExec');
+      if (legacy) legacy.style.display = CMD.on ? 'none' : '';
+      var ctx = $('v3Ctx');
+      if (ctx && !ctx.dataset.filled) ctx.textContent = '맥락 · 인계 보드 + 최근 대화 자동 주입';
+    },
+
+    context: function () {
+      var out = { stage: '', tasks: [], files: [] };
+      try {
+        var v = V3.state || {};
+        out.stage = '사옥 화면 · 보기 ' + (v.view === 'all' ? '전체 사옥' : (v.floor ? v.floor + 'F' : '-'))
+          + ' · 선택 ' + (v.agent || '없음');
+      } catch (e) {}
+      try {
+        var last = JSON.parse(lsGet('of_ord_last', 'null') || 'null');
+        if (last && last.text) out.tasks.push({ title: last.text, status: last.status === 'done' ? '완료' : '진행' });
+      } catch (e) {}
+      try {
+        var files = JSON.parse(lsGet('of_v3_files', '[]') || '[]');
+        if (Array.isArray(files)) out.files = files.slice(-4);
+      } catch (e) {}
+      return out;
+    },
+
+    send: function (text, localId) {
+      var id = localId || (V3.chatTarget ? V3.chatTarget() : 'pickle');
+      var key = KEY.get();
+      var viaProxy = !!proxyBase();
+      if (!key && !viaProxy) {
+        KEY_POPUP();
+        return false;
+      }
+      CMD.busy = true;
+      var stamp = Date.now();
+      try { V3.feedClearPend(id); V3.feedPush(id, { who: 'pend', text: '총괄 AI가 데이터센터 무료 엔진으로 답하는 중…', at: nowHM(), ts: stamp }); V3.chatRender(); } catch (e) {}
+      var presetSel = $('v3Preset');
+      var preset = presetSel ? presetSel.value : 'auto';
+      var body = {
+        message: String(text).slice(0, 3000),
+        preset: preset,
+        operator: (function () { try { return V3.state && V3.state.op === 'bang' ? 'bang' : (V3.state && V3.state.op === 'grace' ? 'grace' : 'ceo'); } catch (e) { return 'ceo'; } })(),
+        history: (function () { try { return V3.chatHistory(id, text) || []; } catch (e) { return []; } })(),
+        context: CMD.context()
+      };
+      if (viaProxy) body.relay_key = key;
+      return NET.callRetry('/api/commander/chat', { method: 'POST', body: body, tries: 3, timeout: 30000, waits: [1500, 3000, 6000] })
+        .then(function (res) {
+          CMD.busy = false;
+          try { V3.feedClearPend(id); } catch (e) {}
+          var d = res && res.data;
+          if (!res || res.status === 0 || !d || d.ok === false) {
+            var why = (d && (d.detail || d.error)) || (res && res.status ? '서버 응답 ' + res.status : '네트워크 지연');
+            if (res && (res.status === 202 || (res.status === 502 || res.status === 504 || res.status === 0))) {
+              NET.state = 'wake'; NET.lastError = why; NET.paint();
+            }
+            try {
+              V3.feedPush(id, {
+                who: 'err',
+                text: '총괄 AI가 지금 답하지 못했습니다 — ' + why + '. 연결은 자동으로 다시 시도합니다. 다시 눌러 주세요.',
+                at: nowHM()
+              });
+              V3.chatRender();
+            } catch (e) {}
+            return false;
+          }
+          NET.state = 'ok'; NET.lastOkAt = Date.now(); NET.paint();
+          var sec = (d.elapsed_ms != null ? (Math.round(d.elapsed_ms / 100) / 10) + '초' : '');
+          var meta = [d.preset_label || preset, d.engine || (NET.engine || '데이터센터'), sec].filter(Boolean).join(' · ');
+          var cu = d.context_used || {};
+          var ctxBits = [];
+          if (cu.board) ctxBits.push('인계 보드');
+          if (cu.notes) ctxBits.push('노트 ' + cu.notes);
+          if (cu.history) ctxBits.push('대화 ' + cu.history);
+          if (cu.files) ctxBits.push('파일 ' + cu.files);
+          var artCount = (d.artifacts || []).length;
+          var text2 = String(d.reply || '').trim() + '\n\n— ' + meta + (ctxBits.length ? ' · 맥락 ' + ctxBits.join('+') : '')
+            + (artCount ? ' · 🖼 시안 미리보기 열림' : '');
+          try {
+            V3.feedPush(id, { who: 'ai', name: '총괄 AI (피클 대역)', text: text2, at: nowHM() });
+            V3.chatRender();
+          } catch (e) {}
+          CMD.last = { text: text, reply: d.reply, artifacts: d.artifacts || [] };
+          if (artCount) PREVIEW.show(d.artifacts);
+          /* 만든 자료 요약은 다음 지시의 맥락으로 넘긴다 */
+          if (artCount) {
+            var files = [];
+            try { files = JSON.parse(lsGet('of_v3_files', '[]') || '[]'); } catch (e) { files = []; }
+            (d.artifacts || []).forEach(function (a) {
+              files.push({ name: a.title || a.kind, summary: String(a.content || '').replace(/\s+/g, ' ').slice(0, 120) });
+            });
+            lsSet('of_v3_files', JSON.stringify(files.slice(-6)));
+          }
+          var cx = $('v3Ctx');
+          if (cx) { cx.dataset.filled = '1'; cx.innerHTML = '<b>' + esc(d.preset_label || preset) + '</b> · ' + esc(d.engine || '무료 풀') + (sec ? ' · ' + sec : ''); }
+          return true;
+        }, function () {
+          CMD.busy = false;
+          try { V3.feedClearPend(id); V3.feedPush(id, { who: 'err', text: '총괄 AI 연결이 지연되고 있습니다 — 자동으로 다시 연결합니다.', at: nowHM() }); V3.chatRender(); } catch (e) {}
+          return false;
+        });
+    },
+
+    try: function (text, id) {
+      if (!CMD.on) return false;
+      if (!String(text || '').trim()) return false;
+      CMD.send(text, id);
+      return true;
+    },
+
+    init: function () {
+      var b = $('v3Mode');
+      if (b && !b.dataset.bound) {
+        b.dataset.bound = '1';
+        b.addEventListener('click', function () {
+          CMD.on = !CMD.on;
+          lsSet(CMD.KEY, CMD.on ? '1' : '0');
+          CMD.paint();
+          toast(CMD.on
+            ? '🧠 총괄 AI ON — 피클 한도 없이 데이터센터 무료 엔진으로 답합니다'
+            : '총괄 AI OFF — ⚡ 자동 실행(팀 인수인계) 방식으로 보냅니다');
+        });
+      }
+      var sel = $('v3Preset');
+      if (sel && !sel.dataset.bound) {
+        sel.dataset.bound = '1';
+        sel.value = lsGet('of_cmdr_preset', 'auto');
+        sel.addEventListener('change', function () { lsSet('of_cmdr_preset', sel.value); });
+      }
+      var order = $('v3Order');
+      if (order && !order.dataset.bound) {
+        order.dataset.bound = '1';
+        order.addEventListener('click', function () {
+          var input = $('cpInput');
+          var text = input ? String(input.value || '').trim() : '';
+          if (!text) { toast('먼저 지시할 내용을 적어 주세요'); if (input) input.focus(); return; }
+          if (typeof window.__ORD_TRY !== 'function') { toast('자동 실행 모듈을 찾지 못했습니다'); return; }
+          var ok = window.__ORD_TRY(text, V3.chatTarget ? V3.chatTarget() : 'pickle');
+          if (ok && input) { input.value = ''; }
+          toast(ok ? '⚡ 팀 인수인계·실행으로 넘겼습니다' : '자동 실행을 시작하지 못했습니다 (릴레이 키 확인)');
+        });
+      }
+      CMD.paint();
+    }
+  };
+  window.__CMDR = CMD;
+  function KEY_POPUP() {
+    try {
+      if (V3 && typeof V3.openKeyModal === 'function') V3.openKeyModal(true);
+      else { var b = $('btnApiKey'); if (b) b.click(); }
+    } catch (e) {}
+    toast('🔑 릴레이 키를 한 번만 넣어 주세요 — 이후에는 자동으로 복구됩니다');
+  }
+
+  /* ──────────────────────────────────────────────────────────
+     ⑤ 시안 미리보기 패널
+     ────────────────────────────────────────────────────────── */
+  var PREVIEW = {
+    data: null, tab: 'view',
+    show: function (artifacts) {
+      var panel = $('v3Prev'), body = $('v3PrevBody'), title = $('v3PrevTitle');
+      if (!panel || !body) return;
+      PREVIEW.data = artifacts || [];
+      var first = PREVIEW.data[0];
+      if (!first) { hidden(panel); return; }
+      if (title) title.textContent = '🖼 ' + (first.title || (first.kind === 'html' ? '시안 미리보기' : first.kind === 'copy' ? '카피' : '문서'));
+      panel.hidden = false;
+      if (panel.parentNode) panel.parentNode.classList.add('v3-has-prev');
+      PREVIEW.tab = 'view';
+      PREVIEW.render();
+    },
+    render: function () {
+      var body = $('v3PrevBody'); if (!body || !PREVIEW.data) return;
+      var a = PREVIEW.data[0]; if (!a) return;
+      var tabs = document.querySelectorAll('.v3-prev-tabs button');
+      Array.prototype.forEach.call(tabs, function (b) { b.classList.toggle('on', b.getAttribute('data-v3tab') === PREVIEW.tab); });
+      if (PREVIEW.tab === 'view') {
+        if (a.kind === 'html') {
+          var f = document.createElement('iframe');
+          f.setAttribute('sandbox', 'allow-same-origin');
+          f.srcdoc = a.content;
+          body.innerHTML = '';
+          body.appendChild(f);
+        } else {
+          body.innerHTML = '<div class="v3-copy">' + esc(a.content) + '</div>';
+        }
+      } else if (PREVIEW.tab === 'code') {
+        body.innerHTML = '<pre>' + esc(a.content) + '</pre>';
+      } else {
+        body.innerHTML = '<div class="v3-copy">' + esc(a.content) + '</div><div class="v3-prev-foot">'
+          + '<button type="button" data-v3copy="1">📋 전체 복사</button>'
+          + '<button type="button" data-v3dl="1">⬇ .' + (a.kind === 'html' ? 'html' : 'txt') + ' 저장</button></div>';
+      }
+    },
+    close: function () {
+      var panel = $('v3Prev');
+      if (panel) panel.hidden = true;
+    },
+    init: function () {
+      var panel = $('v3Prev');
+      if (!panel || panel.dataset.bound) return;
+      panel.dataset.bound = '1';
+      panel.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (t.closest('[data-v3tab]')) { PREVIEW.tab = t.closest('[data-v3tab]').getAttribute('data-v3tab'); PREVIEW.render(); return; }
+        if (t.closest('#v3PrevClose')) { PREVIEW.close(); return; }
+        if (t.closest('[data-v3copy]') && PREVIEW.data && PREVIEW.data[0]) {
+          var txt = PREVIEW.data[0].content;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () { toast('복사했습니다'); }, function () { toast('복사가 막혀 있습니다 — 코드 탭에서 길게 눌러 복사하세요'); });
+          } else { toast('이 브라우저는 자동 복사를 막습니다 — 코드 탭에서 길게 눌러 복사하세요'); }
+        }
+        if (t.closest('[data-v3dl]') && PREVIEW.data && PREVIEW.data[0]) {
+          var a = PREVIEW.data[0];
+          var blob = new Blob([a.content], { type: a.kind === 'html' ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8' });
+          var link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'dailykit-preview.' + (a.kind === 'html' ? 'html' : 'txt');
+          document.body.appendChild(link); link.click(); link.remove();
+          toast('파일로 저장했습니다');
+        }
+      });
+    }
+  };
+
+  /* ──────────────────────────────────────────────────────────
+     ⑥ 직원 업데이트 — '새로 쓸 수 있게 된 기능' 보고 붙이기
+     ────────────────────────────────────────────────────────── */
+  var FEAT = {
+    init: function () {
+      var box = $('apFind');
+      if (!box || box.dataset.v3obs) return;
+      box.dataset.v3obs = '1';
+      var obs = new MutationObserver(function () {
+        if (box.querySelector('.v3-feat')) return;
+        var notes = FEAT.pending;
+        if (!notes || !notes.length) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'v3-feat';
+        wrap.innerHTML = '<b>🆕 이번 업데이트로 새로 쓸 수 있게 된 기능</b><ul>'
+          + notes.map(function (n) {
+            var icon = n.kind === 'tool' ? '🛠' : n.kind === 'rule' ? '✏️' : n.kind === 'github' ? '🐙' : n.kind === 'engine' ? '🧠' : n.kind === 'team' ? '✅' : '•';
+            return '<li><i>' + icon + '</i><span>' + esc(n.text || n) + '</span></li>';
+          }).join('') + '</ul>';
+        box.appendChild(wrap);
+      });
+      obs.observe(box, { childList: true });
+    },
+    pending: null
+  };
+
+  /* ──────────────────────────────────────────────────────────
+     부팅
+     ────────────────────────────────────────────────────────── */
+  function boot() {
+    try { KEY.get(); } catch (e) {}
+    NET.paint();
+    try { SIZE.init(); } catch (e) {}
+    try { CMD.init(); } catch (e) {}
+    try { PREVIEW.init(); } catch (e) {}
+    try { FEAT.init(); } catch (e) {}
+    var conn = $('v3Conn');
+    if (conn && !conn.dataset.bound) {
+      conn.dataset.bound = '1';
+      conn.addEventListener('click', function () { NET.warm({ tries: 3, force: true }); toast('사옥 서버 연결을 다시 확인합니다'); });
+    }
+    /* 화면을 열면 곧바로 깨우고, 50초마다 가볍게 유지 */
+    setTimeout(function () { NET.warm({ tries: 3 }); }, 400);
+    NET.startKeepAlive();
+    setInterval(function () {
+      if (NET.state !== 'ok') NET.warm({ tries: 2 });
+    }, 45000);
+    /* 외부에서 넘어온 키(예: 서버가 심어 준 값)도 즉시 반영 */
+    if (window.__RELAY_KEY) KEY.set(window.__RELAY_KEY, true);
+  }
+  window.__V3BOOT = boot;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* 직원 업데이트 결과에 기능 목록을 넘겨 주는 훅 — 오토패치 화면 코드가 호출한다 */
+  window.__V3FEAT = function (notes) {
+    FEAT.pending = notes || [];
+    try { FEAT.init(); } catch (e) {}
+  };
+})();
+
+</script>
 </body>
 </html>
