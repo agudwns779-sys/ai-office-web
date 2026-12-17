@@ -7163,16 +7163,23 @@ function makeMovable(win, handle, storeKey, onEnd){
     var btn = e.target.closest ? e.target.closest('button') : null;
     if (btn && btn !== handle) return;              /* 닫기·새로고침·🔑 같은 버튼은 끌기에서 뺀다 */
     if (e.target.closest && e.target.closest('select, textarea, input, a')) return;
+    /* 2026-12-17 — 폰(≤899px)은 대화창이 화면 전체라 끌어 옮길 곳이 없다.
+       그대로 두면 전체 화면 좌표가 PC용 위치로 저장되므로 끌기를 아예 시작하지 않는다. */
+    if (win && win.id === 'chatp' && window.innerWidth <= 899) return;
     var r = win.getBoundingClientRect();
     st = { x:e.clientX, y:e.clientY, l:r.left, t:r.top };
     moved = false;
     pid = e.pointerId;
     win.classList.add('dragging');
     document.body.classList.add('chatdrag');
-    /* 2026-12-17 — 넓은 화면(PC)만 창 밖으로 마우스가 나가도 계속 따라오게 포인터를 잡고, 글자 선택을 막는다.
+    /* 넓은 화면(PC)만 창 밖으로 마우스가 나가도 계속 따라오게 포인터를 잡고, 글자 선택을 막는다.
        좁은 화면(폰)은 예전 실측대로 캡처를 쓰지 않는다 — 캡처가 남으면 버튼 탭이 헤더로 빨려 가 클릭이 죽는다. */
     try { if (window.innerWidth > 899) handle.setPointerCapture(pid); } catch(err){}
     try { e.preventDefault(); } catch(err){}
+    moved = false;
+    pid = e.pointerId;
+    win.classList.add('dragging');
+    document.body.classList.add('chatdrag');
   });
   window.addEventListener('pointermove', function(e){
     if (!st || (pid != null && e.pointerId !== pid)) return;
