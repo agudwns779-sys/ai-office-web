@@ -7303,6 +7303,1045 @@ function boot(){
   if (location.search.indexOf('items') >= 0) setTimeout(function(){ openItems(); }, 350);
   if (window.matchMedia('(max-width:939px)').matches) { /* 시트는 접힌 채로 시작 */ }
 }
+/* ===== EV3-JS-START ===== */
+/* ══════════════════════════════════════════════════════════════════
+   #44258 · 사옥 3대 엘리베이터(좌 L-1 · 중앙 C-2 · 우 R-3)
+            + 직원 실제 이동·보고 동선 애니메이션 + 동선 최적화 현황판
+   2026-12-17 / 손형준 대표님 지시
+   ── 동작
+   · 전체 빌딩 뷰: 세로 샤프트 3개(좌12% · 중앙50% · 우88%), 카가 층 사이를 오르내리고
+     문이 열리고 닫힌다. 각 카의 현재 층·방향(▲▼)이 보인다.
+   · 층 내부 뷰: 같은 위치에 엘리베이터 홀 3곳(문·층 표시·방향).
+   · 보고 동선: 자기 자리 → 가장 가까운 카 → 층간 이동 → 대상자 자리 → 말풍선·경로선 → 복귀.
+   · 현황판: 개편 전(1대·기존배치) / 개편 후(3대·재배치)를 같은 모델로 계산해 비교.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+
+  /* ── 0. 상수 ─────────────────────────────────────────────────── */
+  var CORES = [
+    { k:'L', no:1, nm:'좌측',  frac:0.08, col:'#7FA8D8' },
+    { k:'C', no:2, nm:'중앙',  frac:0.46, col:'#D9BE7C' },
+    { k:'R', no:3, nm:'우측',  frac:0.92, col:'#8FD0B4' }
+  ];
+  /* 모델 파라미터 — 화면 '산출 근거'에 그대로 적는다 */
+  var P = {
+    W: 34,          /* 층 폭(m) — 좌석 %를 실제 거리로 환산 */
+    walk: 1.35,     /* 보행 속도 m/s (사무실 실내) */
+    acc: 5.0,       /* 화면 애니메이션 배속 */
+    perFloor: 2.6,  /* 카 1층 이동 s */
+    door: 2.4,      /* 문 열림→닫힘 1회 s */
+    dwell: 1.6,     /* 정차 후 승하차 s */
+    stand: 1.0,     /* 자리에서 일어나 카까지 준비 s */
+    peakShare: 0.25,/* 하루 보고의 25%가 아침 10분에 몰린다 */
+    peakMin: 10,
+    stride: 0.72    /* 걸음 길이 m */
+  };
+
+  /* 보고·인계 수요(하루 건수) — 사옥 보고 체계에서 실제로 오가는 짝 */
+  var TRIPS = [
+    ['quant','tax',2], ['tax','briefing',6], ['briefing','deputy',3], ['deputy','ceo',5],
+    ['muse','viral',3], ['copy','viral',4], ['viral','pickle',6],
+    ['goods','emoticon',2], ['littly','emoticon',2], ['emoticon','pickle',4], ['motion','emoticon',2],
+    ['kmong','claude',2], ['excel','claude',2], ['ebook','claude',2], ['review','claude',3], ['notion','claude',2], ['claude','pickle',4],
+    ['blog','viral',3], ['shorts','viral',3], ['community','cs',2], ['cs','human',3], ['human','pickle',3],
+    ['radar','hunter',2], ['hunter','pickle',3], ['trenddev','radar',2], ['legal','briefing',2], ['kpi','pickle',3],
+    ['planning','pickle',3], ['growth','pickle',2], ['season','pickle',2], ['idea','pickle',2],
+    ['funnel','growth',3], ['pickle','deputy',8], ['secretary','deputy',3], ['pickle','ceo',2],
+    ['deliver','cs',3], ['qa-ops','pickle',2], ['security','pickle',2]
+  ];
+
+  /* 테스트 지시 — 누르면 이 사슬이 실제로 걸어서 보고한다 */
+  var CHAINS = [
+    { t:'릴스 3편 인계 → COO → 임원실', legs:[['muse','viral'],['viral','pickle'],['pickle','deputy'],['deputy','ceo']] },
+    { t:'이모티콘 심사 보고 → 임원실',   legs:[['goods','emoticon'],['emoticon','pickle'],['pickle','deputy'],['deputy','ceo']] },
+    { t:'정산·결재 보고 → 임원실',       legs:[['quant','tax'],['tax','briefing'],['briefing','deputy'],['deputy','ceo']] },
+    { t:'상세페이지 인계 → 원고검수 → COO', legs:[['kmong','claude'],['claude','pickle'],['pickle','deputy']] },
+    { t:'시장 조사 보고 → COO',          legs:[['radar','hunter'],['hunter','pickle'],['pickle','deputy']] },
+    { t:'CS·발송 보고 → COO',            legs:[['cs','human'],['human','pickle'],['pickle','deputy']] }
+  ];
+
+  var S = {
+    elev:'3',            /* '1' = 개편 전(가운데 1대) · '3' = 3대 */
+    layout:'new',        /* 'orig' = 기존 배치 · 'new' = 재배치 후 */
+    cars:{},
+    live:{ n:0, sec:0, load:{L:0,C:0,R:0}, last:'', chain:'' },
+    feed:[],
+    chainIdx:0,
+    runToken:0,
+    ambient:null,
+    model:null,
+    gains:{},
+    taxMove:false,
+    taxGain:0,
+    cost0:0,
+    cost:0
+  };
+  var ORIG = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc2(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
+  function fx(v, n){ n = n == null ? 0 : n; return (Math.round(v * Math.pow(10, n)) / Math.pow(10, n)).toFixed(n); }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function rng(seed){ var s = seed || 1; return function(){ s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+
+  /* ── 1. 배치 스냅샷 · 재배치 ──────────────────────────────────── */
+  function snapOrigs(){
+    if (ORIG) return;
+    ORIG = { floor:{}, order:{} };
+    FLOORS.forEach(function(f){ ORIG.floor[f.n] = (f.staff || []).slice(); });
+    ORDER.forEach(function(id){ if (STAFF[id]) ORIG.order[id] = STAFF[id].floor; });
+  }
+  function posOf(id){
+    var s = STAFF[id]; if (!s) return null;
+    var f = F[s.floor]; if (!f) return null;
+    var arr = f.staff || [], i = arr.indexOf(id);
+    if (i < 0) i = 0;
+    var n = Math.max(1, arr.length);
+    return { id:id, f:s.floor, i:i, n:n, x:seatX(n, i) / 100 };
+  }
+  function posIn(layout, id){
+    if (layout === 'new' || !ORIG) return posOf(id);
+    var fl = ORIG.order[id]; if (fl == null) return posOf(id);
+    var arr = ORIG.floor[fl] || [], i = arr.indexOf(id);
+    if (i < 0) i = 0;
+    var n = Math.max(1, arr.length);
+    return { id:id, f:fl, i:i, n:n, x:seatX(n, i) / 100 };
+  }
+  function pickCore(x, elevMode, bx){
+    if (elevMode === '1') return CORES[1];
+    var b = CORES[0], bd = 1e9;
+    for (var i = 0; i < CORES.length; i++){
+      var c = CORES[i];
+      var d = bx == null ? Math.abs(x - c.frac) : (Math.abs(x - c.frac) + Math.abs(bx - c.frac));
+      if (d < bd){ bd = d; b = c; }
+    }
+    return b;
+  }
+  /* 보고 1건의 비용(초) = 걷기 + 층 이동 + 그 카의 대기(피크 큐 근사).
+     좌석·층 배치 최적화의 목적함수 — 대기가 큰 카는 저절로 피하게 된다. */
+  function tripStats(layout){
+    var list = [], agg = { L:{ n:0, s:0 }, C:{ n:0, s:0 }, R:{ n:0, s:0 } };
+    var walk = 0, ride = 0, n = 0;
+    TRIPS.forEach(function(t){
+      var A = posIn(layout, t[0]), B = posIn(layout, t[1]);
+      if (!A || !B) return;
+      var core = pickCore(A.x, '3', B.x);
+      var wkm = (Math.abs(A.x - core.frac) + Math.abs(B.x - core.frac)) * P.W / P.walk;
+      var rd = Math.abs(A.f - B.f) * P.perFloor + P.door * 2;
+      var w = t[2] || 1;
+      list.push({ core:core.k, walk:wkm, ride:rd, w:w });
+      agg[core.k].n += w; agg[core.k].s += w * rd;
+      walk += w * wkm; ride += w * rd; n += w;
+    });
+    var win = P.peakMin * 60, wait = { L:0, C:0, R:0 };
+    Object.keys(agg).forEach(function(k){
+      var a = agg[k]; if (!a.n){ wait[k] = 0; return; }
+      var mr = a.s / a.n;
+      var rho = Math.min(0.9, (a.n * P.peakShare / (win * 0.4)) * mr);
+      wait[k] = rho / (1 - rho) * mr;
+    });
+    var wq = 0;
+    list.forEach(function(x){ wq += x.w * wait[x.core]; });
+    var load = { L:0, C:0, R:0 }, tot = 0;
+    Object.keys(agg).forEach(function(k){ tot += agg[k].n; });
+    Object.keys(agg).forEach(function(k){ load[k] = tot ? Math.round(agg[k].n / tot * 100) : 0; });
+    var bal = 0;
+    Object.keys(load).forEach(function(k){ bal += Math.pow(load[k] - 100 / 3, 2); });
+    return { walk:walk, ride:ride, wait:wq, bal:bal, total:walk + ride + wq + 0.02 * bal, n:n, load:load };
+  }
+  function tripCost(layout){ return tripStats(layout).total; }
+  /* 보고 빈도(하루 보고·인계 횟수) — 좌석 배치 기준 */
+  function freq(id){
+    var f = 1;
+    TRIPS.forEach(function(t){ if (t[0] === id || t[1] === id) f += (t[2] || 1); });
+    return f;
+  }
+  /* 좌석 배치 — 각 좌석을 가장 가까운 코어(좌·중앙·우) 구역으로 나누고,
+     보고가 잦은 직원부터 '지금 부하가 가장 낮은 구역'의 코어 바로 옆 좌석에 앉힌다. */
+  function optSeats(ids){
+    var n = ids.length, out = new Array(n), zones = { L:[], C:[], R:[] };
+    for (var i = 0; i < n; i++){
+      var x = seatX(n, i) / 100, c = pickCore(x, '3');
+      zones[c.k].push({ i:i, d:Math.abs(x - c.frac) });
+    }
+    Object.keys(zones).forEach(function(k){ zones[k].sort(function(a, b){ return a.d - b.d; }); });
+    var load = { L:0, C:0, R:0 };
+    var rank = ids.slice().sort(function(a, b){ return (freq(b) - freq(a)) || (a < b ? -1 : 1); });
+    rank.forEach(function(id){
+      var best = null;
+      Object.keys(zones).forEach(function(k){
+        if (!zones[k].length) return;
+        if (best === null || load[k] < load[best]) best = k;
+      });
+      if (best === null) return;
+      var slot = zones[best].shift();
+      load[best] += freq(id);
+      out[slot.i] = id;
+    });
+    return out;
+  }
+  function moveTaxIn(){
+    if (F[2] && F[2].staff) F[2].staff = F[2].staff.filter(function(id){ return id !== 'tax'; });
+    if (F[7] && F[7].staff.indexOf('tax') < 0) F[7].staff = F[7].staff.concat(['tax']);
+    if (STAFF.tax) STAFF.tax.floor = 7;
+  }
+  function resetLayout(){
+    FLOORS.forEach(function(f){ f.staff = ORIG.floor[f.n].slice(); });
+    ORDER.forEach(function(id){ if (STAFF[id] && ORIG.order[id] != null) STAFF[id].floor = ORIG.order[id]; });
+  }
+  function applyLayout(which){
+    snapOrigs();
+    resetLayout();
+    S.gains = {}; S.taxMove = false; S.taxGain = 0;
+    S.stat0 = tripStats('new'); S.cost0 = S.stat0.total;
+    if (which === 'new'){
+      var b0 = tripCost('new');
+      moveTaxIn();
+      var b1 = tripCost('new');
+      if (b1 < b0 - 0.5){ S.taxMove = true; S.taxGain = b0 - b1; }
+      else { resetLayout(); }
+      FLOORS.forEach(function(f){
+        var before = f.staff.slice();
+        var c0 = tripCost('new');
+        f.staff = optSeats(f.staff);
+        var c1 = tripCost('new');
+        if (c1 < c0 - 0.2){ S.gains[f.n] = c0 - c1; }
+        else { f.staff = before; S.gains[f.n] = 0; }
+      });
+    }
+    S.layout = which;
+    S.stat = tripStats('new'); S.cost = S.stat.total;
+  }
+
+
+  /* ── 2-0. 좌석·집기 재배치: 엘리베이터 3대 전용 통로 확보 ──────── */
+  /* 코어(좌 8% · 중앙 46% · 우 92%) 좌우로는 아무것도 놓지 않는다 */
+  var CORE_FRAC = [0.08, 0.46, 0.92];
+  var CORRIDOR = 0.036;                  /* 코어 반폭 + 여유 (화면 비율) */
+  var BAND1 = [0.115, 0.345], BAND2 = [0.575, 0.815];
+  function evSeatX(n, i){
+    if (n <= 1) return 28;
+    var n1 = Math.ceil(n / 2), n2 = n - n1;
+    if (i < n1){
+      if (n1 === 1) return (BAND1[0] + BAND1[1]) / 2 * 100;
+      return (BAND1[0] + (BAND1[1] - BAND1[0]) * (i / (n1 - 1))) * 100;
+    }
+    var j = i - n1;
+    if (n2 <= 1) return (BAND2[0] + BAND2[1]) / 2 * 100;
+    return (BAND2[0] + (BAND2[1] - BAND2[0]) * (j / (n2 - 1))) * 100;
+  }
+  /* 집기·화분·소파가 통로에 걸리면 옆으로 밀어낸다 (x는 왼쪽 끝 %) */
+  function clearCorridor(x, w){
+    for (var pass = 0; pass < 3; pass++){
+      for (var i = 0; i < CORE_FRAC.length; i++){
+        var a = (CORE_FRAC[i] - CORRIDOR) * 100, b = (CORE_FRAC[i] + CORRIDOR) * 100;
+        if (x < b - 0.01 && x + w > a + 0.01 && (x < b && x + w > a)){
+          var left = a - w - 1, right = b + 1;
+          x = (x + w / 2 < (a + b) / 2) ? left : right;
+        }
+      }
+    }
+    return Math.max(0, Math.min(x, 100 - w - 0.5));
+  }
+
+  /* ── 3. 모델(대기열 시뮬레이션) ──────────────────────────────── */
+  function sim(elevMode, layoutMode){
+    var trips = [];
+    TRIPS.forEach(function(t){
+      var na = t[2] || 1;
+      for (var i = 0; i < na; i++){
+        var A = posIn(layoutMode, t[0]), B = posIn(layoutMode, t[1]);
+        if (!A || !B) continue;
+        var core = pickCore(A.x, elevMode, B.x);
+        trips.push({
+          core: core.k,
+          dIn: Math.abs(A.x - core.frac) * P.W,
+          dOut: Math.abs(B.x - core.frac) * P.W,
+          ride: Math.abs(A.f - B.f) * P.perFloor + P.door * 2 + P.dwell
+        });
+      }
+    });
+    var r = rng(44258), order = trips.map(function(_, i){ return i; });
+    for (var i = order.length - 1; i > 0; i--){ var j = Math.floor(r() * (i + 1)), tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
+    var n = Math.max(1, Math.round(trips.length * P.peakShare));
+    var peak = order.slice(0, n).map(function(i){ return trips[i]; });
+    var win = P.peakMin * 60;
+    var multi = elevMode !== '1';
+    var free = { L:0, C:0, R:0 }, waits = [], loads = { L:0, C:0, R:0 }, tt = [], dist = [];
+    peak.forEach(function(tr, k){
+      /* 아침 보고 러시 — 창 앞쪽에 몰린다(제곱 분포) */
+      var arr = win * Math.pow((k + 1) / peak.length, 2.2) * 0.92;
+      var cab = multi ? tr.core : 'C';
+      loads[cab]++;
+      var t0 = Math.max(arr, free[cab]);
+      var w = Math.max(0, t0 - arr);
+      waits.push(w);
+      free[cab] = t0 + tr.ride;
+      var tin = tr.dIn / P.walk + P.stand, tout = tr.dOut / P.walk;
+      tt.push(tin + w + tr.ride + tout);
+      dist.push(tr.dIn + tr.dOut);
+    });
+    var mean = function(a){ return a.length ? a.reduce(function(x, y){ return x + y; }, 0) / a.length : 0; };
+    var meanRide = mean(peak.map(function(t){ return t.ride; }));
+    var cap = (multi ? 3 : 1) * 3600 / Math.max(1, meanRide);
+    var load = { L:0, C:0, R:0 };
+    Object.keys(loads).forEach(function(k){ load[k] = peak.length ? Math.round(loads[k] / peak.length * 100) : 0; });
+    return {
+      elev: elevMode, layout: layoutMode,
+      demandDay: trips.length,
+      demandHour: Math.round(peak.length * (3600 / win)),
+      n: peak.length,
+      sec: mean(tt),
+      m: mean(dist),
+      steps: mean(dist) / P.stride,
+      waitSec: mean(waits),
+      bottleneck: waits.filter(function(w){ return w >= 3; }).length / Math.max(1, waits.length) * 100,
+      cap: cap,
+      load: load,
+      ride: meanRide
+    };
+  }
+
+  /* ── 4. 엘리베이터 — 전체 빌딩 뷰 ─────────────────────────────── */
+  function towerGeo(){
+    var tw = $('tower'); if (!tw) return null;
+    var tr = tw.getBoundingClientRect(); if (!tr.width) return null;
+    var sc = (tw.offsetWidth ? tr.width / tw.offsetWidth : 1) || 1;
+    var rows = {}, fls = tw.querySelectorAll('.floor');
+    if (!fls.length) return null;
+    Array.prototype.forEach.call(fls, function(fl){
+      var n = Number(fl.getAttribute('data-floor'));
+      var rm = fl.querySelector('.fl-room'); if (!rm) return;
+      var r = rm.getBoundingClientRect();
+      if (!r.width) return;
+      rows[n] = { x:(r.left - tr.left) / sc, y:(r.top - tr.top) / sc, w:r.width / sc, h:r.height / sc };
+    });
+    if (!rows[1] || !rows[8]) return null;
+    return { tw:tw, sc:sc, W:tw.offsetWidth || tr.width, H:tw.offsetHeight || tr.height, rows:rows, top:rows[8].y, bot:rows[1].y + rows[1].h };
+  }
+  function shaftX(geo, f, frac){ var r = geo.rows[f]; return r ? r.x + r.w * frac : 0; }
+  function feetY(geo, f){
+    var r = geo.rows[f]; if (!r) return 0;
+    var G = sceneGeom(r.h / r.w, 'band');
+    return r.y + r.h - r.h * (G.dy * SEAT_T / G.H);
+  }
+
+  function renderElevTower(){
+    var tw = $('tower'); if (!tw) return;
+    var old = $('evT'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var geo = towerGeo();
+    if (!geo){ setTimeout(function(){ if (!$('evT')) { try { renderElevTower(); } catch(e){} } }, 420); return; }
+    var layer = document.createElement('div');
+    layer.className = 'evT'; layer.id = 'evT';
+    var html = '<svg class="evPath" viewBox="0 0 ' + geo.W + ' ' + geo.H + '" preserveAspectRatio="none"></svg>';
+    CORES.forEach(function(c){
+      var x = shaftX(geo, 1, c.frac);
+      var sw = clamp(geo.rows[1].w * 0.032, 10, 24);
+      var hgt = geo.bot - geo.top;
+      var tick = (geo.rows[8].h || 90) + 6;
+      html += '<div class="evShaft' + (S.elev === '1' && c.k !== 'C' ? ' off' : '') + (c.k === 'R' ? ' flip' : '') + '" id="evS-' + c.k + '"'
+        + ' style="left:' + (x - sw / 2).toFixed(1) + 'px;top:' + geo.top.toFixed(1) + 'px;width:' + sw.toFixed(1) + 'px;height:' + hgt.toFixed(1) + 'px">'
+        + '<span class="evName">' + c.k + '-' + c.no + '</span>'
+        + '<i style="position:absolute;left:0;right:0;top:0;bottom:0;background:repeating-linear-gradient(180deg,rgba(243,245,246,.10) 0 1px,transparent 1px ' + tick.toFixed(1) + 'px)"></i>'
+        + '<i style="position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:linear-gradient(180deg,rgba(212,175,55,0),rgba(212,175,55,.45),rgba(212,175,55,0))"></i>'
+        + '<div class="evCar" id="evC-' + c.k + '"><div class="evDoor l"></div><div class="evDoor r"></div>'
+        + '<span class="evChip" id="evP-' + c.k + '">05</span></div>'
+        + '</div>'
+        + '<div class="evDir stop" id="evD-' + c.k + '" style="left:' + x.toFixed(1) + 'px;top:' + (geo.bot + 2).toFixed(1) + 'px;position:absolute"></div>';
+      S.cars[c.k] = S.cars[c.k] || { floor: 4, busy: false };
+    });
+    layer.innerHTML = html;
+    tw.appendChild(layer);
+    CORES.forEach(function(c){
+      var st = S.cars[c.k] || (S.cars[c.k] = { floor: 4, busy: false });
+      var carH = clamp((geo.rows[8].h || 90) * 0.52, 20, 46);
+      var el = $('evC-' + c.k); if (!el) return;
+      el.style.height = carH.toFixed(1) + 'px';
+      st.el = el; st.chipEl = $('evP-' + c.k); st.dirEl = $('evD-' + c.k);
+      st.carH = carH; st.geo = geo; st.core = c;
+      carTo(c, st.floor, 0, true);
+    });
+    syncRoomCars();
+  }
+  function carTop(core, floor){
+    var st = S.cars[core.k]; if (!st || !st.geo) return 0;
+    var r = st.geo.rows[floor]; if (!r) return 0;
+    return (r.y + (r.h - st.carH) / 2) - st.geo.top;
+  }
+  function carTo(core, floor, ms, instant){
+    var st = S.cars[core.k]; if (!st) return Promise.resolve();
+    var from = st.floor;
+    floor = clamp(floor, 1, 8);
+    st.floor = floor;
+    if (st.el){
+      st.el.style.transition = instant ? 'none' : ('top ' + ms + 'ms cubic-bezier(.42,0,.58,1)');
+      st.el.style.top = carTop(core, floor).toFixed(1) + 'px';
+      if (!instant){
+        st.el.classList.add('run');
+        setTimeout(function(){ try { st.el.classList.remove('run'); } catch(e){} }, ms + 60);
+      }
+    }
+    var dir = floor > from ? 'up' : floor < from ? 'down' : 'stop';
+    if (st.chipEl) st.chipEl.textContent = pad(floor) + (dir === 'up' ? '▲' : dir === 'down' ? '▼' : '');
+    if (st.dirEl){
+      st.dirEl.className = 'evDir ' + dir;
+      st.dirEl.textContent = dir === 'up' ? '▲ ' + pad(floor) : dir === 'down' ? '▼ ' + pad(floor) : '• ' + pad(floor);
+      if (!instant) setTimeout(function(){ if (st.dirEl && st.floor === floor){ st.dirEl.className = 'evDir stop'; st.dirEl.textContent = '• ' + pad(floor); } }, ms + 120);
+    }
+    syncRoomCars();
+    return instant ? Promise.resolve() : wait(ms);
+  }
+  function doors(core, open){
+    var st = S.cars[core.k]; if (!st || !st.el) return;
+    st.el.classList.toggle('open', !!open);
+    syncRoomCars();
+  }
+  function syncRoomCars(){
+    CORES.forEach(function(c){
+      var st = S.cars[c.k], p = $('evh-' + c.k);
+      if (!p) return;
+      var lamp = p.querySelector('.evhNo'), arr = p.querySelector('.evhArr');
+      if (lamp && st) lamp.textContent = pad(st.floor);
+      if (arr && st) arr.textContent = (st.dirEl && st.dirEl.className.indexOf('up') >= 0) ? '▲'
+        : (st.dirEl && st.dirEl.className.indexOf('down') >= 0) ? '▼' : '•';
+      var here = !!st && st.floor === state.floor;
+      p.classList.toggle('here', here);
+      p.classList.toggle('open', here && !!st.el && st.el.classList.contains('open'));
+    });
+  }
+
+  /* ── 5. 엘리베이터 — 층 내부 뷰 ───────────────────────────────── */
+  function renderElevRoom(){
+    var room = $('room'); if (!room) return;
+    var old = $('evH'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var html = '<div class="evHall" id="evH">';
+    CORES.forEach(function(c){
+      html += '<div class="evh" id="evh-' + c.k + '" data-core="' + c.k + '"'
+        + ' style="left:' + (c.frac * 100).toFixed(2) + '%;' + (S.elev === '1' && c.k !== 'C' ? 'display:none' : '') + '">'
+        + '<div class="evhTop"><span class="evhArr">•</span><span class="evhNo">' + pad((S.cars[c.k] || {}).floor || 4) + '</span></div>'
+        + '<div class="evhDoor"><i class="l"></i><i class="r"></i></div>'
+        + '<div class="evhName" title="' + c.nm + ' 엘리베이터">' + c.k + '·' + c.no + '</div>'
+        + '</div>';
+    });
+    html += '</div>';
+    var box = document.createElement('div');
+    box.innerHTML = html;
+    room.appendChild(box.firstChild);
+    syncRoomCars();
+  }
+
+  /* ── 6. 이동 무대 ─────────────────────────────────────────────── */
+  function towerStage(){
+    var geo = towerGeo(), layer = $('evT');
+    if (!geo || !layer) return null;
+    var stage = { geo:geo, layer:layer, nodes:[] };
+    stage.width = function(f){
+      var r = geo.rows[f]; if (!r) return 24;
+      var G = sceneGeom(r.h / r.w, 'band');
+      return Math.max(16, (G.charH * 0.9 / 1.72) / G.W * r.w);
+    };
+    stage.put = function(id, f, x){
+      var r = geo.rows[f]; if (!r) return null;
+      var el = document.createElement('div');
+      el.className = 'evP';
+      el.style.cssText = 'left:' + (r.x + r.w * x).toFixed(1) + 'px;top:' + feetY(geo, f).toFixed(1) + 'px;width:' + stage.width(f).toFixed(1) + 'px';
+      el.innerHTML = personSVG(id, 'stand') + '<span class="evTag">' + esc2((STAFF[id] || {}).short || '') + '</span>';
+      layer.appendChild(el); stage.nodes.push(el);
+      return el;
+    };
+    stage.walk = function(el, f, x, ms){
+      var r = geo.rows[f]; if (!r || !el) return Promise.resolve();
+      el.classList.add('walk');
+      el.style.transition = 'left ' + ms + 'ms linear, top ' + Math.min(ms, 340) + 'ms ease';
+      el.style.left = (r.x + r.w * x).toFixed(1) + 'px';
+      el.style.top = feetY(geo, f).toFixed(1) + 'px';
+      return wait(ms).then(function(){ if (el) el.classList.remove('walk'); });
+    };
+    stage.path = function(core, f1, x1, f2, x2, color){
+      var svg = layer.querySelector('.evPath'); if (!svg) return null;
+      var r1 = geo.rows[f1], r2 = geo.rows[f2]; if (!r1 || !r2) return null;
+      var sx = r1.x + r1.w * core.frac;
+      var x1p = r1.x + r1.w * x1, x2p = r2.x + r2.w * x2;
+      var y1 = feetY(geo, f1) - geo.top, y2 = feetY(geo, f2) - geo.top;
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M' + x1p.toFixed(1) + ',' + y1.toFixed(1) + ' L' + sx.toFixed(1) + ',' + y1.toFixed(1)
+        + ' L' + sx.toFixed(1) + ',' + y2.toFixed(1) + ' L' + x2p.toFixed(1) + ',' + y2.toFixed(1));
+      path.setAttribute('stroke', color || '#C9A659');
+      path.setAttribute('stroke-width', '2');
+      path.setAttribute('opacity', '0.9');
+      svg.appendChild(path);
+      try {
+        var len = path.getTotalLength();
+        path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+        path.style.transition = 'stroke-dashoffset 1.2s linear';
+        requestAnimationFrame(function(){ path.style.strokeDashoffset = 0; });
+      } catch(e){}
+      setTimeout(function(){ if (path.parentNode) path.parentNode.removeChild(path); }, 4600);
+      return path;
+    };
+    stage.clear = function(){ stage.nodes.forEach(function(el){ if (el.parentNode) el.parentNode.removeChild(el); }); stage.nodes = []; };
+    return stage;
+  }
+  function roomStage(){
+    var room = $('room'), hall = $('evH');
+    if (!room || !hall) return null;
+    var w = room.clientWidth || 800, h = room.clientHeight || 400;
+    var G = sceneGeom(h / w, 'room');
+    var stage = { room:room, nodes:[] };
+    stage.put = function(id, f, x){
+      var el = document.createElement('div');
+      el.className = 'evP';
+      el.style.cssText = 'left:' + (x * 100).toFixed(2) + '%;bottom:' + ((G.dy * SEAT_T / G.H) * 100).toFixed(2)
+        + '%;width:' + ((G.charH * 0.9 / 1.72) / G.W * 100).toFixed(2) + '%;transform:translate(-50%,0)';
+      el.innerHTML = personSVG(id, 'stand') + '<span class="evTag">' + esc2((STAFF[id] || {}).short || '') + '</span>';
+      room.appendChild(el); stage.nodes.push(el);
+      return el;
+    };
+    stage.walk = function(el, f, x, ms){
+      if (!el) return Promise.resolve();
+      el.classList.add('walk');
+      el.style.transition = 'left ' + ms + 'ms linear';
+      el.style.left = (x * 100).toFixed(2) + '%';
+      return wait(ms).then(function(){ if (el) el.classList.remove('walk'); });
+    };
+    stage.path = function(){ return null; };
+    stage.clear = function(){ stage.nodes.forEach(function(el){ if (el.parentNode) el.parentNode.removeChild(el); }); stage.nodes = []; };
+    return stage;
+  }
+
+  /* ── 7. 보고 동선 애니메이션 ──────────────────────────────────── */
+  function label(a, b){
+    var B = STAFF[b] || {}, t = String(B.title || '');
+    return (STAFF[a] || {}).short + ' → ' + (B.short || B.name) + (/팀장|COO|부총괄|이사|CEO|매니저/.test(t) ? ' 보고' : ' 인계');
+  }
+  function legModel(A, B, core, same){
+    if (same) return P.stand + Math.abs(A.x - B.x) * P.W / P.walk + 1.6;
+    var w = S.model ? S.model.waitSec : 1.2;
+    return P.stand + Math.abs(A.x - core.frac) * P.W / P.walk + w
+      + Math.abs(A.f - B.f) * P.perFloor + P.door * 2 + Math.abs(B.x - core.frac) * P.W / P.walk;
+  }
+  function clearStage(){
+    var layer = $('evT');
+    if (layer) Array.prototype.forEach.call(layer.querySelectorAll('.evP'), function(el){ el.remove(); });
+    var room = $('room');
+    if (room) Array.prototype.forEach.call(room.querySelectorAll('.evP'), function(el){ el.remove(); });
+  }
+  function runChain(chain){
+    var tok = ++S.runToken;
+    clearStage();
+    S.live.chain = chain.t;
+    var i = 0;
+    function next(){
+      if (tok !== S.runToken) return;
+      if (i >= chain.legs.length){ finish(tok); return; }
+      var leg = chain.legs[i++];
+      legMove(leg[0], leg[1], tok).then(function(){ if (tok === S.runToken) setTimeout(next, 240); });
+    }
+    next();
+    paintBoard();
+    return tok;
+  }
+  function legMove(a, b, tok){
+    var A = posOf(a), B = posOf(b);
+    if (!A || !B) return Promise.resolve();
+    var same = A.f === B.f;
+    var core = same ? CORES[1] : pickCore(A.x, S.elev, B.x);
+    var st = S.cars[core.k] || (S.cars[core.k] = { floor: A.f, busy: false });
+    var useT = state.view === 'all';
+    var useR = state.view === 'floor' && (state.floor === A.f || state.floor === B.f);
+    var T = useT ? towerStage() : null;
+    var Rm = useR ? roomStage() : null;
+    var sec = legModel(A, B, core, same);
+    var t0 = Date.now();
+    var el1 = T ? T.put(a, A.f, A.x) : null;
+    var el2 = Rm ? Rm.put(a, A.f, A.x) : null;
+    var wMs = function(dm){ return clamp(dm / (P.walk * P.acc) * 1000, 260, 1500); };
+    var p = Promise.resolve();
+
+    if (same){
+      var ms = wMs(Math.abs(A.x - B.x) * P.W);
+      p = p.then(function(){ return Promise.all([T && T.walk(el1, A.f, B.x, ms), Rm && Rm.walk(el2, A.f, B.x, ms)]); })
+        .then(function(){ return bubbleAt(a, b, label(a, b)); })
+        .then(function(){ return wait(800); })
+        .then(function(){
+          var back = Promise.all([T && T.walk(el1, A.f, A.x, ms * 0.7), Rm && Rm.walk(el2, A.f, A.x, ms * 0.7)]);
+          return back.then(function(){ return wait(ms * 0.7); });
+        });
+    } else {
+      p = p.then(function(){ return Promise.all([T && T.walk(el1, A.f, core.frac, wMs(Math.abs(A.x - core.frac) * P.W)), Rm && Rm.walk(el2, A.f, core.frac, wMs(Math.abs(A.x - core.frac) * P.W))]); })
+        .then(function(){
+          if (T) T.path(core, A.f, A.x, B.f, B.x, (STAFF[a] || {}).color);
+          st.busy = true;
+          if (st.el && st.floor !== A.f) return carTo(core, A.f, clamp(Math.abs(st.floor - A.f) * 220, 260, 1400));
+        })
+        .then(function(){ doors(core, true); return wait(240); })
+        .then(function(){
+          if (el1) el1.classList.add('inCar');
+          if (el2) el2.classList.add('inCar');
+          if (st.el) st.el.classList.add('has');
+          return wait(180);
+        })
+        .then(function(){ doors(core, false); return wait(220); })
+        .then(function(){
+          var ride = clamp(Math.abs(A.f - B.f) * 240, 300, 1700);
+          if (el1) el1.classList.remove('inCar');
+          if (el2) el2.classList.remove('inCar');
+          return carTo(core, B.f, ride).then(function(){ return wait(120); });
+        })
+        .then(function(){ doors(core, true); return wait(220); })
+        .then(function(){
+          if (T){ T.clear(); el1 = T.put(a, B.f, core.frac); }
+          if (Rm && state.floor === B.f){ Rm.clear(); el2 = Rm.put(a, B.f, core.frac); }
+          var m2 = wMs(Math.abs(B.x - core.frac) * P.W);
+          return Promise.all([T && T.walk(el1, B.f, B.x, m2), Rm && state.floor === B.f && Rm.walk(el2, B.f, B.x, m2)]);
+        })
+        .then(function(){
+          if (st.el) st.el.classList.remove('has');
+          return bubbleAt(a, b, label(a, b));
+        })
+        .then(function(){ return wait(1000); })
+        .then(function(){
+          var m3 = wMs(Math.abs(B.x - core.frac) * P.W) * 0.7;
+          return Promise.all([T && el1 && T.walk(el1, B.f, core.frac, m3), Rm && el2 && Rm.walk(el2, B.f, core.frac, m3)]);
+        })
+        .then(function(){ return wait(120); })
+        .then(function(){ return carTo(core, A.f, clamp(Math.abs(A.f - B.f) * 180, 240, 1200)); })
+        .then(function(){
+          st.busy = false;
+          if (T && el1) T.walk(el1, A.f, A.x, 700);
+          if (Rm && el2) Rm.walk(el2, A.f, A.x, 700);
+          return wait(720);
+        });
+    }
+    return p.then(function(){
+      if (tok !== S.runToken) return;
+      clearStage();
+      record(a, b, core, A, B, same, sec, Date.now() - t0);
+    });
+  }
+  function bubbleAt(a, b, text){
+    var host = null;
+    var geo = state.view === 'all' ? towerGeo() : null;
+    if (geo){
+      var B = posOf(b); if (!B) return Promise.resolve();
+      var r = geo.rows[B.f]; if (!r) return Promise.resolve();
+      host = $('evT'); if (!host) return Promise.resolve();
+      var el = document.createElement('div');
+      el.className = 'evP';
+      el.style.cssText = 'left:' + (r.x + r.w * B.x).toFixed(1) + 'px;top:' + feetY(geo, B.f).toFixed(1) + 'px;width:' + Math.max(16, r.w * 0.03).toFixed(1) + 'px;transition:none';
+      el.innerHTML = personSVG(b, 'stand') + '<span class="evBub">' + esc2(text) + '</span>';
+      host.appendChild(el);
+      setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 2000);
+    } else if (state.view === 'floor'){
+      var room = $('room'); if (!room) return Promise.resolve();
+      var B2 = posOf(b); if (!B2 || B2.f !== state.floor) return Promise.resolve();
+      var G = sceneGeom(room.clientHeight / Math.max(1, room.clientWidth), 'room');
+      var el2 = document.createElement('div');
+      el2.className = 'evP';
+      el2.style.cssText = 'left:' + (B2.x * 100).toFixed(2) + '%;bottom:' + ((G.dy * SEAT_T / G.H) * 100).toFixed(2)
+        + '%;width:' + ((G.charH * 0.9 / 1.72) / G.W * 100).toFixed(2) + '%;transform:translate(-50%,0);transition:none';
+      el2.innerHTML = personSVG(b, 'stand') + '<span class="evBub">' + esc2(text) + '</span>';
+      room.appendChild(el2);
+      setTimeout(function(){ if (el2.parentNode) el2.parentNode.removeChild(el2); }, 2000);
+    }
+    return Promise.resolve();
+  }
+  function record(a, b, core, A, B, same, sec, ms){
+    S.live.n++;
+    S.live.sec += sec;
+    S.live.load[core.k] = (S.live.load[core.k] || 0) + 1;
+    var line = pad(A.f) + 'F ' + (STAFF[a].short || a) + ' → ' + (same ? '같은 층 ' : '[' + core.nm + ' E/V] → ') + pad(B.f) + 'F ' + (STAFF[b].short || b);
+    S.live.last = line + ' · ' + fx(sec, 1) + '초';
+    S.feed.unshift({ t:nowHM(), x:line, s:fx(sec, 1), core:core.k, ms:ms });
+    if (S.feed.length > 24) S.feed.pop();
+    paintBoard();
+  }
+  function finish(tok){
+    if (tok !== S.runToken) return;
+    S.live.chain = '';
+    clearStage();
+    paintBoard();
+  }
+
+  /* ── 8. 현황판 ───────────────────────────────────────────────── */
+  function moveList(){
+    var out = [];
+    if (S.taxMove){
+      out.push({ k:'floor', id:'tax', from:2, to:7,
+        why:'결재(도윤)에게 하루 6회 보고 — 2F → 7F 결재실로 옮겨 층간 5층 제거 (퀀트→세무 2회는 5층 늘지만 순이익)',
+        eff:'−' + fx(S.taxGain, 0) + '초/일' });
+    }
+    FLOORS.forEach(function(f){
+      var g = (S.gains || {})[f.n] || 0;
+      if (g < 0.5) return;
+      var now = f.staff || [], was = ORIG.floor[f.n] || [], moved = [];
+      for (var i = 0; i < now.length; i++){ if (was[i] !== now[i]) moved.push(now[i]); }
+      if (!moved.length) return;
+      out.push({ k:'seat', id:null, from:f.n, to:f.n,
+        why:f.n + 'F ' + now.length + '석 · 보고 잦은 ' + moved.slice(0, 3).map(function(id){ return (STAFF[id] || {}).short || id; }).join('·') + ' → 코어(좌·중앙·우) 옆 좌석',
+        eff:'−' + fx(g, 0) + '초/일' });
+    });
+    return out;
+  }
+  function barRow(k, sub, bv, av, unit, betterLow){
+    var max = Math.max(bv, av, 0.001);
+    var delta = bv ? ((av - bv) / bv * 100) : 0;
+    var good = betterLow ? delta < -0.4 : delta > 0.4;
+    var txt = (delta >= 0 ? '+' : '−') + fx(Math.abs(delta), 0) + '%';
+    if (!isFinite(delta) || Math.abs(delta) < 0.5) txt = '—';
+    var dec = (bv < 100 || av < 100) ? 1 : 0;
+    return '<div class="evb-row"><div class="k">' + k + '<s>' + sub + '</s></div>'
+      + '<div class="evb-bar before"><i style="width:' + (bv / max * 100).toFixed(1) + '%"></i><b>' + fx(bv, dec) + unit + '</b></div>'
+      + '<div class="evb-bar after"><i style="width:' + (av / max * 100).toFixed(1) + '%"></i><b>' + fx(av, dec) + unit + '</b></div>'
+      + '<div class="evb-d' + (good ? '' : ' warn') + '">' + txt + '</div></div>';
+  }
+  function paintBoard(){
+    var host = $('evBoard'); if (!host) return;
+    var mb = sim('1', 'orig'), ma = sim('3', 'new');
+    var live = S.live;
+    var avg = live.n ? live.sec / live.n : 0;
+    var loadTot = live.load.L + live.load.C + live.load.R;
+    var pct = function(v){ return loadTot ? Math.round(v / loadTot * 100) : 0; };
+    var mv = moveList();
+    var gainTot = Math.max(0, S.cost0 - S.cost);
+    var h = '';
+
+    h += '<div class="evb-h"><b>🛗 동선 최적화 현황판</b>'
+      + '<span class="evb-sub">좌 L-1 · 중앙 C-2 · 우 R-3 = 3대 · 보고 동선 실시간</span>'
+      + '<div class="evb-sw">'
+      + '<label>엘리베이터</label>'
+      + '<button type="button" data-ev="1" class="' + (S.elev === '1' ? 'on' : '') + '">1대(개편 전)</button>'
+      + '<button type="button" data-ev="3" class="' + (S.elev === '3' ? 'on' : '') + '">3대(L·C·R)</button>'
+      + '<label>사무실</label>'
+      + '<button type="button" data-evlay="orig" class="' + (S.layout === 'orig' ? 'on' : '') + '">기존 배치</button>'
+      + '<button type="button" data-evlay="new" class="' + (S.layout === 'new' ? 'on' : '') + '">재배치 후</button>'
+      + '<button type="button" class="evb-go" id="evTest">▶ 테스트 지시</button>'
+      + '</div></div>';
+
+    h += '<div class="evb-live">'
+      + '<div class="evb-tile"><i>오늘 보고·인계 동선</i><b>' + live.n + '<em>건</em></b><s>이 화면에서 실행</s></div>'
+      + '<div class="evb-tile"><i>실측 평균 이동 시간</i><b>' + (live.n ? fx(avg, 1) : '—') + '<em>초</em></b><s>모델 계산값</s></div>'
+      + '<div class="evb-tile"><i>실시간 코어 부하</i><b>' + pct(live.load.L) + ' : ' + pct(live.load.C) + ' : ' + pct(live.load.R) + '<em>L·C·R</em></b><s>좌 : 중앙 : 우</s></div>'
+      + '<div class="evb-tile"><i>피크 대기 병목</i><b>' + fx(ma.bottleneck, 0) + '<em>%</em></b><s>개편 전 ' + fx(mb.bottleneck, 0) + '% → 지금</s></div>'
+      + '</div>';
+
+    h += '<div class="evb-body"><div class="evb-col">';
+    h += '<div class="evb-sec"><h5>📊 개편 전 ↔ 후 <span>아침 피크 10분 · 보고 ' + ma.n + '건 시뮬레이션</span></h5>'
+      + '<div class="evb-hd"><span>지표</span><span>개편 전 · 1대</span><span>개편 후 · 3대</span><span>개선</span></div>'
+      + '<div class="evb-cmp">'
+      + barRow('평균 이동 시간', '자리→보고→복귀', mb.sec, ma.sec, '초', true)
+      + barRow('평균 이동 거리', '걸음 ' + fx(mb.steps, 1) + ' → ' + fx(ma.steps, 1), mb.m, ma.m, 'm', true)
+      + barRow('대기 병목률', '3초 이상 대기', mb.bottleneck, ma.bottleneck, '%', true)
+      + barRow('시간당 처리', '수요 ' + ma.demandHour + '건/h', mb.cap, ma.cap, '건', false)
+      + '</div></div>';
+
+    h += '<div class="evb-sec"><h5>🛗 엘리베이터 부하 분산 <span>3대 · 가장 가까운 카</span></h5><div class="evb-load">';
+    CORES.forEach(function(c){
+      var v = (ma.load[c.k] || 0);
+      h += '<div class="evb-lc"><div class="t"><i style="background:' + c.col + '"></i>' + c.nm + ' ' + c.k + '-' + c.no + '</div>'
+        + '<div class="r"><b>' + v + '</b><s>%</s></div>'
+        + '<div class="g"><i style="width:' + v + '%;background:' + c.col + '"></i></div></div>';
+    });
+    h += '</div></div>';
+
+    h += '</div><div class="evb-col">';
+    h += '<div class="evb-sec"><h5>🪑 사무실 재배치 <span>' + mv.length + '건 · 8F 임원실·7F 지원실 정체성 유지</span></h5>'
+      + '<div class="evb-sum">보고·인계 1건당 이동(걷기+층 이동) <b>' + fx(((S.stat0||{}).walk + (S.stat0||{}).ride) / Math.max(1, totalTrips()), 1) + '초 → '
+      + fx((((S.stat||{}).walk) + ((S.stat||{}).ride)) / Math.max(1, totalTrips()), 1) + '초</b>'
+      + ' · 대기 포함 하루 <b>−' + fx(gainTot, 0) + '초</b> 절약</div>'
+      + '<div class="evb-moves">';
+    if (!mv.length) h += '<div class="evb-empty">기존 배치가 이미 최적입니다.</div>';
+    mv.slice(0, 10).forEach(function(m, i){
+      var head = m.id ? (((STAFF[m.id] || {}).name || m.id) + ' · ' + pad(m.from) + 'F → ' + pad(m.to) + 'F') : (pad(m.from) + 'F 좌석');
+      h += '<div class="evb-mv"><span class="n">' + (i + 1) + '</span><div><b>' + esc2(head) + '</b><p>' + esc2(m.why) + '</p></div><span class="e">' + esc2(m.eff) + '</span></div>';
+    });
+    h += '</div></div>';
+
+    h += '<div class="evb-sec"><h5>🧭 최근 보고·인계 동선 <span>누가 누구에게 · 어느 카로</span></h5>';
+    if (S.live.last) h += '<div class="evb-now">지금: ' + esc2(S.live.last) + (S.live.chain ? ' · ' + esc2(S.live.chain) : '') + '</div>';
+    h += '<div class="evb-feed">';
+    if (!S.feed.length){
+      h += '<div class="evb-empty">아직 실행한 동선이 없습니다 — ▶ 테스트 지시를 누르면 직원이 자리에서 일어나 가장 가까운 엘리베이터로 걸어가 보고합니다.</div>';
+    } else {
+      S.feed.slice(0, 10).forEach(function(l){
+        h += '<div class="evb-fl"><span class="t">' + l.t + '</span><span class="x">' + esc2(l.x) + '</span><span class="s">' + l.s + '초</span></div>';
+      });
+    }
+    h += '</div></div>';
+
+    h += '</div></div>';
+    h += '<details class="evb-how"><summary>산출 근거 · 모델 파라미터</summary><p>'
+      + '보행 <b>1.35 m/s</b> · 층 폭 <b>34 m</b>(좌석 %→거리 환산) · 카 1층 <b>2.6초</b> · 문 열림·닫힘 <b>2.4초</b> · 승하차 <b>1.6초</b> · '
+      + '하루 보고 <b>' + ma.demandDay + '건</b> 중 <b>25%</b>가 아침 <b>10분</b>에 몰린다고 보고 대기열을 돌림(난수 고정 시드). '
+      + '개편 전 = 가운데 1대·기존 배치, 개편 후 = 좌·중앙·우 3대(가장 가까운 카)+재배치. '
+      + '이동 시간 = 일어서기 + 걷기 + 큐 대기 + 층 이동 + 문 + 걷기. 재배치는 좌석 맞바꿈을 실제로 계산해 비용이 줄 때만 채택(더 나빠지지 않음).</p></details>';
+
+    host.innerHTML = h;
+  }
+  function totalTrips(){ var n = 0; TRIPS.forEach(function(t){ n += t[2] || 1; }); return n; }
+
+  /* 이름표가 엘리베이터 그래픽과 1px라도 겹치면 숨긴다 */
+  function evHideBadges(){
+    var boxes = [];
+    var layer = $('evT');
+    if (layer) Array.prototype.forEach.call(layer.querySelectorAll('.evShaft'), function(el){
+      var r = el.getBoundingClientRect(); if (r.width) boxes.push(r);
+    });
+    var hall = $('evH');
+    if (hall) Array.prototype.forEach.call(hall.querySelectorAll('.evh'), function(el){
+      var r = el.getBoundingClientRect(); if (r.width) boxes.push(r);
+    });
+    if (!boxes.length) return;
+    var scope = state.view === 'floor' ? [$('roomScn')] : [$('tower')];
+    scope.forEach(function(root){
+      if (!root) return;
+      Array.prototype.forEach.call(root.querySelectorAll('.char .badge, .char .bubble'), function(el){
+        var r = el.getBoundingClientRect(); if (!r.width) return;
+        for (var i = 0; i < boxes.length; i++){
+          var b = boxes[i];
+          if (r.left < b.right - 0.5 && r.right > b.left + 0.5 && r.top < b.bottom - 0.5 && r.bottom > b.top + 0.5){
+            el.style.visibility = 'hidden'; return;
+          }
+        }
+      });
+    });
+  }
+  function paintMini(){
+    var el = document.getElementById('evMini'); if (!el) return;
+    var live = S.live, ma = S.model || sim('3', 'new');
+    var avg = live.n ? (live.sec / live.n) : 0;
+    el.innerHTML = '<i>🛗</i><b>3대</b><span>보고 <b>' + live.n + '</b>건</span>'
+      + '<span>평균 <b>' + (live.n ? fx(avg, 1) : fx(ma.sec, 1)) + '</b>초</span>'
+      + '<button type="button" id="evMiniGo">▶ 테스트</button>';
+    var btn = document.getElementById('evMiniGo');
+    if (btn) btn.onclick = function(){
+      var ch = CHAINS[S.chainIdx % CHAINS.length]; S.chainIdx++; runChain(ch);
+    };
+  }
+  function mountMini(){
+    var top = document.querySelector('#bpanel .dioTop');
+    if (!top || document.getElementById('evMini')) return;
+    var el = document.createElement('span');
+    el.className = 'evmini'; el.id = 'evMini';
+    top.appendChild(el);
+    paintMini();
+  }
+
+  /* 층별 집기(f.kit·tKit·rKit)를 엘리베이터 통로 밖으로 — 한 번만 */
+  var KIT_OK = { rug:1 };
+  function cleanKit(){
+    var moved = 0;
+    var W = 100;
+    FLOORS.forEach(function(f){
+      ['kit', 'tKit', 'rKit'].forEach(function(key){
+        var arr = f[key]; if (!arr || !arr.length) return;
+        arr.forEach(function(k){
+          if (KIT_OK[k[0]]) return;
+          var w = clamp(estW(k[0], 100, { FL:700 }) / 700 * 100, 2, 30);
+          var x0 = k[1];
+          k[1] = clearCorridor(x0, w);
+          if (Math.abs(k[1] - x0) > 0.5) moved++;
+        });
+      });
+    });
+    S.kitMoved = moved;
+  }
+  function mountBoard(){
+    var dio = $('dio'); if (!dio || !dio.parentNode) return;
+    if (!$('evBoard')){
+      var sec = document.createElement('section');
+      sec.id = 'evBoard'; sec.className = 'evboard';
+      sec.setAttribute('aria-label', '동선 최적화 현황판 · 엘리베이터 3대 · 보고 동선');
+      dio.parentNode.insertBefore(sec, dio.nextSibling);
+    }
+    paintBoard();
+    paintMini();
+  }
+
+  /* ── 9. 버튼 · 훅 ─────────────────────────────────────────────── */
+  function bindBoard(){
+    document.addEventListener('click', function(e){
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (!t.closest('#evBoard')) return;
+      var evEl = t.closest('[data-ev]'), layEl = t.closest('[data-evlay]'), go = t.closest('#evTest');
+      if (evEl){
+        S.elev = evEl.getAttribute('data-ev');
+        renderElevTower(); renderElevRoom(); paintBoard();
+        return;
+      }
+      if (layEl){
+        applyLayout(layEl.getAttribute('data-evlay'));
+        if (state.view === 'floor' && state.floor) renderRoom(state.floor);
+        else renderTower();
+        renderElevTower(); renderElevRoom(); paintBoard();
+        return;
+      }
+      if (go){
+        var ch = CHAINS[S.chainIdx % CHAINS.length];
+        S.chainIdx++;
+        runChain(ch);
+      }
+    }, true);
+  }
+  function chainFor(id){
+    if (!STAFF[id]) return null;
+    var i, j;
+    for (i = 0; i < CHAINS.length; i++){
+      var legs = CHAINS[i].legs;
+      for (j = 0; j < legs.length; j++){
+        if (legs[j][1] === id) return { t:'지시 → ' + (STAFF[id].short || id) + ' 보고 동선', legs:legs.slice(Math.max(0, j - 1), j + 1) };
+      }
+    }
+    var p = posOf(id), from = null, f = F[p.f];
+    if (f){
+      for (j = 0; j < f.staff.length; j++){ if (f.staff[j] !== id && /팀장|수석|매니저|COO|부총괄/.test(String(((STAFF[f.staff[j]] || {}).title) || ''))){ from = f.staff[j]; break; } }
+    }
+    if (!from) return null;
+    return { t:(STAFF[from].short || from) + ' → ' + (STAFF[id].short || id) + ' 보고', legs:[[from, id]] };
+  }
+  function hookCommand(){
+    var prev = sendCmd;
+    sendCmd = function(text, agentId, srcEl){
+      var r;
+      try { r = prev.apply(this, arguments); } catch(e){ r = undefined; }
+      try {
+        var id = agentId || state.agent || (state.floor && F[state.floor] ? F[state.floor].staff[0] : 'pickle');
+        var ch = chainFor(id);
+        if (ch) runChain(ch);
+      } catch(e){}
+      return r;
+    };
+  }
+  function ambient(){
+    if (S.ambient) clearInterval(S.ambient);
+    S.ambient = setInterval(function(){
+      if (!state.motion || document.hidden || state.view !== 'all') return;
+      if (!$('evT')) return;
+      var idle = CORES.filter(function(c){ return !(S.cars[c.k] && S.cars[c.k].busy); });
+      if (!idle.length) return;
+      var c = idle[Math.floor(Math.random() * idle.length)];
+      var st = S.cars[c.k]; if (!st || !st.el) return;
+      var to = 1 + Math.floor(Math.random() * 8);
+      if (to === st.floor) to = (to % 8) + 1;
+      carTo(c, to, 480 + Math.abs(to - st.floor) * 90).then(function(){
+        doors(c, true);
+        setTimeout(function(){ doors(c, false); }, 900);
+      });
+    }, 5200);
+  }
+  function hookPaint(){
+    var pt = paintTower, pr = paintRoom, ft = fitTower;
+    paintTower = function(){
+      var r = pt.apply(this, arguments);
+      try { renderElevTower(); evHideBadges(); } catch(e){}
+      return r;
+    };
+    paintRoom = function(){
+      var r = pr.apply(this, arguments);
+      try { renderElevRoom(); evHideBadges(); } catch(e){}
+      return r;
+    };
+    fitTower = function(){
+      var r = ft.apply(this, arguments);
+      try { evFit(); } catch(e){}
+      try { requestAnimationFrame(function(){ if (state.view === 'all') renderElevTower(); }); } catch(e){}
+      return r;
+    };
+  }
+
+  /* PC: 사옥을 옆 AI 데이터센터와 같은 높이로 꽉 채운다(빈 여백·축소 제거) */
+  function evFit(){
+    if (!WIDE.matches) return;
+    var tw = $('tower'), wrap = $('towerwrap'), bp = $('bpanel');
+    if (!tw || !wrap || wrap.hidden || (bp && bp.hidden)) return;
+    var dc = $('dcSide');
+    var target = dc && dc.offsetHeight ? dc.offsetHeight : Math.max(560, window.innerHeight - 150);
+    target = clamp(target, 520, 1080);
+    tw.style.transform = 'none';
+    tw.style.transformOrigin = 'top center';
+    tw.classList.remove('tiny');
+    wrap.style.height = '';
+    wrap.style.overflow = '';
+    tw.style.removeProperty('--fh');
+    var fh = clamp(Math.floor((target - 168) / FLOORS.length), 66, 132);
+    tw.style.setProperty('--fh', fh + 'px');
+    var nat = tw.offsetHeight;
+    /* 한 번 더 맞춘다 — 축소(transform) 없이 목표 높이에 딱 맞게 */
+    var d = target - nat;
+    if (Math.abs(d) > 6){
+      fh = clamp(fh + Math.floor(d / FLOORS.length), 60, 140);
+      tw.style.setProperty('--fh', fh + 'px');
+      nat = tw.offsetHeight;
+    }
+    if (nat > target * 1.02){
+      var sc = Math.max(0.6, target / nat);
+      tw.style.transform = 'scale(' + sc.toFixed(4) + ')';
+      wrap.style.height = Math.ceil(nat * sc) + 'px';
+      wrap.style.overflow = 'hidden';
+    }
+  }
+  function hookResize(){
+    var rz;
+    window.addEventListener('resize', function(){
+      clearTimeout(rz);
+      rz = setTimeout(function(){
+        try { if (state.view === 'all') renderElevTower(); else renderElevRoom(); } catch(e){}
+      }, 240);
+    });
+    if (window.ResizeObserver && $('tower')){
+      try {
+        var ro = new ResizeObserver(function(){
+          if (state.view !== 'all') return;
+          var tw = $('tower'), ev = $('evT');
+          if (!tw || !ev) return;
+          var a = tw.offsetWidth, b = Math.round(ev.getBoundingClientRect().width);
+          if (Math.abs(a - b) > 2) renderElevTower();
+        });
+        ro.observe($('tower'));
+      } catch(e){}
+    }
+  }
+
+  /* ── 10. 시작 ───────────────────────────────────────────────── */
+  snapOrigs();
+  window.seatX = evSeatX; seatX = evSeatX;
+  try { cleanKit(); } catch(e){}
+  applyLayout('new');
+  S.model = sim('3', 'new');
+  try { hookPaint(); } catch(e){}
+  try { hookCommand(); } catch(e){}
+  try { bindBoard(); } catch(e){}
+  try { hookResize(); } catch(e){}
+  setTimeout(function(){
+    try { mountBoard(); } catch(e){}
+    try { mountMini(); } catch(e){}
+    try { if (state.view === 'all') renderElevTower(); else renderElevRoom(); } catch(e){}
+    try { ambient(); } catch(e){}
+  }, 80);
+
+  window.__EV3 = {
+    sim: sim, applyLayout: applyLayout, moveList: moveList,
+    run: function(i){ runChain(CHAINS[(i || 0) % CHAINS.length]); },
+    state: S, geo: towerGeo,
+    dump: function(layout, elev){
+      var out = [];
+      TRIPS.forEach(function(t){
+        var A = posIn(layout, t[0]), B = posIn(layout, t[1]);
+        if (!A || !B) return;
+        var core = pickCore(A.x, elev);
+        out.push([t[0], A.f, A.x.toFixed(3), t[1], B.f, B.x.toFixed(3), core.k,
+          (Math.abs(A.x - core.frac) * P.W).toFixed(1), (Math.abs(B.x - core.frac) * P.W).toFixed(1), t[2]]);
+      });
+      return out;
+    }
+  };
+})();
+
+/* ===== EV3-JS-END ===== */
+
 boot();
 })();
 
@@ -7397,5 +8436,244 @@ boot();
 })();
 
 </script>
+<!--EV3-CSS-START-->
+<style id="ev3css">
+/* ══════════════════════════════════════════════════════════════════
+   #44258 · 3대 엘리베이터(좌 L-1 · 중앙 C-2 · 우 R-3) · 보고 동선 · 동선 최적화
+   2026-12-17 — 사옥 전체 빌딩 뷰 + 층 내부 뷰 공통
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 전체 빌딩 뷰: 3개 엘리베이터 샤프트 ─────────────────────── */
+.evT{ position:absolute; inset:0; pointer-events:none; z-index:5; }
+.evT .evPath{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
+.evT .evPath path{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.evShaft{
+  position:absolute; border-radius:5px;
+  background:linear-gradient(90deg,rgba(14,18,27,.62) 0%,rgba(58,68,86,.34) 45%,rgba(10,13,20,.68) 100%);
+  border:1px solid rgba(212,175,55,.34);
+  box-shadow:inset 0 0 7px rgba(0,0,0,.35), 0 0 7px rgba(212,175,55,.10);
+  transition:opacity .25s ease;
+}
+.evShaft.off{ opacity:0; }
+.evShaft .evName{
+  position:absolute; left:50%; top:1px; transform:translateX(-50%);
+  font-size:calc(6.4px*var(--s)); font-weight:900; letter-spacing:0; color:#F0DFB6;
+  white-space:nowrap; text-shadow:0 1px 3px rgba(0,0,0,.95); line-height:1.2;
+}
+.evCar{
+  position:absolute; left:1px; right:1px; border-radius:3px; overflow:visible;
+  background:linear-gradient(180deg,#4B556A,#2A3242 58%,#1C2430);
+  border:1px solid rgba(212,175,55,.72);
+  box-shadow:0 0 7px rgba(212,175,55,.45), inset 0 1px 0 rgba(243,245,246,.18);
+}
+.evCar.run{ box-shadow:0 0 13px rgba(212,175,55,.75), inset 0 1px 0 rgba(243,245,246,.25); }
+.evCar .evChip{
+  position:absolute; top:50%; left:calc(100% + 2px); transform:translateY(-50%);
+  font-family:var(--f-num,monospace); font-size:calc(6.6px*var(--s)); font-weight:900;
+  color:#FFE9B8; background:rgba(10,14,21,.88); border:1px solid rgba(212,175,55,.45);
+  border-radius:4px; padding:0 2px; line-height:1.5; white-space:nowrap; z-index:3;
+}
+.evShaft.flip .evCar .evChip{ left:auto; right:calc(100% + 2px); }
+.evCar.has .evChip{ background:#E7D3A2; color:#1B2230; border-color:#F0DFB6; }
+.evCar .evDoor{
+  position:absolute; top:1px; bottom:1px; width:50%; border-radius:2px;
+  background:linear-gradient(180deg,#8B97AC,#4E5A6E 55%,#3A4453);
+  transition:transform .2s ease;
+}
+.evCar .evDoor.l{ left:1px; border-right:1px solid rgba(0,0,0,.5); }
+.evCar .evDoor.r{ right:1px; }
+.evCar.open .evDoor.l{ transform:translateX(-92%); }
+.evCar.open .evDoor.r{ transform:translateX(92%); }
+.evDir{
+  position:absolute; left:50%; transform:translateX(-50%); bottom:-13px;
+  font-size:calc(7.6px*var(--s)); font-weight:900; color:#9FE3C4; letter-spacing:-.02em;
+  text-shadow:0 1px 3px rgba(0,0,0,.9); white-space:nowrap;
+}
+.evDir.up{ color:#8FD0B4; }
+.evDir.down{ color:#E9B48C; }
+.evDir.stop{ color:#8C97A8; }
+
+/* 이동 캐릭터 */
+.evP{
+  position:absolute; z-index:9; transform:translate(-50%,-100%);
+  transition:left .18s linear, top .3s ease;
+}
+.evP .pp{ width:100%; display:block; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+.evP.walk .pp{ animation:evBob .34s ease-in-out infinite alternate; }
+.evP.inCar{ opacity:0; transition:opacity .14s ease; }
+@keyframes evBob{ from{ transform:translateY(0) } to{ transform:translateY(-2.4px) } }
+.evBub{
+  position:absolute; left:50%; bottom:calc(100% + 2px); transform:translateX(-50%);
+  white-space:nowrap; background:#FFF8E6; color:#1B2230; border:1.5px solid #C8A458; border-radius:8px;
+  padding:1px 6px; font-weight:900; line-height:1.3; font-size:calc(8.6px*var(--s));
+  box-shadow:0 3px 8px rgba(0,0,0,.45); z-index:2;
+}
+.evBub::after{ content:''; position:absolute; left:50%; bottom:-5px; width:7px; height:7px; margin-left:-3.5px;
+  background:#FFF8E6; border-right:1.5px solid #C8A458; border-bottom:1.5px solid #C8A458; transform:rotate(45deg); }
+.evTag{
+  position:absolute; left:50%; bottom:-9px; transform:translateX(-50%);
+  font-size:calc(6.8px*var(--s)); font-weight:900; color:#F3F5F6; background:rgba(12,16,23,.86);
+  border-radius:99px; padding:0 4px; white-space:nowrap;
+}
+
+/* ── ② 층 내부 뷰: 좌·중앙·우 엘리베이터 홀 ────────────────────── */
+.evHall{ position:absolute; inset:0; pointer-events:none; z-index:5; }
+.evh{
+  position:absolute; top:15%; height:22%; width:5.6%; min-width:28px; max-width:66px;
+  transform:translateX(-50%); border-radius:6px; overflow:visible;
+  background:linear-gradient(180deg,rgba(34,42,56,.42),rgba(12,16,24,.46));
+  border:1.5px solid rgba(212,175,55,.5);
+  box-shadow:0 8px 16px -12px rgba(0,0,0,.85), inset 0 0 10px rgba(0,0,0,.28);
+  transition:border-color .2s, box-shadow .25s;
+}
+.evh::after{ content:''; position:absolute; left:0; right:0; top:0; height:34%; pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0)); }
+.evh.here{ border-color:rgba(212,175,55,.85); box-shadow:0 0 12px rgba(212,175,55,.5), inset 0 0 10px rgba(0,0,0,.28); }
+.evh .evhTop{ display:flex; align-items:center; justify-content:center; gap:2px; height:25%;
+  background:linear-gradient(180deg,#2C3444,#1B2130); border-bottom:1px solid rgba(212,175,55,.28); }
+.evh .evhNo{ font-family:var(--f-num,monospace); font-size:calc(8.6px*var(--s)); font-weight:900; color:#FFE9B8; text-shadow:0 0 5px rgba(212,175,55,.8); }
+.evh .evhArr{ font-size:calc(6.8px*var(--s)); font-weight:900; color:#8C97A8; }
+.evh .evhArr.up{ color:#8FD0B4; } .evh .evhArr.down{ color:#E9B48C; }
+.evh .evhDoor{ position:absolute; left:12%; right:12%; bottom:14%; height:52%; border-radius:2px; overflow:hidden;
+  background:#0C1017; overflow:hidden; box-shadow:inset 0 0 5px rgba(0,0,0,.9); }
+.evh .evhDoor i{ position:absolute; top:0; bottom:0; width:50%;
+  background:linear-gradient(180deg,#A5B1C4,#616D82 55%,#46505F); transition:transform .2s ease; }
+.evh .evhDoor i.l{ left:0; border-right:1px solid rgba(0,0,0,.55); }
+.evh .evhDoor i.r{ right:0; }
+.evh.open .evhDoor i.l{ transform:translateX(-94%); }
+.evh.open .evhDoor i.r{ transform:translateX(94%); }
+.evh .evhName{ position:absolute; left:0; right:0; bottom:1px; text-align:center;
+  font-size:calc(6.2px*var(--s)); font-weight:900; color:#F0DFB6; letter-spacing:0; white-space:nowrap; overflow:hidden; }
+.evHall .evP{ z-index:7; }
+
+/* ── ③ 동선 최적화 현황판 ─────────────────────────────────────── */
+.evboard{
+  margin:10px 0 0; background:#1D2128; border:1.5px solid rgba(212,175,55,.16); border-radius:16px;
+  padding:11px 12px 12px; box-shadow:0 10px 26px -24px rgba(2,6,23,.95);
+}
+.evboard .evb-h{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.evboard .evb-h > b{ font-size:calc(12.6px*var(--s)); font-weight:900; color:#F3F5F6; letter-spacing:-.01em; }
+.evboard .evb-sub{ font-size:calc(9.4px*var(--s)); color:#A9B0BC; line-height:1.35; }
+.evboard .evb-sw{ display:flex; gap:4px; margin-left:auto; flex-wrap:wrap; }
+.evboard .evb-sw label{ font-size:calc(8.6px*var(--s)); color:#8C97A8; font-weight:800; align-self:center; }
+.evboard .evb-sw button{
+  height:25px; padding:0 9px; border-radius:999px; cursor:pointer;
+  border:1.5px solid rgba(212,175,55,.16); background:#16181D; color:#C5CBD3;
+  font-size:calc(9.6px*var(--s)); font-weight:800;
+}
+.evboard .evb-sw button.on{ background:linear-gradient(180deg,#333B4B,#232A37); color:#F3F5F6; border-color:rgba(212,175,55,.52); box-shadow:0 0 0 1px rgba(212,175,55,.18); }
+.evboard .evb-go{
+  height:28px; padding:0 12px; border-radius:999px; border:0; cursor:pointer;
+  background:linear-gradient(180deg,#EBD49B,#C9A659); color:#241A07;
+  font-size:calc(10.2px*var(--s)); font-weight:900; box-shadow:0 3px 10px -6px rgba(212,175,55,.9);
+}
+.evboard .evb-go:active{ transform:translateY(1px); }
+
+.evb-live{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:9px; }
+@media (max-width:760px){ .evb-live{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.evb-tile{ background:#16181D; border:1px solid rgba(148,163,184,.10); border-radius:10px; padding:6px 8px 7px; min-width:0; }
+.evb-tile i{ display:block; font-style:normal; font-size:calc(8.4px*var(--s)); color:#8C97A8; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.evb-tile b{ display:block; font-size:calc(14px*var(--s)); font-weight:900; color:#F3F5F6; line-height:1.2; font-family:var(--f-num,monospace); }
+.evb-tile b em{ font-style:normal; font-size:calc(8.8px*var(--s)); color:#A9B0BC; font-weight:800; margin-left:2px; }
+.evb-tile s{ display:block; text-decoration:none; font-size:calc(8.4px*var(--s)); color:#8C97A8; margin-top:1px; }
+
+.evb-sec{ margin-top:10px; padding-top:9px; border-top:1px dashed rgba(148,163,184,.14); }
+.evb-sec > h5{ display:flex; align-items:center; gap:6px; margin:0 0 6px; font-size:calc(10.4px*var(--s)); font-weight:900; color:#F3F5F6; }
+.evb-sec > h5 span{ font-size:calc(8.6px*var(--s)); color:#8C97A8; font-weight:800; }
+
+/* 개편 전 / 후 비교 */
+.evb-cmp{ display:grid; gap:5px; }
+.evb-row{ display:grid; grid-template-columns:96px minmax(0,1fr) minmax(0,1fr) 54px; gap:6px; align-items:center; }
+@media (max-width:560px){ .evb-row{ grid-template-columns:74px minmax(0,1fr) minmax(0,1fr) 44px; gap:4px; } }
+.evb-row .k{ font-size:calc(9px*var(--s)); color:#C5CBD3; font-weight:800; line-height:1.25; }
+.evb-row .k s{ display:block; text-decoration:none; font-size:calc(7.8px*var(--s)); color:#77808F; font-weight:700; }
+.evb-bar{ position:relative; height:19px; border-radius:6px; background:#14171D; overflow:hidden; border:1px solid rgba(148,163,184,.10); }
+.evb-bar i{ position:absolute; left:0; top:0; bottom:0; width:0; border-radius:5px; transition:width .45s cubic-bezier(.3,.9,.3,1); }
+.evb-bar.before i{ background:linear-gradient(90deg,#5A6577,#7C8798); }
+.evb-bar.after i{ background:linear-gradient(90deg,#C9A659,#F0DCA8); }
+.evb-bar b{ position:absolute; right:5px; top:0; bottom:0; display:flex; align-items:center;
+  font-size:calc(8.8px*var(--s)); font-weight:900; color:#F3F5F6; font-family:var(--f-num,monospace); text-shadow:0 1px 2px rgba(0,0,0,.8); }
+.evb-d{ font-size:calc(8.8px*var(--s)); font-weight:900; text-align:right; color:#8FD0B4; font-family:var(--f-num,monospace); }
+.evb-d.warn{ color:#E9B48C; }
+.evb-hd{ display:grid; grid-template-columns:96px minmax(0,1fr) minmax(0,1fr) 54px; gap:6px; margin-bottom:2px; }
+@media (max-width:560px){ .evb-hd{ grid-template-columns:74px minmax(0,1fr) minmax(0,1fr) 44px; gap:4px; } }
+.evb-hd span{ font-size:calc(8.2px*var(--s)); font-weight:900; color:#8C97A8; text-align:center; }
+.evb-hd span:first-child{ text-align:left; }
+
+/* 코어 부하 */
+.evb-load{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.evb-lc{ background:#16181D; border:1px solid rgba(148,163,184,.10); border-radius:9px; padding:5px 7px 6px; }
+.evb-lc .t{ display:flex; align-items:center; gap:4px; font-size:calc(8.6px*var(--s)); font-weight:900; color:#C5CBD3; }
+.evb-lc .t i{ width:7px; height:7px; border-radius:2px; display:inline-block; }
+.evb-lc .r{ display:flex; align-items:baseline; gap:3px; margin-top:2px; }
+.evb-lc .r b{ font-size:calc(13px*var(--s)); font-family:var(--f-num,monospace); color:#F3F5F6; }
+.evb-lc .r s{ text-decoration:none; font-size:calc(8.2px*var(--s)); color:#8C97A8; }
+.evb-lc .g{ height:5px; border-radius:99px; background:#0F1218; overflow:hidden; margin-top:3px; }
+.evb-lc .g i{ display:block; height:100%; width:0; transition:width .4s ease; }
+
+/* 재배치 내역 */
+.evb-sum{ font-size:calc(8.8px*var(--s)); color:#A9B0BC; line-height:1.5; margin:0 0 6px; padding:5px 8px;
+  background:#16181D; border-radius:8px; border:1px solid rgba(212,175,55,.10); }
+.evb-sum b{ color:#EBDAB0; font-weight:900; font-family:var(--f-num,monospace); }
+.evb-moves{ display:grid; gap:5px; }
+.evb-mv{ display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:6px; align-items:start;
+  background:#16181D; border:1px solid rgba(212,175,55,.10); border-radius:9px; padding:5px 7px 6px; }
+.evb-mv .n{ width:18px; height:18px; border-radius:6px; background:#181E2C; color:#EBDAB0; font-size:calc(9px*var(--s));
+  font-weight:900; display:flex; align-items:center; justify-content:center; font-family:var(--f-num,monospace); margin-top:1px; }
+.evb-mv b{ display:block; font-size:calc(9.6px*var(--s)); color:#F3F5F6; font-weight:900; line-height:1.32; }
+.evb-mv p{ margin:1px 0 0; font-size:calc(8.6px*var(--s)); color:#A9B0BC; line-height:1.42; }
+.evb-mv .e{ font-size:calc(8.4px*var(--s)); font-weight:900; color:#8FD0B4; white-space:nowrap; font-family:var(--f-num,monospace); }
+
+/* 최근 보고·인계 동선 피드 */
+.evb-feed{ display:grid; gap:4px; max-height:186px; overflow:auto; }
+.evb-fl{ display:grid; grid-template-columns:auto 1fr auto; gap:6px; align-items:center;
+  background:#16181D; border-left:3px solid #C9A659; border-radius:0 8px 8px 0; padding:4px 7px; }
+.evb-fl .t{ font-size:calc(8px*var(--s)); color:#77808F; font-weight:800; font-family:var(--f-num,monospace); }
+.evb-fl .x{ font-size:calc(9px*var(--s)); color:#F3F5F6; font-weight:800; line-height:1.35; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.evb-fl .x em{ font-style:normal; color:#EBDAB0; font-weight:900; }
+.evb-fl .s{ font-size:calc(8.6px*var(--s)); color:#8FD0B4; font-weight:900; font-family:var(--f-num,monospace); white-space:nowrap; }
+.evb-empty{ font-size:calc(9px*var(--s)); color:#8C97A8; padding:6px 2px; }
+.evb-now{ font-size:calc(9.2px*var(--s)); color:#EBDAB0; font-weight:800; margin-top:4px; min-height:14px; }
+.evb-how{ margin-top:8px; }
+.evb-how summary{ cursor:pointer; font-size:calc(9px*var(--s)); font-weight:800; color:#A9B0BC; }
+.evb-how p{ margin:5px 0 0; font-size:calc(8.8px*var(--s)); color:#8C97A8; line-height:1.55; }
+.evb-how p b{ color:#C5CBD3; }
+@media (prefers-reduced-motion: reduce){
+  .evP.walk .pp{ animation:none; }
+  .evCar, .evh .evhDoor i, .evb-bar i{ transition:none; }
+}
+
+
+/* ── ④ PC 비율: 사옥이 옆 데이터센터와 같은 높이로 꽉 차게 ───────── */
+@media (min-width:940px){
+  .floor{ grid-template-columns:clamp(150px,23%,250px) minmax(0,1fr); }
+  .bpanel .tower{ max-width:100%; }
+}
+@media (min-width:1120px){
+  .bgrid{ grid-template-columns:minmax(0,1fr) 330px; gap:12px; }
+  #dcSide{ min-width:0; }
+}
+/* 사옥 헤더의 동선 요약 (PC) */
+.evmini{ display:none; }
+@media (min-width:940px){
+  .evmini{ display:inline-flex; align-items:center; gap:5px; margin-left:8px; padding:0 4px 0 8px; height:22px;
+    border-radius:99px; background:rgba(212,175,55,.10); border:1px solid rgba(212,175,55,.30);
+    font-size:calc(9.2px*var(--s)); color:#EBDAB0; font-weight:800; white-space:nowrap; }
+  .evmini > b{ color:#F3F5F6; font-family:var(--f-num,monospace); }
+  .evmini > span > b{ color:#F3F5F6; font-family:var(--f-num,monospace); }
+  .evmini > i{ font-style:normal; }
+  .evmini button{ height:18px; padding:0 8px; border-radius:99px; border:0; cursor:pointer;
+    background:linear-gradient(180deg,#EBD49B,#C9A659); color:#241A07; font-size:calc(8.8px*var(--s)); font-weight:900; }
+}
+/* 현황판: 넓은 화면은 2단으로 접어 세로 길이를 줄인다 */
+@media (min-width:1000px){
+  .evb-body{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:0 14px; align-items:start; }
+  .evb-body > .evb-col{ min-width:0; }
+  .evb-feed{ max-height:150px; }
+  .evb-sec{ margin-top:8px; }
+}
+
+</style>
+<!--EV3-CSS-END-->
 </body>
 </html>
