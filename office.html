@@ -2082,8 +2082,8 @@ body{ font-size:calc(15px*var(--s)); line-height:1.6; }
 }
 .notice3 .ntg{ height:32px; padding:0 13px; font-size:calc(12.4px*var(--s)); }
 .notice3 .nts{ font-size:calc(12.6px*var(--s)); line-height:1.62; padding:8px 11px; }
-.notice3 .ntb ul{ font-size:calc(12.6px*var(--s)) !important; line-height:1.7 !important; }
-.notice3 .ntb li{ margin:0 0 3px; }
+.notice3 .ntb ul{ font-size:calc(12.6px*var(--s)) !important; line-height:1.7 !important; grid-template-columns:minmax(0,1fr); }
+.notice3 .ntb li{ margin:0 0 3px; min-width:0; overflow-wrap:anywhere; }
 .acc-h{ font-size:calc(13.2px*var(--s)); padding:11px 12px; flex-wrap:wrap; row-gap:4px; }
 .acc-h .acc-t{ flex:1 1 auto; min-width:0; }
 .acc-h .acc-s{ font-size:calc(11.2px*var(--s)); }
@@ -2348,9 +2348,15 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
   <section class="notice3" id="notice3" aria-label="회사 공지사항" style="margin:10px 12px 0;padding:10px 12px 12px;border:1px solid #e3e8f0;border-radius:12px;background:#1D2128;box-shadow:0 2px 8px rgba(15,23,42,.06)">
     <div class="ntop" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <b style="font-size:14px;color:#F3F5F6">📢 회사 공지사항</b>
-      <span style="font-size:11px;color:#F3F5F6">2026-12-21 기준 · 전 직원 필독 · 아래 3단계 태그로 구분</span>
+      <span style="font-size:11px;color:#F3F5F6">2026-12-22 기준 · 전 직원 필독 · 아래 단계 태그로 구분</span>
     <button class="ntg" id="noticeToggle" type="button" aria-expanded="false" aria-controls="noticeBody" title="공지사항 펼치기/접기">펼치기 <i aria-hidden="true">▾</i></button></div>
-    <p class="nts" id="noticeSum">🎯 성장 시스템 v2(12-20) + 12-21 완료 — 오피스킷 44종 3안 · 이사 D-데이 4대 채널 · 1일1팁 EP.10 · 구형 글 10편 SEO · SNS 전환 3대 · 도움 댓글 8건 · DWM KR/EN·경험 키트 완성(승인 대기) · 눌러서 펼치기</p><div class="ntb" id="noticeBody" hidden><ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#F3F5F6">
+    <p class="nts" id="noticeSum">🎯 12-22 공지 — 뮤즈 협업문서 동기화 완료 · Search Console 검색 노출수 수집 시작 · 래피드 신규 판매처 반영 · 눌러서 펼치기</p><div class="ntb" id="noticeBody" hidden><ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#F3F5F6">
+      <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
+        2026-12-22 뮤즈 협업문서 동기화 완료 (최근 작업 7건·미결 4건 반영, 신규 뮤즈 메일 0건)</li>
+      <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
+        Search Console 검색 노출수 수집 시작 (2026-12-19부터 · dailykitnote.blogspot.com)</li>
+      <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
+        래피드 (Latpeed) 신규 판매처 반영 (상품 0건 · 12-28까지 등록 시 프로 1주 무료)</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
         12-21 <b>SNS 전환 3대 실행 + 타깃층 도움 댓글 8건</b> — ① 리틀리 공개 페이지 1~4위를 무료 도구 4종으로 재배치(13월의 월급 영수증 진단기 · 오피스킷 체험판 44종 전체 · 고정비 3개 점검해보기 · 10초 생활비 컷 계산기) · ② ManyChat 자동 DM 3종 LIVE(이사 D-데이 릴스 <b>DhMTRUBBSYB</b> → 8TLKcAn · 오피스킷 릴스 <b>DhMMdbwIFqT</b> → officekit-free.html · EP.09 캐러셀 <b>DhJ7xRED2CQ</b> → annual-leave.html · 기존 ep1 포함 LIVE 4/4) · ③ X @dailykit_en 12-23~27 매일 20:15 5건 웹 예약 · 스레드 5건(12:56~13:00)·X 3건(13:01~13:04) 타깃 도움 댓글 게시(링크·브랜드·가격 0 · 24시간 뒤 반응 재확인 예정).</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
@@ -2521,7 +2527,7 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
   <!-- 📩 DM·협업·저장글 — 협업 마감 3일 전부터 상단 강조/알림 (2026-12-18) -->
   <div class="igalert" id="igAlert" role="alert" hidden></div>
 
-  <!-- 채널 바로 열기 — 파일에 직접 쓴 링크(폰 미니앱에서도 눌리게). 판매 5곳 · 홍보 5곳 (대표 지시 #33349) -->
+  <!-- 채널 바로 열기 — 파일에 직접 쓴 링크(폰 미니앱에서도 눌리게). 판매 6곳 · 홍보 5곳 (대표 지시 #33349) -->
   <!-- 채널 3분류 (2026-12-16 #41354) — 📣 홍보 채널 / 🛒 판매 채널 / 💰 수익화 채널 -->
   <nav class="chbar ch3" id="chbar" aria-label="홍보·판매·수익화 채널 바로 열기">
     <section class="ch3g promo">
@@ -2534,10 +2540,11 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
       </div>
     </section>
     <section class="ch3g sell">
-      <div class="ch3h"><b>🛒 판매 채널</b><span>돈이 들어오는 곳 · 리틀리(국내) · Gumroad(해외)</span></div>
+      <div class="ch3h"><b>🛒 판매 채널</b><span>돈이 들어오는 곳 · 리틀리(국내) · Gumroad(해외) · 래피드(신규)</span></div>
       <div class="ch3l">
         <a href="https://litt.ly/agudwns779_" target="_blank" rel="noopener noreferrer">🛍️ 리틀리</a>
         <a href="https://agudwns.gumroad.com" target="_blank" rel="noopener noreferrer">🌍 Gumroad</a>
+        <a href="https://latpeed.com" target="_blank" rel="noopener noreferrer" title="래피드 (Latpeed) · 가입 완료 · 상품 미등록">⚡ 래피드</a>
       </div>
     </section>
     <section class="ch3g money">
@@ -2994,7 +3001,7 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
   <div class="box-card ibox-card" role="dialog" aria-label="아이템 현황판">
     <div class="box-head">
       <span class="box-em">🗂️</span>
-      <div class="box-tt"><b>아이템 현황판</b><i>데일리킷이 만들고 파는 상품·아이템 전체 <b id="itTotal">44</b>건 · 🛒 판매 5곳 · 📣 홍보 5곳 · 기준 2026-12-20</i></div>
+      <div class="box-tt"><b>아이템 현황판</b><i>데일리킷이 만들고 파는 상품·아이템 전체 <b id="itTotal">44</b>건 · 🛒 판매 6곳 · 📣 홍보 5곳 · 기준 2026-12-22</i></div>
       <button class="box-x" id="itX" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="ib-tabs" id="itTabs"></div>
@@ -3965,6 +3972,7 @@ var PLAT = [
   { key:'store', k:'리틀리', e:'🛍️', g:'sell', st:'ok', who:['littly','goods','cs','muse'] },
   { key:'global', k:'노션 글로벌', e:'🌍', g:'sell', st:'info', who:['global','pickle','tax'] },
   { key:'kakao', k:'카카오 이모티콘', e:'💬', g:'sell', st:'wait', who:['emoticon','motion','legal'] },
+  { key:'latpeed', k:'래피드', e:'⚡', g:'sell', st:'info', who:['littly','pickle','tax'] },
   { key:'insta', k:'인스타', e:'📸', g:'promo', st:'ok', who:['viral','muse','shorts'] },
   { key:'threads', k:'스레드', e:'🧵', g:'promo', st:'info', who:['viral'] },
   { key:'youtube', k:'유튜브', e:'▶️', g:'promo', st:'info', who:['youtube','shorts'] },
@@ -3977,6 +3985,7 @@ var CH_URL = {
   global:'https://app.notion.com/p/OS-2027-Pass-Study-OS-2027-4360867272c281f4b5adf81ff7aade3c',
   kakao:'https://emoticonstudio.kakao.com',
   gumroad:'https://agudwns.gumroad.com',
+  latpeed:'https://latpeed.com',
   insta:'https://www.instagram.com/dailykit.kr/', threads:'https://www.threads.com/@dailykit.kr',
   x:'https://x.com/HJC2016789',
   youtube:'https://www.youtube.com/@dailykitnote', blog:'https://dailykitnote.blogspot.com'
@@ -4020,7 +4029,10 @@ function trafficData(){
       note: '한·영 템플릿 · 판매가 확정 전' },
     { key:'kakao', k:'카카오 이모티콘', pf:'이모티콘 스튜디오', e:'💬', fl:3, g:'sell',
       today: '—', total: num(g('kakao_sets')) != null ? num(g('kakao_sets')) + '탄' : '1탄',
-      note: '심사 대기 · 2탄 8종 시안' }
+      note: '심사 대기 · 2탄 8종 시안' },
+    { key:'latpeed', k:'래피드 (Latpeed)', pf:'latpeed.com', e:'⚡', fl:3, g:'sell',
+      today: '—', total: '0건',
+      note: '가입 완료 · 상품 미등록 · 12-28까지 프로 1주 무료' }
   ];
   return { stamp:stamp, rows:rows,
     store: rows[0], insta: rows[1], threads: rows[2], youtube: rows[3], blog: rows[4] };
@@ -4150,6 +4162,10 @@ function renderTaxSync(){
         [['판매', taxK(d.gn) + '건'], ['매출', taxD(d.gu)], ['실수령', taxD(gnet)]],
         '≈ ' + taxK(d.gu * fx) + '원 / ' + taxK(gnet * fx) + '원',
         '10%+$0.50+결제 2.9%+$0.30 · Discover 30% · 최소 $100 원화 입금')
+    + card('⚡', '래피드 (Latpeed)', 'https://latpeed.com', '신규 · 미등록',
+        [['판매', '0건'], ['매출', '0원'], ['실수령', '0원']],
+        '가입 완료(2026-12-21) · 수수료 확인 전',
+        '상품 0건 · 12-28까지 첫 상품 등록 시 프로 플랜 1주일 무료')
     + card('📝', '블로그 애드센스', 'https://www.google.com/adsense', '해외 · USD(구글)',
         [['지급', taxK(d.ap) + '회'], ['수익', taxD(d.au)], ['실수령', taxD(d.au)]],
         '≈ ' + taxK(d.akrw) + '원',
@@ -4172,7 +4188,7 @@ function renderTaxSync(){
     + '<p class="ts-ft">1건 기준 예시값 · 실제 실수령은 판매가·결제수단·환율·플랫폼 정책에 따라 달라집니다.</p>';
 
   var law = '<p class="ts-note">법정 기준 — 국내·해외 전부 합산해 관리하고, 해외 달러 수익도 5월 종합소득세 신고 대상입니다. 건보 보수외소득 기준선은 연 2,000만 원(초과분에만 부과), 사내 안전 상한은 1,900만 원입니다. 판매처를 누르면 스토어가 새 창으로 열립니다.</p>';
-  el.innerHTML = '<h4><i class="dt"></i>🧾 국내·해외 법정 세무 &amp; 판매처별 현황<span class="stamp">2026-12-19 기준</span></h4>'
+  el.innerHTML = '<h4><i class="dt"></i>🧾 국내·해외 법정 세무 &amp; 판매처별 현황<span class="stamp">2026-12-22 기준</span></h4>'
     + tot + srcs + unit + law;
 }
 function bizGateData(){
@@ -8344,7 +8360,8 @@ var ITGROUPS = [
   { key:'littly', g:'sell', chs:['littly'], e:'🛍️', kn:'리틀리', title:'🛍️ 리틀리 스토어', sub:'공개 판매 15종 · 수수료 8.69%' },
   { key:'gumroad', g:'sell', chs:['gumroad'], e:'🌐', kn:'Gumroad', title:'🌐 Gumroad (해외)', sub:'agudwns.gumroad.com · 공개 27종 · $0~$89.00 · 수수료 10%+$0.50' },
   { key:'global', g:'sell', chs:['global'], e:'🌍', kn:'노션 글로벌', title:'🌍 노션 글로벌', sub:'한·영 템플릿 1종 · 판매가 확정 전' },
-  { key:'kakao', g:'sell', chs:['kakao'], e:'💬', kn:'카카오 이모티콘', title:'💬 카카오 이모티콘', sub:'「하트토끼의 하루」 1탄 심사 대기 · 2탄 시안 준비' }
+  { key:'kakao', g:'sell', chs:['kakao'], e:'💬', kn:'카카오 이모티콘', title:'💬 카카오 이모티콘', sub:'「하트토끼의 하루」 1탄 심사 대기 · 2탄 시안 준비' },
+  { key:'latpeed', g:'sell', chs:['latpeed'], e:'⚡', kn:'래피드', title:'⚡ 래피드 (Latpeed)', sub:'가입 완료 · 상품 0건 · 12-28까지 등록 시 프로 1주 무료' }
 ];
 /* 📣 홍보 채널 5곳 — 팔지 않고 사람을 모으는 곳. */
 var PROMOS = [
@@ -8403,7 +8420,7 @@ function renderItems(){
     + '<div class="ib-cols">' + ITGROUPS.map(colOf).join('') + '</div>'
     + '<div class="ib-promo"><div class="ibgh promo"><span class="bd">📣 홍보 채널</span><span class="sub">사람이 오는 곳 · ' + PROMOS.length + '곳 · 파는 상품 없음</span></div>'
     + '<div class="pcs">' + promoCards + '</div></div>'
-    + '<div class="ib-foot"><span class="fnote">판매는 리틀리(국내)+Gumroad(해외) — 지금 팔리는 ' + itOf('littly').filter(function(x){ return x.st==='sale'; }).length + '건 + Gumroad ' + itOf('gumroad').length + '건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 1건·수익 19,000원 (12-19 집계)</span>'
+    + '<div class="ib-foot"><span class="fnote">판매는 리틀리(국내)+Gumroad(해외)+래피드(신규 · 상품 0건) — 지금 팔리는 ' + itOf('littly').filter(function(x){ return x.st==='sale'; }).length + '건 + Gumroad ' + itOf('gumroad').length + '건 + 노션 템플릿 1건 + 카카오 이모티콘 1탄 심사 · 외부 마켓 상품은 12-15 모두 내렸습니다 · 지금까지 판매 1건·수익 19,000원 (12-19 집계)</span>'
     + '<button class="ib-more" type="button" data-ipen="1">전체 ' + n + '건 표로 보기 ›</button></div>';
   var bn = $('btnItemsN'); if (bn) bn.textContent = n;
   var itt = $('itTotal'); if (itt) itt.textContent = n;
@@ -9969,7 +9986,7 @@ boot();
   }
   if (nt && sec && ntBody) {
     var cnt = ntBody.querySelectorAll('li').length;
-    if (ntSum) ntSum.textContent = '🎯 선택과 집중 — 수익은 블로그·유튜브, 판매는 리틀리(국내)+Gumroad(해외) · 7팀 조직 · 공지 ' + cnt + '건 · 눌러서 펼치기';
+    if (ntSum) ntSum.textContent = '🎯 선택과 집중 — 수익은 블로그·유튜브, 판매는 리틀리(국내)+Gumroad(해외)+래피드 · 7팀 조직 · 공지 ' + cnt + '건 · 눌러서 펼치기';
     nt.addEventListener('click', function(){
       var open = !sec.classList.contains('open');
       noticeApply(open);
@@ -11329,6 +11346,7 @@ body{
   box-shadow:0 1px 2px rgba(24,28,24,.04), 0 14px 22px -20px rgba(24,28,24,.35); }
 .nbt .nbw.sp2{ grid-column:span 2; }
 .nbt .nbw.sp4{ grid-column:span 4; }
+@media (min-width:1024px){ #taxSync .nbg{ grid-template-columns:repeat(5,minmax(0,1fr)); } #taxSync .nbg > .nbw.sp4{ grid-column:1 / -1; } }
 @media (max-width:1023px){
   .nbt .nbg{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .nbt .nbw.sp2, .nbt .nbw.sp4{ grid-column:span 2; }
@@ -12053,7 +12071,7 @@ html[data-scene="night"] .roof .deck{ background:repeating-linear-gradient(180de
 
   /* ══ ② 채널 현황 — 판매/홍보 구분 · 플랫폼별 지표 ═══════════════ */
   function chHref(key){
-    var M = { store:'https://litt.ly/agudwns779_', gumroad:'https://agudwns.gumroad.com',
+    var M = { store:'https://litt.ly/agudwns779_', gumroad:'https://agudwns.gumroad.com', latpeed:'https://latpeed.com',
       insta:'https://www.instagram.com/dailykit.kr/', threads:'https://www.threads.com/@dailykit.kr',
       x:'https://x.com/HJC2016789',
       youtube:'https://www.youtube.com/@dailykitnote', blog:'https://dailykitnote.blogspot.com',
@@ -12103,7 +12121,13 @@ html[data-scene="night"] .roof .deck{ background:repeating-linear-gradient(180de
           chips: [['상품 ' + N(g.products, 0) + '종', 'mut'], ['$' + N(g.revenue_usd, 0), 'mut']],
           rows: [['상품 조회', '집계중'],
                  ['판매', F(N(g.orders, 0)) + '건'],
-                 ['매출', '$' + N(g.revenue_usd, 0).toFixed(2)]] });
+                 ['매출', '$' + N(g.revenue_usd, 0).toFixed(2)]] })
+      + widget({ icon:'⚡', name:'래피드 (Latpeed)', sub:'판매 · 신규', key:'latpeed', sp2:true,
+          val: '0', unit:'건 · 상품 미등록',
+          chips: [['가입 완료', 'mut'], ['12-28까지 프로 1주 무료', 'mut']],
+          rows: [['상태', '가입 완료 · 상품 0건'],
+                 ['판매', '0건 · 매출 0원'],
+                 ['수수료', '확인 전']] });
     var promo = ''
       + widget({ icon:'📸', name:'인스타그램', sub:'홍보 · 5F', key:'insta',
           val: igF === null ? null : F(igF), unit:'명 · 팔로워',
@@ -12213,6 +12237,7 @@ html[data-scene="night"] .roof .deck{ background:repeating-linear-gradient(180de
       + '<div class="nbw-s">실수령 기준 <b>' + F(net) + '원</b> · 상한까지 <b>' + F(Math.max(0, CAP - net)) + '원</b> · 법정 2,000만 원선(건보) 별도 · 환율 <b>' + F(fx) + '원/$</b></div></div>'
       + seller('🛍️','리틀리','store',[['판매', F(ln) + '건'], ['매출', F(lk) + '원'], ['실수령', F(Math.max(0, lk - lf)) + '원']], '수수료 8.69% · 매주 금요일 정산')
       + seller('🌐','Gumroad','gumroad',[['판매', F(gn) + '건'], ['매출', '$' + gu.toFixed(2)]], '수수료 10%+$0.50 · $100부터 입금')
+      + seller('⚡','래피드 (Latpeed)','latpeed',[['판매', '0건'], ['매출', '0원']], '가입 완료(2026-12-21) · 상품 0건 · 12-28까지 첫 상품 등록 시 프로 1주 무료 · 수수료 확인 전')
       + seller('📝','블로그 애드센스','blog',[['지급', F(ap) + '회'], ['수익', '$' + au.toFixed(2)]], '$100 넘으면 매월 지급')
       + seller('▶️','유튜브','youtube',[['수익화', '심사 전'], ['광고', '$0.00']], '구독 1,000 · 시청 4,000시간 요건 후')
       + '<div class="nbw sp4"><details class="nbd" style="border-top:0;padding-top:0"><summary>계산 기준 · 주의사항</summary>'
