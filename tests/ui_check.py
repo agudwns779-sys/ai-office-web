@@ -133,7 +133,7 @@ class MockRelay:
         trio = ["agent-room", "pickle", "gemini"]
         self._add("[자동 회의 1/3] 주제: 크몽 상세페이지 개편\n\n카피와 전환율을 같이 봐줘",
                   "agent-room", "done", "상세페이지는 첫 화면에서 후킹이 필요합니다.", "m2", 1, 3, trio)
-        self._add("이번 주 금요일 광명 창고 검수 인원 확인", "agent-room", "done", "금요일 검수는 2명, 09시부터 가능합니다.")
+        self._add("이번 주 금요일 OO 창고 검수 인원 확인", "agent-room", "done", "금요일 검수는 2명, 09시부터 가능합니다.")
         self._add("경위서 문장 다듬어줘", "claude", "done", "결론 문장을 앞으로 빼고 원인을 3줄로 줄였습니다.")
 
     def handle(self, route, request) -> None:
@@ -150,7 +150,7 @@ class MockRelay:
         elif path.startswith("/api/auth/google"):
             return route.fulfill(status=200, headers={**headers, "content-type": "application/json"},
                                  body=json.dumps({"ok": True, "token": "mock-session-token", "expires_at": 4102444800,
-                                                  "email": "agudwns779@gmail.com", "name": "손형준"}))
+                                                  "email": "ceo@example.com", "name": "홍길동"}))
         elif path.startswith("/api/agent-chat/feed"):
             body = {"ok": True, "count": len(self.items), "items": self.items}
         elif path.startswith("/api/muse-chat/send"):
@@ -263,7 +263,7 @@ def run_viewport(pw, label: str, width: int, height: int, base_url: str, shot_pr
     page.click("#gsi-stub-button")
     page.wait_for_selector("#view-app:not([hidden])", timeout=10000)
     page.wait_for_selector(".order-card", timeout=10000)
-    check(page.inner_text("#user-email") == "agudwns779@gmail.com", f"[{label}] 로그인 후 계정 표시")
+    check(page.inner_text("#user-email") == "ceo@example.com", f"[{label}] 로그인 후 계정 표시")
     check(overflow_px(page) <= 0, f"[{label}] 지시 탭 가로 넘침 없음", f"{overflow_px(page)}px")
 
     # ① 대상 = /api/agents 7명 + 직책 뱃지
@@ -375,7 +375,7 @@ def run_viewport(pw, label: str, width: int, height: int, base_url: str, shot_pr
     for name in ["대표실 & 스카이 라운지", "총괄관리본부", "콘텐츠 · 디자인 스튜디오", "크몽 · 리틀리 커머스 본부",
                  "퀀트 · 주식 · 리서치 센터", "현장 · 펌프 · 물류 엔지니어링실", "로비 · PV5 차박 쇼룸"]:
         check(name in office_text, f"[{label}] {name} 표시")
-    check("손형준 대표님" in office_text, f"[{label}] 7F 대표님 카드")
+    check("대표님" in office_text, f"[{label}] 7F 대표님 카드")
     check(page.locator(".floor-3 .person").count() == 3, f"[{label}] 3F 직원 3명", str(page.locator(".floor-3 .person").count()))
     check(page.locator(".floor-status.busy").count() >= 1, f"[{label}] 실시간 '가동 중' 상태")
     check("회의 3/4" in page.inner_text(".floor-3"), f"[{label}] 제미나이 진행 상태 표시", page.inner_text(".floor-3"))

@@ -107,7 +107,7 @@ class MockRelay:
         elif path.startswith("/api/auth/google"):
             return route.fulfill(status=200, headers={**headers, "content-type": "application/json"},
                                  body=json.dumps({"ok": True, "token": "mock-session-token", "expires_at": 4102444800,
-                                                  "email": "agudwns779@gmail.com", "name": "손형준"}))
+                                                  "email": "ceo@example.com", "name": "홍길동"}))
         elif path.startswith("/api/agent-chat/feed"):
             body = {"ok": True, "count": len(self.items), "items": self.items}
         else:
@@ -175,7 +175,7 @@ def office_checks(pw, base_url: str, label: str, width: int, height: int, prefix
     # 기본 화면은 8F 임원실 — 대표·이사 전용 층이 일반 직원층과 분리돼 있는지 먼저 본다
     top8 = page.inner_text("#ftop")
     check("임원실" in top8 and "EXECUTIVE" in top8.upper(), f"[{label}] 8F 임원실이 기본 화면", top8[:160])
-    check(len(page.query_selector_all('.room .char')) == 3, f"[{label}] 임원실 3자리(대표·방미진·손은혜)",
+    check(len(page.query_selector_all('.room .char')) == 3, f"[{label}] 임원실 3자리(대표·이사 A·이사 B)",
           str(len(page.query_selector_all('.room .char'))))
     check(len(page.query_selector_all('.room .char.exec')) == 3, f"[{label}] 임원 좌석 표시(임원 배지 클래스)",
           str(len(page.query_selector_all('.room .char.exec'))))
@@ -187,7 +187,7 @@ def office_checks(pw, base_url: str, label: str, width: int, height: int, prefix
     stat2 = page.inner_text("#stat2")
     check("유튜브 쇼츠 공개 업로드" in stat2, f"[{label}] 7F DONE 오늘 항목", stat2[:200])
     check("인스타 캐러셀 5장" not in stat2, f"[{label}] 옛 고정 DONE 문구 제거")
-    check("방미진·손은혜 이사 권한 연동" in stat2, f"[{label}] 7F LIVE 항목")
+    check("이사 A·이사 B 권한 연동" in stat2, f"[{label}] 7F LIVE 항목")
     check("NaN" not in stat2, f"[{label}] NaN 없음")
     check("남은 작업 100%" not in stat2, f"[{label}] '남은 작업 100%' 오류 없음", stat2[-160:])
     check("검토·승인 대기 중" in stat2, f"[{label}] 대기 상태 문구 자연스러움")
@@ -374,7 +374,7 @@ def dashboard_checks(pw, base_url: str) -> None:
     page.wait_for_timeout(400)
     check(len(relay.sends) == 1 and relay.sends[0].get("message") == "비서실 지시 테스트",
           "[대시보드] 비서실 Enter 1회 전송", json.dumps(relay.sends, ensure_ascii=False)[:200])
-    check(relay.sends and relay.sends[0].get("operator_name") == "손형준 대표님",
+    check(relay.sends and relay.sends[0].get("operator_name") == "대표님",
           "[대시보드] operator_name 전달", json.dumps(relay.sends[-1], ensure_ascii=False)[:200])
     check(page.eval_on_selector("#order-input", "el => el.value") == "", "[대시보드] 비서실 입력창 비움")
     check(page.evaluate("() => document.activeElement && document.activeElement.id") == "order-input",
@@ -420,7 +420,7 @@ def dashboard_checks(pw, base_url: str) -> None:
     check("잠시" in toast or "다시" in toast, "[대시보드] 5xx 안내 문구", toast)
     relay.fail_mode = ""
 
-    for op, expect in (("bangmijin", "방미진"), ("bang", "방미진"), ("grace", "손은혜"), ("ceo", "손형준")):
+    for op, expect in (("bangmijin", "이사 A"), ("bang", "이사 A"), ("grace", "이사 B"), ("ceo", "대표")):
         page.goto(base_url + f"?operator={op}", wait_until="networkidle")
         page.wait_for_timeout(400)
         type_text(page, "#order-input", f"{op} 지시")

@@ -48,9 +48,9 @@
     <div class="topbar-user">
       <span id="user-email" class="user-email"></span>
       <div class="op-switch" id="op-switch" role="group" aria-label="운영자 전환">
-        <button class="op-btn" type="button" data-op="ceo" aria-pressed="true"><span class="op-full">👑 손형준 대표님</span><span class="op-short">👑 손형준</span></button>
-        <button class="op-btn" type="button" data-op="bangmijin" aria-pressed="false"><span class="op-full">💎 방미진 이사</span><span class="op-short">💎 방미진</span></button>
-        <button class="op-btn" type="button" data-op="grace" aria-pressed="false"><span class="op-full">✨ 손은혜(그레이스) 이사</span><span class="op-short">✨ 손은혜</span></button>
+        <button class="op-btn" type="button" data-op="ceo" aria-pressed="true"><span class="op-full">👑 대표님</span><span class="op-short">👑 대표</span></button>
+        <button class="op-btn" type="button" data-op="bangmijin" aria-pressed="false"><span class="op-full">💎 이사 A</span><span class="op-short">💎 이사 A</span></button>
+        <button class="op-btn" type="button" data-op="grace" aria-pressed="false"><span class="op-full">✨ 이사 B</span><span class="op-short">✨ 이사 B</span></button>
       </div>
       <button id="op-key" class="ghost-btn op-util" type="button" title="내 API 키 설정 · 이 브라우저에만 저장됩니다">🔑<span class="op-util-text"> 내 API 키</span></button>
       <button id="op-share" class="ghost-btn op-util" type="button" title="지금 선택한 운영자 전용 링크 복사">🔗<span class="op-util-text"> 공유 링크</span></button>
@@ -67,6 +67,9 @@
     </button>
     <button id="tab-btn-office" class="tab" role="tab" aria-selected="false" data-tab="office" type="button">
       🏢 7층 사옥
+    </button>
+    <button id="tab-btn-ceo" class="tab" role="tab" aria-selected="false" data-tab="ceo" type="button">
+      <span class="tab-lbl-full">📊 CEO 대시보드</span><span class="tab-lbl-short" aria-hidden="true">📊 CEO</span>
     </button>
     <span id="sync-dot" class="sync-dot" title="동기화 상태" aria-hidden="true"></span>
   </nav>
@@ -221,6 +224,245 @@
         </div>
       </div>
     </section>
+    <!-- ④ CEO 대시보드 — 데일리킷 핵심 지표 한 화면 (2026-12-23 기준) -->
+    <section id="tab-ceo" class="panel panel-ceo" hidden>
+      <div class="ceo-wrap">
+        <div class="ceo-top">
+          <div>
+            <h2>📊 CEO 경영 대시보드</h2>
+            <p class="panel-desc">데일리킷 · 2026-12-23 07:00 KST 기준 · 핵심 지표만 한 화면에 · 실측값만 표기</p>
+          </div>
+          <div class="ceo-top-actions">
+            <button id="ceo-go-office" class="ghost-btn" type="button">🏢 사옥 열기</button>
+            <button id="ceo-go-chat" class="ghost-btn" type="button">💬 채팅방 열기</button>
+          </div>
+        </div>
+
+        <div class="ceo-grid">
+          <div class="ceo-col">
+            <article class="ceo-card">
+              <div class="ceo-card-h"><h3>사옥 8층 · 7팀 · 직원 39명</h3><span>기존 조직 유지</span></div>
+              <ol class="ceo-floors">
+                <li class="top">
+                  <span class="ceo-fno">8F</span>
+                  <span class="ceo-fname">임원실 · Executive Suite<small>대표·이사 3인 공동 운영</small></span>
+                  <span class="ceo-fmeta">임원 3</span>
+                </li>
+                <li>
+                  <span class="ceo-fno">7F</span>
+                  <span class="ceo-fname">대표실 지원실 · 비서·결재<small>서연 · 한결 부총괄 · 도윤</small></span>
+                  <span class="ceo-fmeta">3명</span>
+                </li>
+                <li>
+                  <span class="ceo-fno">6F</span>
+                  <span class="ceo-fname">총괄관리본부 · 전략회의실<small>피클 COO · 기획·전략 7명</small></span>
+                  <span class="ceo-fmeta">7명</span>
+                </li>
+                <li>
+                  <span class="ceo-fno">5F</span>
+                  <span class="ceo-fname">인스타 · 블로그 · 유튜브 스튜디오<small>메타 뮤즈 · 카피·바이럴 7명</small></span>
+                  <span class="ceo-fmeta">7명</span>
+                </li>
+                <li>
+                  <span class="ceo-fno">4F</span>
+                  <span class="ceo-fname">오피스 자동화 · QA 개발실<small>클로드 · 엑셀 팀장 외 6명</small></span>
+                  <span class="ceo-fmeta">6명</span>
+                </li>
+                <li>
+                  <span class="ceo-fno">3F</span>
+                  <span class="ceo-fname">리틀리 굿즈 · 카카오 이모티콘 연구소<small>서진 · 리틀리 매니저 외 4명</small></span>
+                  <span class="ceo-fmeta">4명</span>
+                </li>
+                <li>
+                  <span class="ceo-fno">2F</span>
+                  <span class="ceo-fname">트렌드 리서치 · 정산·법무실<small>트렌드 헌터 · 퀀트 재무이사 외 7명</small></span>
+                  <span class="ceo-fmeta">7명</span>
+                </li>
+                <li>
+                  <span class="ceo-fno">1F</span>
+                  <span class="ceo-fname">웰컴 로비 · 크리에이터 라운지<small>보안 · CS · 크리에이터 지원 5명</small></span>
+                  <span class="ceo-fmeta">5명</span>
+                </li>
+              </ol>
+              <div class="ceo-teams" aria-label="7팀">
+                <span class="ceo-lbl">7팀</span>
+                <span class="ceo-team">기획팀</span>
+                <span class="ceo-team">세무팀</span>
+                <span class="ceo-team">개발팀</span>
+                <span class="ceo-team">디자인팀</span>
+                <span class="ceo-team">영상팀</span>
+                <span class="ceo-team">홍보마케팅팀</span>
+                <span class="ceo-team">원고팀</span>
+              </div>
+            </article>
+
+            <article class="ceo-card">
+              <div class="ceo-card-h"><h3>조직도</h3><span>대표 · 이사 · 부총괄</span></div>
+              <div class="ceo-org" role="img" aria-label="대표님 아래 이사 A와 이사 B, 한결 부총괄과 피클 COO가 있고 7개 팀 39명이 있습니다.">
+                <div class="ceo-org-row">
+                  <div class="ceo-node ceo">👑 대표님<small>CEO · 8F 임원실</small></div>
+                </div>
+                <div class="ceo-connector" aria-hidden="true"></div>
+                <div class="ceo-org-row">
+                  <div class="ceo-node">💎 이사 A<small>8F · 공동 운영</small></div>
+                  <div class="ceo-node">✨ 이사 B<small>8F · 공동 운영</small></div>
+                </div>
+                <div class="ceo-connector" aria-hidden="true"></div>
+                <div class="ceo-org-row">
+                  <div class="ceo-node">한결 부총괄<small>7F 대표실 지원 · 릴레이 대행</small></div>
+                  <div class="ceo-node">피클 COO<small>6F 총괄관리본부 · 지휘</small></div>
+                </div>
+                <div class="ceo-connector" aria-hidden="true"></div>
+                <div class="ceo-org-row">
+                  <div class="ceo-node">7팀 · 팀장 10명 · 팀원 29명<small>AI 직원 총 39명</small></div>
+                </div>
+              </div>
+              <p class="ceo-note">명부 정본: 릴레이 <b>GET /api/agents</b> · 8층 사옥 구조 유지</p>
+            </article>
+          </div>
+
+          <div class="ceo-col">
+            <section class="ceo-kpis" aria-label="핵심 지표">
+              <article class="ceo-card ceo-kpi">
+                <div class="k-label">누적 유료 판매</div>
+                <div class="k-value">1<small>건</small> · 19,000<small>원</small></div>
+                <div class="k-sub">리틀리 1건 · Gumroad $0 · 래피드 0건</div>
+                <div class="ceo-badges">
+                  <span class="ceo-badge neutral">오늘 주문 0건</span>
+                  <span class="ceo-badge neutral">실측 2026-12-22 23:15</span>
+                </div>
+              </article>
+
+              <article class="ceo-card ceo-kpi hero">
+                <div class="k-label">비사업자 안전선 잔여</div>
+                <div class="k-value">1,898만 1,000<small>원</small></div>
+                <div class="k-sub">연간 49건 중 1건 사용 · 사용 19,000원<br>상한 1,900만 원 (법정 기준 2,000만 원)</div>
+                <div class="ceo-meter" aria-hidden="true">
+                  <div class="ceo-meter-track"><div class="ceo-meter-fill"></div></div>
+                  <div class="ceo-meter-marks"><span>0원</span><span>경고 1,710만</span><span>상한 1,900만</span></div>
+                </div>
+              </article>
+
+              <article class="ceo-card ceo-kpi sec">
+                <div class="k-label">보안 상태</div>
+                <div class="k-value" style="font-size:19px; letter-spacing:-.3px;">2단계 반영 · 서버 토큰 대기</div>
+                <div class="ceo-badges">
+                  <span class="ceo-badge good">공개 저장소 가명화 완료</span>
+                  <span class="ceo-badge good">URL 키 저장 제거</span>
+                  <span class="ceo-badge warn">서버 역할 분리 미적용</span>
+                </div>
+                <ul class="ceo-sec-list">
+                  <li>운영자 3인 공용 키가 미니앱 저장값에 평문 — 서버 토큰 분리(OPERATOR_TOKENS) 전까지 유지</li>
+                  <li>무인증 공개 엔드포인트 3곳 (/health · /api/agents · /docs) — Render 패치 대기</li>
+                  <li>공개 GitHub Pages 실명·연락처·자녀 정보 — 12-23 가명화 완료</li>
+                </ul>
+              </article>
+            </section>
+
+            <section class="ceo-card" aria-labelledby="ceo-sellers-h">
+              <div class="ceo-card-h"><h3 id="ceo-sellers-h">4대 판매처</h3><span>2026-12-23 실측</span></div>
+              <div class="ceo-sellers">
+                <article class="ceo-seller pending">
+                  <div class="ceo-s-head">
+                    <div class="ceo-s-mark" aria-hidden="true">LP</div>
+                    <div class="ceo-s-name">래피드<small>Latpeed · 공개 스토어 komuq</small></div>
+                  </div>
+                  <div class="ceo-s-main">판매 중 6종 · 결제 0건</div>
+                  <div class="ceo-s-sub">판매자·계좌 인증 완료 · 월 한도 100만 원 · 무료 기능 7/7</div>
+                  <span class="ceo-badge good">인증 완료</span>
+                </article>
+
+                <article class="ceo-seller">
+                  <div class="ceo-s-head">
+                    <div class="ceo-s-mark" aria-hidden="true">LT</div>
+                    <div class="ceo-s-name">리틀리<small>Littly · 국내</small></div>
+                  </div>
+                  <div class="ceo-s-main">25블록 · 유료 1건</div>
+                  <div class="ceo-s-sub">매출 19,000원 · 전체 478 PV · 클릭 113(23%)</div>
+                  <span class="ceo-badge good">판매 1건</span>
+                </article>
+
+                <article class="ceo-seller">
+                  <div class="ceo-s-head">
+                    <div class="ceo-s-mark" aria-hidden="true">GR</div>
+                    <div class="ceo-s-name">Gumroad<small>해외 · USD</small></div>
+                  </div>
+                  <div class="ceo-s-main">31종 · $0</div>
+                  <div class="ceo-s-sub">유료 30 + 무료 1 · 판매 0건 · 결제 $0</div>
+                  <span class="ceo-badge neutral">판매 0건</span>
+                </article>
+
+                <article class="ceo-seller">
+                  <div class="ceo-s-head">
+                    <div class="ceo-s-mark" aria-hidden="true">KR</div>
+                    <div class="ceo-s-name">당근 카페<small>고정비 컷 · 숨은돈</small></div>
+                  </div>
+                  <div class="ceo-s-main">아침 복붙글 운영</div>
+                  <div class="ceo-s-sub">매일 08:00 복붙 글 자동 생성 · 게시는 대표 직접</div>
+                  <span class="ceo-badge neutral">수동 운영</span>
+                </article>
+              </div>
+
+              <div class="ceo-channels" aria-label="콘텐츠 채널">
+                <div class="ceo-ch"><b>▶️ 유튜브 @dailykitnote</b><span>공개 11개 · 12-23 3편 추가</span></div>
+                <div class="ceo-ch"><b>📝 블로그 dailykitnote</b><span>30편 · 애드센스 승인 전 판매링크 0</span></div>
+                <div class="ceo-ch"><b>📸 인스타 @dailykit.kr</b><span>팔로워 10 · 게시물 5</span></div>
+                <div class="ceo-ch"><b>🧵 스레드 @dailykit.kr</b><span>팔로워 8 · 30일 조회 1,139회</span></div>
+              </div>
+            </section>
+
+            <section class="ceo-bottom" aria-label="최근 완료와 승인 대기">
+              <article class="ceo-card">
+                <div class="ceo-card-h"><h2 class="ceo-h3">최근 완료 핵심</h2><span>12-22 밤 ~ 12-23 아침 · 5건</span></div>
+                <ul class="ceo-list">
+                  <li>
+                    <span class="ceo-tick" aria-hidden="true">✓</span>
+                    <div><b>래피드 판매자·계좌 인증 완료</b><span class="note">판매 한도 월 100만 원으로 확장 · 래피드 판매 중 6종 · 무료 기능 7/7</span></div>
+                  </li>
+                  <li>
+                    <span class="ceo-tick" aria-hidden="true">✓</span>
+                    <div><b>유튜브 @dailykitnote 경량 쇼츠 3편 공개 (총 11개)</b><span class="note">비사업자 부업 기준 · 연말 돈 새는 거 3가지 · 퇴직연금·ISA 리밸런싱 (722~762KB 경량본)</span></div>
+                  </li>
+                  <li>
+                    <span class="ceo-tick" aria-hidden="true">✓</span>
+                    <div><b>Daily Work Manager KR/EN v1.0 · 9,900원 래피드 등록</b><span class="note">파일형 ZIP 6파일 · 9,900원 단일가 · 판매 중 6종에 포함</span></div>
+                  </li>
+                  <li>
+                    <span class="ceo-tick" aria-hidden="true">✓</span>
+                    <div><b>구글 드라이브 '데일리킷 파일받기' 22개 업로드</b><span class="note">오피스킷 ZIP 3종 · 대표이미지 3장 · 화면 8장 · 공개 설명(인증코드 0건)</span></div>
+                  </li>
+                  <li>
+                    <span class="ceo-tick" aria-hidden="true">✓</span>
+                    <div><b>블로그 일반 화제글 30번째 글 발행 · 최신 트렌드 4채널 동시 게시</b><span class="note">식비 30% 절약 냉장고 파먹기 · 판매 링크 0개(애드센스 승인 전) · 블로그·스레드·X·인스타</span></div>
+                  </li>
+                </ul>
+              </article>
+
+              <article class="ceo-card">
+                <div class="ceo-card-h"><h2 class="ceo-h3">대표 승인 대기</h2><span>2건</span></div>
+                <ul class="ceo-list">
+                  <li class="pending">
+                    <span class="ceo-wait" aria-hidden="true">!</span>
+                    <div><b>검은망고 무료 입점 답장</b><span class="note">초안 준비 완료 · 발송 승인 대기</span></div>
+                  </li>
+                  <li class="pending">
+                    <span class="ceo-wait" aria-hidden="true">!</span>
+                    <div><b>결제 · 주문 · 외부 발신 · 삭제 · 계정 변경</b><span class="note">대표 최종 승인 필요 · 현재 진행 중 0건</span></div>
+                  </li>
+                </ul>
+                <p class="ceo-note" style="text-align:left; margin-top:9px;">승인 없는 외부 발신·결제·삭제는 실행하지 않습니다.</p>
+              </article>
+            </section>
+          </div>
+        </div>
+
+        <footer class="ceo-foot">
+          <span>데일리킷 CEO 경영 대시보드 · 2026-12-23 07:00 KST 실측 기준</span>
+          <span>수치는 실측 확인된 값만 표기 · 8층·7팀 조직 유지 · 내부용</span>
+        </footer>
+      </div>
+    </section>
+
   </main>
 </section>
 

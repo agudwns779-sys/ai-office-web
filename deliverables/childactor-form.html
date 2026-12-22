@@ -635,7 +635,7 @@ body[data-mode="view"] .tl-empty{display:none;}
         </button>
         <div class="menu" id="presetMenu">
           <button data-preset="blank"><b>빈 마스터 폼</b><span>처음부터 직접 작성 (모든 칸 비우기)</span></button>
-          <button data-preset="dayeon"><b>손다연 기본값</b><span>2022.01.01생 · 만 4세 · 사진·키만 채우면 완성</span></button>
+          <button data-preset="sample"><b>샘플 기본값</b><span>2020.01.01생 · 가상 인물 · 사진·키만 채우면 완성</span></button>
           <button data-preset="demo"><b>완성 예시 (가상 인물)</b><span>레이아웃 확인용 7세 여아 샘플 · 판매용 시연</span></button>
         </div>
       </div>
@@ -724,7 +724,7 @@ body[data-mode="view"] .tl-empty{display:none;}
               <div class="row"><div class="k">생년월일</div><div class="v"><input class="f" data-bind="base.birth" data-ph="YYYY-MM-DD" aria-label="생년월일"></div></div>
               <div class="row"><div class="k">성별</div><div class="v"><input class="f" data-bind="base.gender" data-ph="여" aria-label="성별"></div></div>
               <div class="row"><div class="k">거주지</div><div class="v"><input class="f" data-bind="base.residence" data-ph="시·구·동" aria-label="거주지"></div></div>
-              <div class="row"><div class="k">촬영 가능 지역</div><div class="v"><input class="f" data-bind="base.shootArea" data-ph="예: 서울 서초·강남 / 경기" aria-label="촬영 가능 지역"></div></div>
+              <div class="row"><div class="k">촬영 가능 지역</div><div class="v"><input class="f" data-bind="base.shootArea" data-ph="예: 서울 OO구 / 경기" aria-label="촬영 가능 지역"></div></div>
               <div class="row"><div class="k">소속</div><div class="v"><input class="f" data-bind="base.agency" data-ph="소속사 / 없으면 '개인'" aria-label="소속"></div></div>
               <div class="row"><div class="k">연기 학원</div><div class="v"><input class="f" data-bind="base.academy" data-ph="학원명" aria-label="연기 학원"></div></div>
               <div class="row"><div class="k">신발 사이즈</div><div class="v"><input class="f" data-bind="base.shoe" data-ph="000mm" aria-label="신발 사이즈"></div></div>
@@ -969,7 +969,7 @@ body[data-mode="view"] .tl-empty{display:none;}
     </div>
     <div class="modal-b">
       <div class="help-step"><div class="n">1</div><div class="t"><b>사진 6컷 넣기</b><small>정면·측면·미소·전신·스틸 2컷. 칸을 누르거나 사진을 끌어다 놓으면 3:4 / 4:3 비율로 자동 크롭됩니다. 사진이 들어간 뒤 ▲▼로 얼굴 위치를 맞추세요.</small></div></div>
-      <div class="help-step"><div class="n">2</div><div class="t"><b>글자는 문서에서 바로 고치기</b><small>이름·키·특기 등 밑줄 친 칸을 눌러 입력합니다. '프리셋 → 손다연 기본값'을 누르면 생년월일·거주지·학원까지 채워집니다.</small></div></div>
+      <div class="help-step"><div class="n">2</div><div class="t"><b>글자는 문서에서 바로 고치기</b><small>이름·키·특기 등 밑줄 친 칸을 눌러 입력합니다. '프리셋 → 샘플 기본값'을 누르면 생년월일·거주지·학원까지 채워집니다.</small></div></div>
       <div class="help-step"><div class="n">3</div><div class="t"><b>유튜브 링크 붙여넣기</b><small>youtu.be, watch?v=, shorts 주소 모두 인식합니다. 썸네일 카드와 QR코드가 자동으로 생겨, 인쇄물을 받은 심사위원이 폰으로 바로 영상을 봅니다.</small></div></div>
       <div class="help-step"><div class="n">4</div><div class="t"><b>PDF 저장 → 메일 발송</b><small>'PDF 저장'을 누르고 인쇄 대화상자에서 대상을 'PDF로 저장', 여백 '없음', '배경 그래픽' 켜기로 저장합니다. A4 2장으로 깔끔하게 나옵니다.</small></div></div>
       <div class="help-step"><div class="n">5</div><div class="t"><b>심사위원 보기</b><small>상단 '심사위원 보기'로 바꾸면 입력 칸이 사라지고, 사진을 누르면 크게 볼 수 있습니다. 이 상태로 화면째 보여줘도 됩니다.</small></div></div>
@@ -1267,21 +1267,21 @@ function blankState() {
 
 const PRESETS = {
   blank: () => blankState(),
-  dayeon: () => {
+  sample: () => {
     const s = blankState();
-    s.base.name = '손다연';
-    s.base.nameEn = 'Dayeon Son';
-    s.base.tagline = '표정이 살아있는 만 4세';
-    s.base.birth = '2022-01-01';
-    s.base.gender = '여';
+    s.base.name = '김민수';
+    s.base.nameEn = 'Minsu Kim';
+    s.base.tagline = '표정이 살아있는 6세';
+    s.base.birth = '2020-01-01';
+    s.base.gender = '남';
     s.base.height = '[입력 필요]';
     s.base.weight = '[입력 필요]';
     s.base.shoe = '[입력 필요]';
-    s.base.residence = '경기 시흥시 장현동';
-    s.base.shootArea = '서울 서초·강남 / 경기 (1시간 이내)';
+    s.base.residence = '서울 OO구';
+    s.base.shootArea = '서울 OO구 · 경기 (1시간 이내)';
     s.base.shootAreaShort = '서울·경기';
     s.base.agency = '[입력 필요]';
-    s.base.academy = '서초동 연기학원';
+    s.base.academy = '샘플 연기학원';
     s.base.guardianName = '[입력 필요]';
     s.base.guardianRel = '모';
     s.base.guardianPhone = '[입력 필요]';
@@ -1309,11 +1309,11 @@ const PRESETS = {
     s.base.height = '122cm';
     s.base.weight = '23kg';
     s.base.shoe = '195mm';
-    s.base.residence = '서울 서초구 반포동';
+    s.base.residence = '서울 OO구';
     s.base.shootArea = '서울 전역 · 경기 남부 (1시간 이내)';
     s.base.shootAreaShort = '서울·경기';
     s.base.agency = '개인 (보호자 직접 관리)';
-    s.base.academy = '서초 연기스튜디오';
+    s.base.academy = 'OO 연기스튜디오';
     s.base.guardianName = '김서연';
     s.base.guardianRel = '모';
     s.base.guardianPhone = '010-0000-0000';
@@ -1325,7 +1325,7 @@ const PRESETS = {
       { when: '2026.09', what: '단편영화 「여름의 끝」 주연 아역 — 서울독립영화제 상영' },
       { when: '2026.05', what: '아동복 브랜드 시즌 화보 모델 (2차)' },
       { when: '2025.11', what: '어린이 연극 「구름빵」 단역 — 12회 공연' },
-      { when: '2025.03', what: '서초 연기스튜디오 아역반 수료 (표정·대사)' }
+      { when: '2025.03', what: 'OO 연기스튜디오 아역반 수료 (표정·대사)' }
     ];
     s.notes = '평일 15시 이후 · 주말 종일 / 학교 행사일 제외';
     s.notes2 = '대기실 적응 빠름 · 보호자 동반 필수 · 견과류 알레르기';
@@ -1871,7 +1871,7 @@ function applyPreset(kind, force) {
   }
   renderTexts(); renderTags(); renderCareer(); renderPhotos(); renderVideos();
   autoGrow(); saveNow(); checkOverflow();
-  toast(kind === 'dayeon' ? '손다연 기본값을 채웠습니다 — 사진과 키·몸무게만 넣으면 완성' : kind === 'demo' ? '완성 예시(가상 인물)를 불러왔습니다' : '빈 폼으로 시작합니다');
+  toast(kind === 'sample' ? '샘플 기본값을 채웠습니다 — 사진과 키·몸무게만 넣으면 완성' : kind === 'demo' ? '완성 예시(가상 인물)를 불러왔습니다' : '빈 폼으로 시작합니다');
 }
 
 function download(name, content, type) {

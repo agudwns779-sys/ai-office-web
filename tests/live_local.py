@@ -73,7 +73,7 @@ def main() -> int:
     env.update({
         "RELAY_SHARED_KEY": key,
         "GOOGLE_CLIENT_ID": "test-client.apps.googleusercontent.com",
-        "ALLOWED_EMAILS": "agudwns779@gmail.com",
+        "ALLOWED_EMAILS": "ceo@example.com",
         "STORE_PATH": str(store),
         "RATE_LIMIT_PER_MINUTE": "1000",
     })
@@ -103,7 +103,7 @@ def main() -> int:
     sys.path.insert(0, str(relay_dir))
     from app.security import create_session_token  # noqa: E402
 
-    token, exp = create_session_token(email="agudwns779@gmail.com", name="손형준", key=key)
+    token, exp = create_session_token(email="ceo@example.com", name="홍길동", key=key)
     api_key_headers = {"X-API-Key": key}
 
     results: list[tuple[bool, str]] = []
@@ -127,7 +127,7 @@ def main() -> int:
             page.route(f"{relay_url}/api/auth/google", lambda r: r.fulfill(
                 status=200, content_type="application/json",
                 headers={"access-control-allow-origin": "*"},
-                body=json.dumps({"ok": True, "token": token, "expires_at": exp, "email": "agudwns779@gmail.com"})))
+                body=json.dumps({"ok": True, "token": token, "expires_at": exp, "email": "ceo@example.com"})))
 
             page.goto(ui_url, wait_until="networkidle")
             page.wait_for_selector("#gsi-stub-button", timeout=15000)

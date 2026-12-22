@@ -377,13 +377,13 @@
     return String(CFG.RELAY_URL || "").replace(/\/+$/, "");
   }
 
-  /* ── 공동 운영(손형준 대표님 / 방미진 이사 / 손은혜(그레이스) 이사) ──
+  /* ── 공동 운영(대표님 / 이사 A / 이사 B) ──
      세 사람이 같은 사옥을 함께 쓴다. 각자 자기 API 키를 넣으면 그 키로만 돌아간다.
      키는 이 브라우저(localStorage)에만 저장하고 서버에는 저장하지 않는다. */
   var OPERATORS = [
-    { id: "ceo", label: "손형준 대표님", btn: "👑 손형준 대표님", short: "👑 손형준", param: "ceo" },
-    { id: "bangmijin", label: "방미진 이사", btn: "💎 방미진 이사", short: "💎 방미진", param: "bangmijin" },
-    { id: "grace", label: "손은혜(그레이스) 이사", btn: "✨ 손은혜(그레이스) 이사", short: "✨ 손은혜", param: "grace" }
+    { id: "ceo", label: "대표님", btn: "👑 대표님", short: "👑 대표", param: "ceo" },
+    { id: "bangmijin", label: "이사 A", btn: "💎 이사 A", short: "💎 이사 A", param: "bangmijin" },
+    { id: "grace", label: "이사 B", btn: "✨ 이사 B", short: "✨ 이사 B", param: "grace" }
   ];
   var OPS = {
     key: "ai_office_operator_v2",
@@ -397,8 +397,8 @@
   }
   function operatorFromParam(v) {
     v = String(v || "").toLowerCase();
-    if (v === "president" || v === "bangmijin" || v === "bang" || v === "방미진") return "bangmijin";
-    if (v === "grace" || v === "그레이스" || v === "손은혜(그레이스)" || v === "손은혜") return "grace";
+    if (v === "president" || v === "bangmijin" || v === "bang") return "bangmijin";
+    if (v === "grace") return "grace";
     return "ceo";
   }
   function readOperator() {
@@ -784,7 +784,8 @@
     $("tab-order").hidden = tab !== "order";
     $("tab-chat").hidden = tab !== "chat";
     $("tab-office").hidden = tab !== "office";
-    [["tab-btn-order", "order"], ["tab-btn-chat", "chat"], ["tab-btn-office", "office"]].forEach(function (pair) {
+    $("tab-ceo").hidden = tab !== "ceo";
+    [["tab-btn-order", "order"], ["tab-btn-chat", "chat"], ["tab-btn-office", "office"], ["tab-btn-ceo", "ceo"]].forEach(function (pair) {
       var btn = $(pair[0]);
       var on = pair[1] === tab;
       btn.classList.toggle("active", on);
@@ -802,7 +803,9 @@
     if (tab === "order") {
       refreshOrderLog();
       state.orderTimer = setInterval(refreshOrderLog, ORDER_POLL_MS);
-    } else {
+    } else if (tab === "chat" || tab === "office") {
+      /* 채팅 탭으로 돌아오면 피드가 이미 동기화돼 있어도 지금 상태로 다시 그린다 */
+      if (tab === "chat") { try { renderChat(); } catch (e) {} }
       syncFeed().then(scheduleFeedSync);
     }
     if (tab !== "chat") closeDrawer();
@@ -1117,7 +1120,7 @@
   }
 
   /* ── 카톡형 말풍선 (채팅방 · 사옥 도킹 · 회의록 창이 함께 쓴다) ── */
-  var ME_AGENT = { id: "me", name: "손형준 대표", emoji: "👑", rank: "ceo", rankLabel: "대표", title: "대표 (CEO)", color: "#fee500", ink: "#191919", border: "#e6d000" };
+  var ME_AGENT = { id: "me", name: "대표", emoji: "👑", rank: "ceo", rankLabel: "대표", title: "대표 (CEO)", color: "#fee500", ink: "#191919", border: "#e6d000" };
 
   function hexA(hex, a) {
     var h = String(hex || "#8fa1ba").replace("#", "");
@@ -1315,7 +1318,19 @@
     if (read) m.appendChild(el("span", "rd", read));
     return m;
   }
-  /* agent = 발신 AI (opts.me 면 나) / opts { me, coo, pending, at, read, turn, total, badge, noCopy } */
+  /* 응답 엔진 배지 — 피드 항목의 engine_model/engine(provider:model) 중 짧은 모델명만 */
+  function engineLabelOf(item) {
+    if (!item) return "";
+    if (item.backup) return "백업 답변";
+    var m = String(item.engine_model || "").trim();
+    if (m) return m;
+    var e = String(item.engine || "").trim();
+    if (!e) return "";
+    if (e === "local_backup") return "백업 답변";
+    var parts = e.split(":");
+    return parts.length > 1 ? parts.slice(1).join(":") : e;
+  }
+  /* agent = 발신 AI (opts.me 면 나) / opts { me, coo, pending, at, read, turn, total, badge, noCopy, engine, backup } */
   function kkMsg(agent, text, opts) {
     opts = opts || {};
     var right = !!(opts.me || opts.coo);
@@ -1327,13 +1342,18 @@
       var who = el("div", "kkwho");
       who.appendChild(el("span", "nm", agent.name));
       var badgeText = opts.badge || shortTitle(agent);
-      if (badgeText) {
+      if (badgeText && badgeText !== agent.name) {
         var bdg = el("span", "kkbadge" + (agent.rank === "coo" ? " coo" : agent.rank === "ceo" ? " ceo" : ""), badgeText);
         if (agent.ink) bdg.style.color = agent.ink;
         if (agent.border) bdg.style.borderColor = agent.border;
         who.appendChild(bdg);
       }
       if (opts.turn) who.appendChild(el("span", "kkturn", "턴 " + opts.turn + (opts.total ? "/" + opts.total : "")));
+      if (opts.engine) {
+        var eng = el("span", "kkengine" + (opts.backup ? " backup" : ""), "⚡ " + opts.engine);
+        eng.title = opts.backup ? "백업 답변 — 모든 엔진 응답이 막혀 릴레이 백업으로 답했습니다" : "응답 엔진 · " + opts.engine;
+        who.appendChild(eng);
+      }
       col.appendChild(who);
     } else if (right && agent) {
       var who2 = el("div", "kkwho");
@@ -1650,7 +1670,8 @@
       if (item.status === "done" && item.reply) {
         feed.appendChild(kkMsg(responder, item.reply, {
           at: timeOf(item.replied_at),
-          turn: p.meeting ? p.turn : 0, total: p.meeting ? p.total : 0
+          turn: p.meeting ? p.turn : 0, total: p.meeting ? p.total : 0,
+          engine: engineLabelOf(item), backup: !!item.backup
         }));
       } else {
         feed.appendChild(kkMsg(responder, "답변을 작성하고 있어요…", {
@@ -1681,7 +1702,8 @@
       if (item.status === "done" && item.reply) {
         msgs.push({
           who: "agent", text: item.reply, t: timeOf(item.replied_at), turn: p.turn, total: p.total,
-          name: a.name, ico: a.emoji, title: shortTitle(a), c: a.color
+          name: a.name, ico: a.emoji, title: shortTitle(a), c: a.color,
+          engine: engineLabelOf(item), backup: !!item.backup
         });
       } else {
         msgs.push({
@@ -1869,7 +1891,7 @@
   function pcMeetRow(m, rec) {
     var a = m.name ? { name: m.name, emoji: m.ico, title: m.title, color: m.c, ink: "#1f2530", border: m.c } : null;
     if (m.me) return kkMsg(ME_AGENT, m.text, { me: true, at: m.t, turn: m.turn, total: m.total });
-    return kkMsg(a, m.text, { at: m.t, turn: m.turn, total: m.total, pending: !!m.pending });
+    return kkMsg(a, m.text, { at: m.t, turn: m.turn, total: m.total, pending: !!m.pending, engine: m.engine, backup: !!m.backup });
   }
 
   function bindTopicChips() {
@@ -2076,7 +2098,7 @@
       var ceo = el("div", "person ceo");
       ceo.appendChild(el("span", "person-avatar", "👑"));
       var ceoText = el("span", "person-text");
-      ceoText.appendChild(el("span", "person-name", "손형준 대표님"));
+      ceoText.appendChild(el("span", "person-name", "대표님"));
       ceoText.appendChild(el("span", "title-badge ceo", "대표 (CEO)"));
       ceo.appendChild(ceoText);
       people.appendChild(ceo);
@@ -2137,7 +2159,7 @@
     if (more) at = at ? at + " " + more : more;
     return '<text class="' + (cls || "o-lbt") + '" x="' + x + '" y="' + y + '" font-size="' + size + '"' + (sty ? ' style="' + sty + '"' : "") + (at ? " " + at : "") + ">" + esc(txt) + "</text>";
   }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 
   /* ── 사람 캐릭터 (미니앱과 같은 코드 · 헬퍼 이름만 단축) ── */
@@ -3508,7 +3530,7 @@ function hairSVG(o, hair, c2) {
     var body = el("div", "side-meet-feed");
     p.msgs.slice(-4).forEach(function (m) {
       if (m.me) body.appendChild(kkMsg({ name: "나", emoji: "나" }, m.text, { me: true, at: m.t, turn: m.turn, total: m.total }));
-      else body.appendChild(kkMsg(m.name ? { name: m.name, emoji: m.ico, title: m.title, color: m.c, ink: "#fff", border: m.c } : { name: "AI", emoji: "🤖" }, m.text, { at: m.t, turn: m.turn, total: m.total, pending: !!m.pending }));
+      else body.appendChild(kkMsg(m.name ? { name: m.name, emoji: m.ico, title: m.title, color: m.c, ink: "#fff", border: m.c } : { name: "AI", emoji: "🤖" }, m.text, { at: m.t, turn: m.turn, total: m.total, pending: !!m.pending, engine: m.engine, backup: !!m.backup }));
     });
     card.appendChild(body);
     var open = el("button", "side-btn", "📋 회의록 전체 보기 (잘림 없이)");
@@ -3843,6 +3865,9 @@ function hairSVG(o, hair, c2) {
     $("tab-btn-order").addEventListener("click", function () { switchTab("order"); });
     $("tab-btn-chat").addEventListener("click", function () { switchTab("chat"); });
     $("tab-btn-office").addEventListener("click", function () { switchTab("office"); });
+    $("tab-btn-ceo").addEventListener("click", function () { switchTab("ceo"); });
+    if ($("ceo-go-office")) $("ceo-go-office").addEventListener("click", function () { switchTab("office"); });
+    if ($("ceo-go-chat")) $("ceo-go-chat").addEventListener("click", function () { switchTab("chat"); });
     $("order-form").addEventListener("submit", sendOrder);
     $("chat-form").addEventListener("submit", sendChat);
 
