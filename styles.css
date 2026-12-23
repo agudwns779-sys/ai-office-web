@@ -2562,6 +2562,41 @@ body.chat-drawer-open { overflow: hidden; }
 .ceo-track-main { font-size: 14px; font-weight: 800; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; line-height: 1.25; }
 .ceo-track-list { margin: 1px 0 0; padding: 0 0 0 13px; display: flex; flex-direction: column; gap: 2px; font-size: 11.2px; color: var(--muted); line-height: 1.45; }
 .ceo-track .ceo-badge { align-self: flex-start; margin-top: 2px; white-space: normal; }
+
+/* ── 3대 채널 트랙 분리 (2026-12-23) — 1번 유튜브 · 2번 블로그 · 3번 인스타·스레드 ── */
+.tb-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.tb-cell{ min-width:0; padding:7px 9px; border:1px solid #e6e1d6; border-radius:9px; background:#fff; }
+.tb-cell small{ display:block; font-size:10px; font-weight:800; color:var(--muted); }
+.tb-cell b{ display:block; margin-top:1px; font-size:20px; font-weight:800; line-height:1.12; letter-spacing:-.3px; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tb-cell b em{ font-style:normal; font-size:11px; font-weight:700; color:var(--muted); margin-left:2px; }
+.tb-cell i{ display:block; margin-top:1px; font-style:normal; font-size:10px; font-weight:600; color:var(--muted); }
+.tb-cell.wide{ grid-column:1 / -1; }
+.tb-ypp{ padding:7px 9px 8px; border:1px solid #cfe6ee; border-radius:9px; background:#f2fafc; }
+.tb-ypp .h{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:10.8px; font-weight:800; color:var(--muted); }
+.tb-ypp .h b{ color:var(--ink); font-size:12px; }
+.tb-ypp .h em{ font-style:normal; color:#0e7490; font-weight:800; }
+.tb-bar{ height:9px; margin-top:5px; border-radius:999px; background:#dbe7e9; overflow:hidden; }
+.tb-bar i{ display:block; height:100%; min-width:6px; border-radius:999px; background:linear-gradient(90deg,#0e7490,#06b6d4); }
+.tb-marks{ display:flex; justify-content:space-between; margin-top:2px; font-size:9.6px; font-weight:700; color:var(--muted); }
+.tb-sub{ margin-top:2px; font-size:10.8px; font-weight:800; color:var(--ink-soft); }
+.tb-list{ display:flex; flex-direction:column; gap:2px; }
+.tb-it{ display:flex; align-items:center; gap:6px; min-width:0; padding:3px 5px; border-radius:7px; border:1px solid transparent; color:var(--ink); text-decoration:none; font-size:10.8px; line-height:1.3; }
+.tb-it:hover, .tb-it:focus-visible{ border-color:#d9d3c4; background:#fff; text-decoration:none; }
+.tb-it .rk{ width:14px; flex:0 0 auto; text-align:right; font-size:9.6px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums; }
+.tb-it .nm{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+.tb-it .du{ flex:0 0 auto; font-size:9.6px; font-weight:700; color:var(--muted); }
+.tb-it .vw{ flex:0 0 auto; font-weight:800; color:#0e7490; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tb-row{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:3px 6px; border-radius:7px; background:#f7f5ef; font-size:10.6px; line-height:1.35; }
+.tb-row span{ min-width:0; color:var(--muted); font-weight:700; }
+.tb-row b{ flex:0 0 auto; color:var(--ink); font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tb-ft{ font-size:10px; color:var(--muted); line-height:1.45; }
+.tb-ft b{ color:var(--ink); }
+.ceo-track.t1{ border-color:#bfe3ec; background:linear-gradient(180deg,#f4fbfd 0%,#ffffff 70%); }
+.ceo-track.t2{ border-color:#bfe6d3; background:linear-gradient(180deg,#f4fbf7 0%,#ffffff 70%); }
+.ceo-track.t3{ border-color:#f0dfb2; background:linear-gradient(180deg,#fdfaf0 0%,#ffffff 70%); }
+.ceo-track.t1 .ceo-tk{ background:#0e7490; }
+.ceo-track.t2 .ceo-tk{ background:#0f6b4e; }
+.ceo-track.t3 .ceo-tk{ background:#8a5a00; }
 .ceo-notify { border-color: #cfe6d8; background: linear-gradient(180deg, #f6fcf8 0%, #ffffff 70%); }
 .ceo-notify-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
 @media (min-width: 720px) { .ceo-notify-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
