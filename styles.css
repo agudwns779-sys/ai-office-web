@@ -2548,6 +2548,27 @@ body.chat-drawer-open { overflow: hidden; }
 .ceo-list span.note { display: block; margin-top: 1px; font-size: 11.1px; color: var(--muted); }
 .ceo-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); padding: 0 2px; }
 
+/* ── 수익 트랙 3분리 · 수익 발생 시 자동 안내 원칙 (2026-12-23) ── */
+.ceo-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+@media (max-width: 980px) { .ceo-tracks { grid-template-columns: minmax(0, 1fr); } }
+.ceo-track { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 10px 11px; border-radius: 12px; border: 1px solid #ece7dc; background: #faf8f3; }
+.ceo-track.t1 { border-color: #e6d000; background: #fffbe0; }
+.ceo-track-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ceo-track-h b { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
+.ceo-tk { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: var(--ink); color: #fff; white-space: nowrap; }
+.ceo-track.t2 .ceo-tk { background: var(--sky-ink); }
+.ceo-track.t3 .ceo-tk { background: var(--lav-ink); }
+.ceo-track-sub { font-size: 10.8px; font-weight: 700; color: var(--muted); }
+.ceo-track-main { font-size: 14px; font-weight: 800; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.ceo-track-list { margin: 1px 0 0; padding: 0 0 0 13px; display: flex; flex-direction: column; gap: 2px; font-size: 11.2px; color: var(--muted); line-height: 1.45; }
+.ceo-track .ceo-badge { align-self: flex-start; margin-top: 2px; white-space: normal; }
+.ceo-notify { border-color: #cfe6d8; background: linear-gradient(180deg, #f6fcf8 0%, #ffffff 70%); }
+.ceo-notify-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+@media (min-width: 720px) { .ceo-notify-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
+.ceo-notify-list li { min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid #e1efe7; background: #fbfdfc; }
+.ceo-notify-list b { display: block; font-size: 12.2px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.ceo-notify-list span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.45; }
+
 /* ───────────────────────────────────────────────
    ② PC 대화창 UI 개편 — 넓은 읽기 폭 · 하단 고정 입력바 · 배지 정리 · 긴 답변 가독성
    ─────────────────────────────────────────────── */

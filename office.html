@@ -1664,6 +1664,17 @@ html[data-embed="1"] .chatp-f .cp-plink{ display:block; }
 .ts-law li{ margin:3px 0; }
 .ts-law b{ color:#F0D68A; }
 .ts-note{ margin-top:7px; font-size:calc(8.8px*var(--s)); color:#7C8DA6; line-height:1.5; }
+.ts-tracks{ display:grid; grid-template-columns:minmax(0,1fr); gap:7px; margin-top:10px; }
+@media (min-width:760px){ .ts-tracks{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.ts-tk{ border:1px solid rgba(148,163,184,.18); border-radius:12px; background:#1A2438; padding:8px 10px 9px; min-width:0; }
+.ts-tk.t1{ border-color:rgba(212,175,55,.42); background:linear-gradient(158deg,#1B2740 0%,#182238 100%); }
+.ts-tk b{ display:block; font-size:calc(10.4px*var(--s)); font-weight:800; color:#F8FAFC; line-height:1.35; }
+.ts-tk span{ display:block; margin-top:3px; font-size:calc(9.2px*var(--s)); font-weight:700; color:#CBD5E1; line-height:1.45; }
+.ts-tk em{ display:block; margin-top:4px; font-style:normal; font-size:calc(8.8px*var(--s)); font-weight:700; color:#94A3B8; line-height:1.45; }
+.ts-tk.t1 em{ color:#E5C878; }
+.ts-notify{ margin-top:9px; border:1px solid rgba(52,211,153,.34); border-radius:12px; background:rgba(16,185,129,.08); padding:9px 11px 10px; }
+.ts-notify b{ display:block; font-size:calc(10.4px*var(--s)); font-weight:800; color:#A7F3D0; }
+.ts-notify span{ display:block; margin-top:3px; font-size:calc(9.2px*var(--s)); font-weight:600; color:#CBD5E1; line-height:1.55; }
 .ts-dt{ margin-top:10px; border-top:1px solid rgba(148,163,184,.16); padding-top:8px; }
 .ts-dt summary{ cursor:pointer; font-size:calc(10.2px*var(--s)); font-weight:800; color:#E8DDBE; }
 .ts-dt .gbody{ margin-top:7px; }
@@ -2353,7 +2364,9 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
       <b style="font-size:14px;color:#F3F5F6">📢 회사 공지사항</b>
       <span style="font-size:11px;color:#F3F5F6">2026-12-23 기준 · 전 직원 필독 · 아래 단계 태그로 구분</span>
     <button class="ntg" id="noticeToggle" type="button" aria-expanded="false" aria-controls="noticeBody" title="공지사항 펼치기/접기">펼치기 <i aria-hidden="true">▾</i></button></div>
-    <p class="nts" id="noticeSum">🎯 12-23 공지 — 래피드 판매자·계좌 인증 완료(월 한도 100만 원 · 판매 중 6종) · 유튜브 경량 쇼츠 3편 공개(총 11개) · 리틀리 25블록 · Gumroad 31종 · 눌러서 펼치기</p><div class="ntb" id="noticeBody" hidden><ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#F3F5F6">
+    <p class="nts" id="noticeSum">🎯 12-23 공지 — 수익 트랙 3분리·수익 발생 시 자동 안내 원칙 · 래피드 판매자·계좌 인증 완료(월 한도 100만 원 · 판매 중 6종) · 유튜브 경량 쇼츠 3편 공개(총 11개) · 리틀리 25블록 · Gumroad 31종 · 눌러서 펼치기</p><div class="ntb" id="noticeBody" hidden><ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#F3F5F6">
+<li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#1E2F3A;color:#D6F0FF;font-size:11px;font-weight:800">[수익]</b>
+        12-23 <b>수익 트랙 3분리 — ① 디지털 상품 판매(리틀리·검로드·래피드) ② 블로그 애드센스 ③ 유튜브 조회수·YPP</b> — <b>트랙 1</b> 누적 유료 1건 19,000원 · 비사업자 판매 상한(연 49건 / 순수익 1,900만 원) 안전선 감시 유지 · <b>트랙 2</b> 애드센스 승인 전 판매 링크 0개 · 일반 화제글 검색 유입·색인 집중 · 승인 후 광고 수익 별도 집계 · <b>트랙 3</b> 브랜드·상품 홍보 링크 0개 · 12~15분 롱폼(6트랙) + 1MB 미만 예고편 쇼츠 · YPP 조건(구독자 1,000명 + 최근 12개월 시청시간 4,000시간 / 1차 500명·3,000시간) 집중.<br>🔔 <b>수익 발생 시 자동 안내</b> — 어느 트랙이든 정산·수익이 처음 발생하면 피클이 ① 비사업자 유지/전환 판정 ② 해외 플랫폼 W-8BEN 등 세무 절차 ③ 매년 5월 종합소득세 합산 대상 금액을 정리해 선제 보고(2027-05-01 알림 유지). 합산 순수익 1,900만 원 안전선에는 상품 판매 + 애드센스 + 유튜브 정산액을 함께 감시.</li>
 <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
         12-23 <b>래피드 판매자·계좌 인증 완료 — 판매 한도 월 100만 원 확장 · 판매 중 6종</b> — 판매자 인증·계좌 인증 모두 통과(12-22 15:29 메일) · 100만 원 이상 필요할 때만 한도 확장 신청 · 공개 스토어 <b>https://www.latpeed.com/stores/komuq</b> · 결제 0건 유지 · Pro 체험 12-29 종료(카드 미등록).</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
@@ -2559,7 +2572,7 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
       </div>
     </section>
     <section class="ch3g sell">
-      <div class="ch3h"><b>🛒 판매 채널</b><span>돈이 들어오는 곳 · 리틀리(국내) · Gumroad(해외) · 래피드(판매 중 6종)</span></div>
+      <div class="ch3h"><b>🛒 판매 채널</b><span>트랙 1 · 디지털 상품 판매 — 리틀리(국내) · Gumroad(해외) · 래피드(판매 중 6종)</span></div>
       <div class="ch3l">
         <a href="https://litt.ly/agudwns779_" target="_blank" rel="noopener noreferrer">🛍️ 리틀리</a>
         <a href="https://agudwns.gumroad.com" target="_blank" rel="noopener noreferrer">🌍 Gumroad</a>
@@ -2567,7 +2580,7 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
       </div>
     </section>
     <section class="ch3g money">
-      <div class="ch3h"><b>💰 수익화 채널</b><span>조회·광고로 버는 곳</span></div>
+      <div class="ch3h"><b>💰 수익화 채널</b><span>트랙 2 블로그 애드센스 · 트랙 3 유튜브 조회수(YPP)</span></div>
       <div class="ch3l">
         <a href="https://dailykitnote.blogspot.com" target="_blank" rel="noopener noreferrer">📝 블로그 애드센스</a>
         <a href="https://www.youtube.com/@dailykitnote" target="_blank" rel="noopener noreferrer">▶️ 유튜브 조회수</a>
@@ -4206,9 +4219,15 @@ function renderTaxSync(){
     + '</tbody></table>'
     + '<p class="ts-ft">1건 기준 예시값 · 실제 실수령은 판매가·결제수단·환율·플랫폼 정책에 따라 달라집니다.</p>';
 
+  var tracks = '<div class="ts-tracks">'
+    + '<div class="ts-tk t1"><b>트랙 1 · 디지털 상품 판매</b><span>리틀리 · 검로드 · 래피드 · 누적 ' + taxK(d.n) + '건 / ' + taxK(d.rev) + '원</span><em>비사업자 판매 상한(연 49건 / 순수익 1,900만 원) 안전선 감시 유지</em></div>'
+    + '<div class="ts-tk t2"><b>트랙 2 · 블로그 (애드센스)</b><span>승인 전 판매 링크 0개 · 일반 화제글 검색 유입·색인 집중</span><em>승인 후 광고 수익 별도 집계 · 현재 ' + taxD(d.au) + '</em></div>'
+    + '<div class="ts-tk t3"><b>트랙 3 · 유튜브 (조회수 / YPP)</b><span>브랜드·상품 홍보 링크 0개 · 12~15분 롱폼(6트랙) + 1MB 미만 예고편 쇼츠</span><em>YPP 조건: 구독자 1,000명 + 최근 12개월 시청시간 4,000시간 (1차 500명·3,000시간) · 심사 전</em></div>'
+    + '</div>';
+  var notify = '<div class="ts-notify"><b>🔔 수익 발생 시 자동 안내 원칙</b><span>어느 트랙이든 정산·수익이 처음 발생하면 피클이 ① 비사업자 유지/전환 판정 ② 해외 플랫폼 W-8BEN 등 세무 절차 ③ 매년 5월 종합소득세 합산 대상 금액을 정리해 선제 보고합니다 (2027-05-01 알림 유지). 합산 순수익 1,900만 원 안전선에는 상품 판매 + 애드센스 + 유튜브 정산액을 함께 감시합니다.</span></div>';
   var law = '<p class="ts-note">법정 기준 — 국내·해외 전부 합산해 관리하고, 해외 달러 수익도 5월 종합소득세 신고 대상입니다. 건보 보수외소득 기준선은 연 2,000만 원(초과분에만 부과), 사내 안전 상한은 1,900만 원입니다. 판매처를 누르면 스토어가 새 창으로 열립니다.</p>';
-  el.innerHTML = '<h4><i class="dt"></i>🧾 국내·해외 법정 세무 &amp; 판매처별 현황<span class="stamp">2026-12-22 기준</span></h4>'
-    + tot + srcs + unit + law;
+  el.innerHTML = '<h4><i class="dt"></i>🧾 국내·해외 법정 세무 &amp; 수익 트랙 3분리<span class="stamp">2026-12-23 기준</span></h4>'
+    + tot + tracks + notify + srcs + unit + law;
 }
 function bizGateData(){
   /* 세무 카드(판매처별)와 같은 숫자를 쓴다 — 판매처 합계가 있으면 그 소득을 우선 */
@@ -4299,7 +4318,7 @@ function renderTraffic(){
     + '<span class="stamp">' + esc(d.stamp) + ' · 매시간 자동</span></h4>'
     + grp('promo', '📣 홍보 채널', '사람을 모으는 곳')
     + grp('sell', '🛒 판매 채널', '결제·정산이 일어나는 곳')
-    + grp('money', '💰 수익화 채널', '조회·광고로 버는 곳');
+    + grp('money', '💰 수익화 채널', '트랙 2 블로그 애드센스 · 트랙 3 유튜브 조회수(YPP)');
   var ct = $('trChipTotal'), cd = $('trChipToday');
   if (ct) ct.textContent = d.store.total;
   if (cd) cd.textContent = d.store.today;
@@ -10019,7 +10038,7 @@ boot();
   }
   if (nt && sec && ntBody) {
     var cnt = ntBody.querySelectorAll('li').length;
-    if (ntSum) ntSum.textContent = '🎯 12-23 공지 — 래피드 판매자·계좌 인증 완료(월 한도 100만 원 · 판매 중 6종) · 유튜브 경량 쇼츠 3편 공개(총 11개) · 리틀리 25블록 · Gumroad 31종 · 공지 ' + cnt + '건 · 눌러서 펼치기';
+    if (ntSum) ntSum.textContent = '🎯 12-23 공지 — 수익 트랙 3분리·수익 발생 시 자동 안내 원칙 · 래피드 판매자·계좌 인증 완료(월 한도 100만 원 · 판매 중 6종) · 유튜브 경량 쇼츠 3편 공개(총 11개) · 리틀리 25블록 · Gumroad 31종 · 공지 ' + cnt + '건 · 눌러서 펼치기';
     nt.addEventListener('click', function(){
       var open = !sec.classList.contains('open');
       noticeApply(open);
@@ -12272,6 +12291,8 @@ html[data-scene="night"] .roof .deck{ background:repeating-linear-gradient(180de
       + seller('⚡','래피드 (Latpeed)','latpeed',[['판매 중', '6종'], ['결제', '0건'], ['매출', '0원']], '판매자·계좌 인증 완료(월 한도 100만 원) · 판매 종료 1건 · Pro 1주 무료 체험(~12-29 · 카드 미등록) · 무료 기능 7/7 ON · 수수료 확인 전')
       + seller('📝','블로그 애드센스','blog',[['지급', F(ap) + '회'], ['수익', '$' + au.toFixed(2)]], '$100 넘으면 매월 지급')
       + seller('▶️','유튜브','youtube',[['수익화', '심사 전'], ['광고', '$0.00']], '구독 1,000 · 시청 4,000시간 요건 후')
+      + '<div class="nbw sp4"><div class="nbw-l">💰 수익 트랙 3분리</div><div class="nbw-s"><b>트랙 1</b> 디지털 상품 판매(리틀리·검로드·래피드) — 누적 유료 1건 / 19,000원 · 비사업자 판매 상한(연 49건 / 순수익 1,900만 원) 안전선 감시 유지<br><b>트랙 2</b> 블로그(애드센스) — 애드센스 승인 전 판매 링크 0개 · 일반 화제글 검색 유입·색인 집중 · 승인 후 광고 수익 별도 집계<br><b>트랙 3</b> 유튜브(조회수 / YPP) — 브랜드·상품 홍보 링크 0개 · 12~15분 롱폼(6트랙) + 1MB 미만 예고편 쇼츠 · YPP 조건(구독자 1,000명 + 최근 12개월 시청시간 4,000시간 / 1차 500명·3,000시간) 집중</div></div>'
+      + '<div class="nbw sp4"><div class="nbw-s">🔔 <b>수익 발생 시 자동 안내 원칙</b>: 어느 트랙이든 정산·수익이 처음 발생하면 피클이 ① 비사업자 유지/전환 판정 ② 해외 플랫폼 W-8BEN 등 세무 절차 ③ 매년 5월 종합소득세 합산 대상 금액을 정리해 선제 보고합니다(2027-05-01 알림 유지). 합산 순수익 1,900만 원 안전선에는 상품 판매 + 애드센스 + 유튜브 정산액을 함께 감시합니다.</div></div>'
       + '<div class="nbw sp4"><details class="nbd" style="border-top:0;padding-top:0"><summary>계산 기준 · 주의사항</summary>'
       + '<div class="nbw-s" style="margin-top:6px">국내·해외 전부 합산해 관리하고, 해외 달러 수익도 5월 종합소득세 신고 대상입니다. 건보 보수외소득 기준선은 연 2,000만 원(초과분에만 부과), 사내 안전 상한은 1,900만 원입니다. 판매처별 금액이 아직 입력되지 않아 판매처 카드는 0건·0원이며, 위 요약의 누적 1건·19,000원은 총괄 기록값입니다.</div>'
       + '</details></div></div>';
@@ -12920,7 +12941,7 @@ html[data-scene="night"] .roof .deck{ background:repeating-linear-gradient(180de
     rows.push('<li><span>🌐 Gumroad</span><em>판매 ' + fmt(num(g.orders, 0)) + '건 · 상품 ' + fmt(num(g.products, 0)) + '종 · $' + num(g.revenue_usd, 0).toFixed(2) + '</em></li>');
     rows.push('<li><span>📸 인스타그램</span><em>팔로워 ' + (igF === null ? '집계중' : fmt(igF) + '명') + ' · 게시물 ' + (igP === null ? '집계중' : fmt(igP) + '개') + '</em></li>');
     rows.push('<li><span>🧵 스레드</span><em>30일 조회 ' + (thV === null ? '집계중' : fmt(thV) + '회') + ' · 팔로워 ' + (thF === null ? '집계중' : fmt(thF) + '명') + '</em></li>');
-    rows.push('<li><span>▶️ 유튜브 · 📝 블로그</span><em>구독자 집계중 · 애드센스 심사중</em></li>');
+    rows.push('<li><span>▶️ 유튜브(트랙3) · 📝 블로그(트랙2)</span><em>구독자 집계중 · 애드센스 심사중</em></li>');
 
     var rec = [], lis = document.querySelectorAll('#notice3 .ntb li');
     for (var i = 0; i < lis.length && rec.length < 3; i++){
