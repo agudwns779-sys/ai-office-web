@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-23 20:19 KST",
- "fetched_at_iso": "2026-12-23T20:19:15+09:00",
+ "fetched_at": "2026-12-23 20:40 KST",
+ "fetched_at_iso": "2026-12-23T20:40:04+09:00",
  "source": "공개 채널 페이지(/@dailykitnote, /about, /videos, /shorts) · RSS feeds/videos.xml · 개별 watch 페이지는 로그인 확인(봇 차단)으로 미사용",
  "channel": {
   "handle": "@dailykitnote",
@@ -9,10 +9,10 @@
   "url": "https://www.youtube.com/@dailykitnote",
   "subscribers": 3,
   "totalViews": 3061,
-  "videoCount": 17,
+  "videoCount": 10,
   "longformCount": 5,
-  "shortsCount": 12,
-  "sumPublicVideoViews": 3099,
+  "shortsCount": 0,
+  "sumPublicVideoViews": 29,
   "joined": "가입일: 2017. 3. 15.",
   "country": "대한민국",
   "description": "수면·집중·휴식을 위한 오리지널 앰비언트 및 로파이 음악 플레이리스트 채널입니다. 꿀잠 음악, 집중 음악, 힐링 앰비언트, 카페 음악, 시티 드라이브, 백색소음 등 일상의 조용한 순간에 어울리는 배경음악을 전합니다. Original ambient, deep focus, sleep, cafe, and night drive music playlists for everyday calm and concentration."
@@ -32,7 +32,7 @@
    "title": "겨울밤 눈 내리는 창가 꿀잠 음악 13분 | Winter Night Sleep 02",
    "viewCount": 3,
    "duration": "13:27",
-   "relativeTime": "55분 전",
+   "relativeTime": "1시간 전",
    "publishedAt": "2026-12-23 19:21",
    "url": "https://www.youtube.com/watch?v=SSXlRAV2zQs",
    "kind": "longform"
@@ -40,9 +40,9 @@
   {
    "id": "7Spkm2q7pu0",
    "title": "Cafe Lounge · 오후 햇살 드는 카페 재즈·보사노바 13분 | 공부·작업 배경음악",
-   "viewCount": 6,
+   "viewCount": 7,
    "duration": "13:16",
-   "relativeTime": "2시간 전",
+   "relativeTime": "3시간 전",
    "publishedAt": "2026-12-23 17:21",
    "url": "https://www.youtube.com/watch?v=7Spkm2q7pu0",
    "kind": "longform"
@@ -50,9 +50,9 @@
   {
    "id": "pSZchw0jS0Q",
    "title": "City Drive · 비 오는 밤 도심 고속도로, 시티팝·신스웨이브 드라이브 13분",
-   "viewCount": 8,
+   "viewCount": 10,
    "duration": "13:07",
-   "relativeTime": "2시간 전",
+   "relativeTime": "3시간 전",
    "publishedAt": "2026-12-23 17:21",
    "url": "https://www.youtube.com/watch?v=pSZchw0jS0Q",
    "kind": "longform"
@@ -70,7 +70,7 @@
   {
    "id": "MQRf_qc1dK4",
    "title": "Deep Focus · 비 오는 밤 | 12분 집중용 잔잔한 로파이 앰비언트 (6트랙)",
-   "viewCount": 5,
+   "viewCount": 6,
    "duration": "11:44",
    "relativeTime": "3시간 전",
    "publishedAt": "2026-12-23 17:10",
@@ -78,184 +78,57 @@
    "kind": "longform"
   }
  ],
- "shorts": [
-  {
-   "id": "EprXPb560gw",
-   "title": "커피 4,500원 = 내 시간 13분 35초, 모든 가격표를 노동 시간으로 바꾸는 시간 지갑 #Shorts",
-   "viewCount": 6,
-   "publishedAt": "2026-12-23 09:55",
-   "url": "https://www.youtube.com/shorts/EprXPb560gw",
-   "kind": "short"
-  },
-  {
-   "id": "uDNvM8z3fTY",
-   "title": "퇴직연금·ISA 몰빵 주의 | 2026 연말 리밸런싱 3원칙 (목표 비중·정기 조정·12월 31일 세액공제) #Shorts",
-   "viewCount": 34,
-   "publishedAt": "2026-12-22 23:55",
-   "url": "https://www.youtube.com/shorts/uDNvM8z3fTY",
-   "kind": "short"
-  },
-  {
-   "id": "COQHdr3p3IU",
-   "title": "연말에 돈 새는 거 막는 3가지 | 무료체험 자동결제·구독 정리·연금저축 IRP 12월 31일 마감 #Shorts",
-   "viewCount": 28,
-   "publishedAt": "2026-12-22 23:49",
-   "url": "https://www.youtube.com/shorts/COQHdr3p3IU",
-   "kind": "short"
-  },
-  {
-   "id": "J8ekGuUUAWU",
-   "title": "부업 시작 전 필수! 비사업자 부업 기준 총정리 | 통신판매업 신고 50회·간이과세·5월 종합소득세 #Shorts",
-   "viewCount": 21,
-   "publishedAt": "2026-12-22 23:47",
-   "url": "https://www.youtube.com/shorts/J8ekGuUUAWU",
-   "kind": "short"
-  },
-  {
-   "id": "tCIwpE318sc",
-   "title": "연차 2개로 9일 쉬는 법 #shorts #연차 #직장인",
-   "viewCount": 19,
-   "publishedAt": "2026-12-22 08:25",
-   "url": "https://www.youtube.com/shorts/tCIwpE318sc",
-   "kind": "short"
-  },
-  {
-   "id": "QzIb7hY8M0U",
-   "title": "트리에 달린 키링이 윙크했다 #shorts #크리스마스 #키링",
-   "viewCount": 1,
-   "publishedAt": "2026-12-16 17:11",
-   "url": "https://www.youtube.com/shorts/QzIb7hY8M0U",
-   "kind": "short"
-  },
-  {
-   "id": "6D2RDadzhDg",
-   "title": "월요일 저녁, 냉장고엔 계란 두 개 | 볼따구 스티커 32종 #Shorts",
-   "viewCount": 45,
-   "publishedAt": "2026-12-15 12:18",
-   "url": "https://www.youtube.com/shorts/6D2RDadzhDg",
-   "kind": "short"
-  },
-  {
-   "id": "V6IdHmohj5U",
-   "title": "AI 직원 8명 채용하는 법 | 설치 없이 10분 #Shorts",
-   "viewCount": 120,
-   "publishedAt": "2026-12-14 22:01",
-   "url": "https://www.youtube.com/shorts/V6IdHmohj5U",
-   "kind": "short"
-  },
-  {
-   "id": "Hyy4lrTQGfY",
-   "title": "안 쓰는 구독 3개, 1년에 46만 8,000원 #Shorts",
-   "viewCount": 422,
-   "publishedAt": "2026-12-14 14:45",
-   "url": "https://www.youtube.com/shorts/Hyy4lrTQGfY",
-   "kind": "short"
-  },
-  {
-   "id": "LYR3cjIKj3A",
-   "title": "월요일 아침 볼따구 4단계 | 이불과의 이별 #Shorts",
-   "viewCount": 22,
-   "publishedAt": "2026-12-13 20:36",
-   "url": "https://www.youtube.com/shorts/LYR3cjIKj3A",
-   "kind": "short"
-  },
-  {
-   "id": "hC3X9Wu7tGM",
-   "title": "프리랜서 3.3%→2.2%, 5월에 46만 원 더 내는 이유 #Shorts",
-   "viewCount": 1206,
-   "publishedAt": "2026-12-13",
-   "url": "https://www.youtube.com/shorts/hC3X9Wu7tGM",
-   "kind": "short"
-  },
-  {
-   "id": "iRaqWXmuWac",
-   "title": "물건 세는 일, 아직 하루 쓰세요? | 엑셀 3칸이면 30분 #Shorts",
-   "viewCount": 1150,
-   "publishedAt": "2026-12-12",
-   "url": "https://www.youtube.com/shorts/iRaqWXmuWac",
-   "kind": "short"
-  }
- ],
+ "shorts": [],
  "topVideos": [
   {
-   "id": "hC3X9Wu7tGM",
-   "title": "프리랜서 3.3%→2.2%, 5월에 46만 원 더 내는 이유 #Shorts",
-   "viewCount": 1206,
-   "publishedAt": "2026-12-13",
-   "url": "https://www.youtube.com/shorts/hC3X9Wu7tGM",
-   "kind": "short"
+   "id": "pSZchw0jS0Q",
+   "title": "City Drive · 비 오는 밤 도심 고속도로, 시티팝·신스웨이브 드라이브 13분",
+   "viewCount": 10,
+   "duration": "13:07",
+   "relativeTime": "3시간 전",
+   "publishedAt": "2026-12-23 17:21",
+   "url": "https://www.youtube.com/watch?v=pSZchw0jS0Q",
+   "kind": "longform"
   },
   {
-   "id": "iRaqWXmuWac",
-   "title": "물건 세는 일, 아직 하루 쓰세요? | 엑셀 3칸이면 30분 #Shorts",
-   "viewCount": 1150,
-   "publishedAt": "2026-12-12",
-   "url": "https://www.youtube.com/shorts/iRaqWXmuWac",
-   "kind": "short"
+   "id": "7Spkm2q7pu0",
+   "title": "Cafe Lounge · 오후 햇살 드는 카페 재즈·보사노바 13분 | 공부·작업 배경음악",
+   "viewCount": 7,
+   "duration": "13:16",
+   "relativeTime": "3시간 전",
+   "publishedAt": "2026-12-23 17:21",
+   "url": "https://www.youtube.com/watch?v=7Spkm2q7pu0",
+   "kind": "longform"
   },
   {
-   "id": "Hyy4lrTQGfY",
-   "title": "안 쓰는 구독 3개, 1년에 46만 8,000원 #Shorts",
-   "viewCount": 422,
-   "publishedAt": "2026-12-14 14:45",
-   "url": "https://www.youtube.com/shorts/Hyy4lrTQGfY",
-   "kind": "short"
+   "id": "MQRf_qc1dK4",
+   "title": "Deep Focus · 비 오는 밤 | 12분 집중용 잔잔한 로파이 앰비언트 (6트랙)",
+   "viewCount": 6,
+   "duration": "11:44",
+   "relativeTime": "3시간 전",
+   "publishedAt": "2026-12-23 17:10",
+   "url": "https://www.youtube.com/watch?v=MQRf_qc1dK4",
+   "kind": "longform"
   },
   {
-   "id": "V6IdHmohj5U",
-   "title": "AI 직원 8명 채용하는 법 | 설치 없이 10분 #Shorts",
-   "viewCount": 120,
-   "publishedAt": "2026-12-14 22:01",
-   "url": "https://www.youtube.com/shorts/V6IdHmohj5U",
-   "kind": "short"
+   "id": "SSXlRAV2zQs",
+   "title": "겨울밤 눈 내리는 창가 꿀잠 음악 13분 | Winter Night Sleep 02",
+   "viewCount": 3,
+   "duration": "13:27",
+   "relativeTime": "1시간 전",
+   "publishedAt": "2026-12-23 19:21",
+   "url": "https://www.youtube.com/watch?v=SSXlRAV2zQs",
+   "kind": "longform"
   },
   {
-   "id": "6D2RDadzhDg",
-   "title": "월요일 저녁, 냉장고엔 계란 두 개 | 볼따구 스티커 32종 #Shorts",
-   "viewCount": 45,
-   "publishedAt": "2026-12-15 12:18",
-   "url": "https://www.youtube.com/shorts/6D2RDadzhDg",
-   "kind": "short"
-  },
-  {
-   "id": "uDNvM8z3fTY",
-   "title": "퇴직연금·ISA 몰빵 주의 | 2026 연말 리밸런싱 3원칙 (목표 비중·정기 조정·12월 31일 세액공제) #Shorts",
-   "viewCount": 34,
-   "publishedAt": "2026-12-22 23:55",
-   "url": "https://www.youtube.com/shorts/uDNvM8z3fTY",
-   "kind": "short"
-  },
-  {
-   "id": "COQHdr3p3IU",
-   "title": "연말에 돈 새는 거 막는 3가지 | 무료체험 자동결제·구독 정리·연금저축 IRP 12월 31일 마감 #Shorts",
-   "viewCount": 28,
-   "publishedAt": "2026-12-22 23:49",
-   "url": "https://www.youtube.com/shorts/COQHdr3p3IU",
-   "kind": "short"
-  },
-  {
-   "id": "LYR3cjIKj3A",
-   "title": "월요일 아침 볼따구 4단계 | 이불과의 이별 #Shorts",
-   "viewCount": 22,
-   "publishedAt": "2026-12-13 20:36",
-   "url": "https://www.youtube.com/shorts/LYR3cjIKj3A",
-   "kind": "short"
-  },
-  {
-   "id": "J8ekGuUUAWU",
-   "title": "부업 시작 전 필수! 비사업자 부업 기준 총정리 | 통신판매업 신고 50회·간이과세·5월 종합소득세 #Shorts",
-   "viewCount": 21,
-   "publishedAt": "2026-12-22 23:47",
-   "url": "https://www.youtube.com/shorts/J8ekGuUUAWU",
-   "kind": "short"
-  },
-  {
-   "id": "tCIwpE318sc",
-   "title": "연차 2개로 9일 쉬는 법 #shorts #연차 #직장인",
-   "viewCount": 19,
-   "publishedAt": "2026-12-22 08:25",
-   "url": "https://www.youtube.com/shorts/tCIwpE318sc",
-   "kind": "short"
+   "id": "VxTsdsAMf0c",
+   "title": "Night Sleep · 빗소리와 달빛 아래, 깊이 잠드는 13분 수면 음악 | 밤바다 창가 플레이리스트",
+   "viewCount": 3,
+   "duration": "13:02",
+   "relativeTime": "3시간 전",
+   "publishedAt": "2026-12-23 17:14",
+   "url": "https://www.youtube.com/watch?v=VxTsdsAMf0c",
+   "kind": "longform"
   }
  ],
  "latestVideos": [
@@ -264,7 +137,7 @@
    "title": "겨울밤 눈 내리는 창가 꿀잠 음악 13분 | Winter Night Sleep 02",
    "viewCount": 3,
    "duration": "13:27",
-   "relativeTime": "55분 전",
+   "relativeTime": "1시간 전",
    "publishedAt": "2026-12-23 19:21",
    "url": "https://www.youtube.com/watch?v=SSXlRAV2zQs",
    "kind": "longform"
@@ -272,9 +145,9 @@
   {
    "id": "7Spkm2q7pu0",
    "title": "Cafe Lounge · 오후 햇살 드는 카페 재즈·보사노바 13분 | 공부·작업 배경음악",
-   "viewCount": 6,
+   "viewCount": 7,
    "duration": "13:16",
-   "relativeTime": "2시간 전",
+   "relativeTime": "3시간 전",
    "publishedAt": "2026-12-23 17:21",
    "url": "https://www.youtube.com/watch?v=7Spkm2q7pu0",
    "kind": "longform"
@@ -282,9 +155,9 @@
   {
    "id": "pSZchw0jS0Q",
    "title": "City Drive · 비 오는 밤 도심 고속도로, 시티팝·신스웨이브 드라이브 13분",
-   "viewCount": 8,
+   "viewCount": 10,
    "duration": "13:07",
-   "relativeTime": "2시간 전",
+   "relativeTime": "3시간 전",
    "publishedAt": "2026-12-23 17:21",
    "url": "https://www.youtube.com/watch?v=pSZchw0jS0Q",
    "kind": "longform"
@@ -302,36 +175,12 @@
   {
    "id": "MQRf_qc1dK4",
    "title": "Deep Focus · 비 오는 밤 | 12분 집중용 잔잔한 로파이 앰비언트 (6트랙)",
-   "viewCount": 5,
+   "viewCount": 6,
    "duration": "11:44",
    "relativeTime": "3시간 전",
    "publishedAt": "2026-12-23 17:10",
    "url": "https://www.youtube.com/watch?v=MQRf_qc1dK4",
    "kind": "longform"
-  },
-  {
-   "id": "EprXPb560gw",
-   "title": "커피 4,500원 = 내 시간 13분 35초, 모든 가격표를 노동 시간으로 바꾸는 시간 지갑 #Shorts",
-   "viewCount": 6,
-   "publishedAt": "2026-12-23 09:55",
-   "url": "https://www.youtube.com/shorts/EprXPb560gw",
-   "kind": "short"
-  },
-  {
-   "id": "uDNvM8z3fTY",
-   "title": "퇴직연금·ISA 몰빵 주의 | 2026 연말 리밸런싱 3원칙 (목표 비중·정기 조정·12월 31일 세액공제) #Shorts",
-   "viewCount": 34,
-   "publishedAt": "2026-12-22 23:55",
-   "url": "https://www.youtube.com/shorts/uDNvM8z3fTY",
-   "kind": "short"
-  },
-  {
-   "id": "COQHdr3p3IU",
-   "title": "연말에 돈 새는 거 막는 3가지 | 무료체험 자동결제·구독 정리·연금저축 IRP 12월 31일 마감 #Shorts",
-   "viewCount": 28,
-   "publishedAt": "2026-12-22 23:49",
-   "url": "https://www.youtube.com/shorts/COQHdr3p3IU",
-   "kind": "short"
   }
  ],
  "playlists": [
@@ -339,7 +188,7 @@
    "name": "Deep Focus",
    "title": "Deep Focus · 비 오는 밤 | 12분 집중용 잔잔한 로파이 앰비언트 (6트랙)",
    "id": "MQRf_qc1dK4",
-   "viewCount": 5,
+   "viewCount": 6,
    "duration": "11:44",
    "publishedAt": "2026-12-23 17:10",
    "url": "https://www.youtube.com/watch?v=MQRf_qc1dK4"
@@ -357,7 +206,7 @@
    "name": "Cafe Lounge",
    "title": "Cafe Lounge · 오후 햇살 드는 카페 재즈·보사노바 13분 | 공부·작업 배경음악",
    "id": "7Spkm2q7pu0",
-   "viewCount": 6,
+   "viewCount": 7,
    "duration": "13:16",
    "publishedAt": "2026-12-23 17:21",
    "url": "https://www.youtube.com/watch?v=7Spkm2q7pu0"
@@ -366,7 +215,7 @@
    "name": "City Drive",
    "title": "City Drive · 비 오는 밤 도심 고속도로, 시티팝·신스웨이브 드라이브 13분",
    "id": "pSZchw0jS0Q",
-   "viewCount": 8,
+   "viewCount": 10,
    "duration": "13:07",
    "publishedAt": "2026-12-23 17:21",
    "url": "https://www.youtube.com/watch?v=pSZchw0jS0Q"
@@ -382,12 +231,22 @@
   }
  ],
  "checks": {
-  "rssTabMismatch": [],
-  "sumPublicViews_equals_aboutTotal": false
+  "rssTabMismatch": [
+   {
+    "id": "7Spkm2q7pu0",
+    "tab": 7,
+    "rss": 8
+   }
+  ],
+  "sumPublicViews_equals_aboutTotal": false,
+  "shorts_tab_public": 0,
+  "videos_tab_public": 5,
+  "about_videoCount": 10
  },
  "notes": [
   "조회수는 유튜브 공개 표기값 그대로(반올림 전 정확 표기). 추정·가공 0.",
   "총 조회수는 채널 정보(about)의 조회수 표기값. 공개 17편 조회수 합과 대조해 checks에 기록.",
-  "정확한 최근 12개월 시청시간은 공개 페이지에 없어 \"스튜디오 집계 필요\"로 표기."
+  "정확한 최근 12개월 시청시간은 공개 페이지에 없어 \"스튜디오 집계 필요\"로 표기.",
+  "2026-12-23 20:39~20:40 재실측: 비음악 쇼츠 비공개 전환 반영 — /shorts 탭 0편(비공개), /videos 탭 공개 음악 롱폼 5편, 채널 정보 about 표기 \"동영상 10개\"(집계 지연 가능). 구독자 3명 · 총 조회수 3,061회는 동일."
  ]
 }
