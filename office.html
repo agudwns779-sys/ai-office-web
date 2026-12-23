@@ -12141,8 +12141,7 @@ window.dkYtStats = dkYtStats;
       + '<div class="nbw-k">' + (todayClk === null ? '' : '<span>클릭 ' + F(todayClk) + '</span>')
       + (pPv !== null && todayPv !== null && todayPv !== pPv
           ? '<span class="' + (todayPv < pPv ? 'dn' : '') + '">전일 대비 ' + (todayPv > pPv ? '+' : '−') + F(Math.abs(todayPv - pPv)) + '</span>' : '')
-      + '</div><div class="nbw-s">누적 <b>' + (pvTot === null ? '—' : F(pvTot) + '명') + '</b> · 클릭률 <b>'
-      + (ctr === null ? '—' : ctr + '%') + '</b></div></div>';
+      + '</div><div class="nbw-s">오늘 방문·클릭만 · 누적 방문·클릭률·채널 지표는 <b>3대 채널 트랙 카드</b>에서</div></div>';
 
     var headTxt = (document.querySelector('.brand p') || {}).textContent || '';
     var aiM = headTxt.match(/AI 직원\s*(\d+)\s*명/);
@@ -12210,79 +12209,23 @@ window.dkYtStats = dkYtStats;
     return M[key] || '';
   }
   var REF = { insta:20, threads:16, youtube:8 };   /* platform_traffic_log.json 리틀리 유입(누적 방문) */
+  /* 📣 채널 현황 — 채널 지표는 3대 채널 트랙 카드에만 표시한다(중복 없음).
+     이 보드는 오늘 숫자(방문·클릭)와 채널 바로가기만 둔다. */
   function trafficHTML(){
     var t = traffic();
     var stamp = t.updated_at ? String(t.updated_at).replace('T',' ').slice(5, 16) : LOG.at;
-    var g = t.gumroad || {}, th = t.threads || {};
-    var pvT = N(t.littly_pv, null), clkT = N(t.littly_clicks, null), ordT = N(t.littly_orders, null);
-    var todayPv = N(t.today_pv, null), todayClk = N(t.today_click, null), todayOrd = N(t.today_orders, null);
-    var igF = N(t.instagram_followers, null), igP = N(t.instagram_posts, N((t.instagram||{}).posts, null));
-    var thF = N(t.threads_followers, N(th.followers, null)), thV = N(t.threads_views, N(th.views, null)), thP = N(t.threads_posts, N(th.posts, null));
-    var thNote = String(th.views_note || '');
-    var thToday = (thNote.match(/12-17\s*(\d+)/) || [])[1] || null;   /* 30일 조회 메모의 12-17 값 */
-    var prevIg = N((t.prev || {}).instagram_followers, null);
-
-    function rows(list){
-      return '<div class="nbw-r">' + list.map(function(r){
-        return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>';
-      }).join('') + '</div>';
+    var todayPv = N(t.today_pv, null), todayClk = N(t.today_click, null);
+    function chLink(key, e, nm){
+      var u = chHref(key);
+      return u ? '<a class="ytb-it" href="' + u + '" target="_blank" rel="noopener noreferrer" title="' + esc(nm) + ' 새 창에서 열기"><span class="nm">' + e + ' ' + esc(nm) + '</span><span class="vw">열기 ↗</span></a>' : '';
     }
-    function widget(o){
-      var inner = '<div class="nbw-l">' + o.icon + ' ' + esc(o.name) + '<s>' + esc(o.sub) + '</s></div>'
-        + '<div class="nbw-v' + (o.val === null ? ' na' : '') + '">'
-        + (o.val === null ? '집계중' : esc(o.val) + (o.unit ? '<small>' + esc(o.unit) + '</small>' : '')) + '</div>'
-        + (o.chips && o.chips.length ? '<div class="nbw-k">' + o.chips.map(function(c){
-            return '<span class="' + (c[1] || '') + '">' + esc(c[0]) + '</span>'; }).join('') + '</div>' : '')
-        + rows(o.rows || []);
-      var u = chHref(o.key);
-      var cls = 'nbw' + (o.sp2 ? ' sp2' : '');
-      return u ? '<a class="' + cls + '" href="' + u + '" target="_blank" rel="noopener noreferrer" title="' + esc(o.name) + ' 새 창에서 열기" style="text-decoration:none">' + inner + '</a>'
-               : '<div class="' + cls + '">' + inner + '</div>';
-    }
-    var sell = ''
-      + widget({ icon:'🛍️', name:'리틀리', sub:'판매 · 3F', key:'store', sp2:true,
-          val: todayPv === null ? null : F(todayPv), unit:'명 · 오늘 방문',
-          chips: [[clkT !== null ? '상품 클릭 ' + F(clkT) : ''], [ordT === 0 ? '판매 0' : (ordT === null ? '' : '판매 ' + ordT),
-                  ordT === 0 ? 'dn' : '']],
-          rows: [['누적 방문', pvT === null ? '집계중' : F(pvT) + ' PV'],
-                 ['상품 클릭', clkT === null ? '집계중' : F(clkT) + (pvT ? ' (' + Math.round(clkT / pvT * 100) + '%)' : '')],
-                 ['판매', ordT === null ? '집계중' : F(ordT) + '건 · 매출 ' + F(N((t.littly || {}).revenue, 0)) + '원']] })
-      + widget({ icon:'🌐', name:'Gumroad', sub:'판매 · 해외', key:'gumroad', sp2:true,
-          val: N(g.orders, 0) === 0 ? '0' : F(g.orders), unit:'건 · 판매',
-          chips: [['상품 ' + N(g.products, 0) + '종', 'mut'], ['$' + N(g.revenue_usd, 0), 'mut']],
-          rows: [['상품 조회', '집계중'],
-                 ['판매', F(N(g.orders, 0)) + '건'],
-                 ['매출', '$' + N(g.revenue_usd, 0).toFixed(2)]] })
-      + widget({ icon:'⚡', name:'래피드 (Latpeed)', sub:'판매 · 공개 스토어', key:'latpeed', sp2:true,
-          val: '6', unit:'종 · 판매 중',
-          chips: [['결제 0건', 'mut'], ['인증 완료', 'mut']],
-          rows: [['상태', '판매 중 6종 · 판매 종료 1건'],
-                 ['무료 기능', '7/7 ON · SEO·크로스셀·업셀'],
-                 ['플랜', 'Pro 체험 12-29 종료 · 카드 미등록']] });
-    var promo = ''
-      + widget({ icon:'📸', name:'인스타그램', sub:'홍보 · 5F', key:'insta',
-          val: igF === null ? null : F(igF), unit:'명 · 팔로워',
-          chips: [['리틀리 유입 ' + REF.insta, 'mut']],
-          rows: [['프로필 조회', '집계중'],
-                 ['게시물', igP === null ? '집계중' : F(igP) + '개'],
-                 ['팔로워 증감', (prevIg !== null && igF !== null) ? (igF - prevIg >= 0 ? '+' : '−') + Math.abs(igF - prevIg) + ' (전일)' : '집계중']] })
-      + widget({ icon:'🧵', name:'스레드', sub:'홍보 · 5F', key:'threads',
-          val: thToday === null ? null : F(thToday), unit:'회 · 프로필 조회',
-          chips: [['30일 ' + (thV === null ? '집계중' : F(thV)), 'mut'], ['리틀리 유입 ' + REF.threads, 'mut']],
-          rows: [['팔로워', thF === null ? '집계중' : F(thF) + '명'],
-                 ['게시물', thP === null ? '집계중' : F(thP) + '개'],
-                 ['30일 조회', thV === null ? '집계중' : F(thV) + '회']] })
-      + widget({ icon:'▶️', name:'유튜브', sub:'트랙 1 · 음악 전용', key:'youtube',
-          val: '음악 전용', unit:'', chips: [['트랙 1', 'mut'], ['리틀리 유입 ' + REF.youtube, 'mut']],
-          rows: [['구독자 · 조회수', '3대 채널 트랙 1번 카드'], ['콘텐츠', '음악 롱폼 5종'], ['수익화', 'YPP 심사 전']] })
-      + widget({ icon:'📝', name:'블로그', sub:'홍보 · 5F', key:'blog',
-          val: null, unit:'', chips: [['애드센스 심사 중', 'mut']],
-          rows: [['오늘 조회', '집계중'], ['누적 조회', '집계중'], ['색인', '집계중']] });
-    return '<div class="nbgrp">🛒 판매 채널<s>결제·정산이 일어나는 곳</s></div>'
-      + '<div class="nbg">' + sell + '</div>'
-      + '<div class="nbgrp" style="margin-top:12px">📣 홍보 채널<s>사람을 모으는 곳</s></div>'
-      + '<div class="nbg">' + promo + '</div>'
-      + '<div class="nbw-s" style="margin-top:8px">' + esc(stamp) + ' 집계 · platform_traffic_log.json · 집계되지 않은 항목은 숫자를 만들지 않고 <b>집계중</b>으로 둡니다</div>';
+    return '<div class="nbg">'
+      + '<div class="nbw sp4"><div class="nbw-l">📣 채널 현황 → 채널 지표는 3대 채널 트랙 카드 한 곳에서</div>'
+      + '<div class="nbw-s">채널별 구독·조회·클릭·판매 지표는 <b>🧾 3대 채널 트랙 분리</b> 패널의 <b>1번 유튜브 · 2번 블로그 · 3번 인스타·스레드</b> 카드에만 표시합니다(섹션 간 중복 없음).<br>오늘 숫자 — 리틀리 방문 <b>' + (todayPv === null ? '—' : F(todayPv)) + '명</b> · 클릭 <b>' + (todayClk === null ? '—' : F(todayClk)) + '회</b> · 기준 <b>' + esc(stamp) + '</b></div>'
+      + '<div class="ytb-cols" style="margin-top:4px">'
+      + '<div><div class="ytb-sub">채널 바로가기 — 판매처</div><div class="ytb-list">' + chLink('store','🛍️','리틀리') + chLink('latpeed','⚡','래피드') + chLink('gumroad','🌐','검로드 (Gumroad)') + '</div></div>'
+      + '<div><div class="ytb-sub">채널 바로가기 — 콘텐츠</div><div class="ytb-list">' + chLink('youtube','▶️','유튜브 · 1번 트랙') + chLink('blog','📝','블로그 · 2번 트랙') + chLink('insta','📸','인스타그램 · 3번 트랙') + chLink('threads','🧵','스레드 · 3번 트랙') + '</div></div>'
+      + '</div></div></div>';
   }
 
   /* ══ ③ 매입 · 피클 결제 ═════════════════════════════════════════ */
@@ -12645,8 +12588,8 @@ window.dkYtStats = dkYtStats;
   }
   function trafficSummary(){
     var t = traffic();
-    var pv = N(t.littly_pv, null);
-    return (pv === null ? '' : '리틀리 누적 ' + F(pv) + ' PV') + (N(t.instagram_followers, null) !== null ? ' · 인스타 ' + t.instagram_followers + '명' : '');
+    var pv = N(t.today_pv, null), ck = N(t.today_click, null);
+    return '오늘 리틀리 방문 ' + (pv === null ? '—' : F(pv) + '명') + ' · 클릭 ' + (ck === null ? '—' : F(ck) + '회');
   }
   /* PC 웹(GitHub Pages)·미니앱 백엔드: 같은 폴더 youtube-stats.json 이 있으면 그 값으로 갱신 */
   function loadYtLive(){
@@ -13106,10 +13049,7 @@ window.dkYtStats = dkYtStats;
 
     var rows = [];
     rows.push('<li><span>🛍 리틀리</span><em>' + (pv === null ? '오늘 집계 전' : '오늘 ' + fmt(pv) + '명 · 클릭 ' + fmt(clk) + ' · 판매 ' + fmt(ordT) + '건') + '</em></li>');
-    rows.push('<li><span>🌐 Gumroad</span><em>판매 ' + fmt(num(g.orders, 0)) + '건 · 상품 ' + fmt(num(g.products, 0)) + '종 · $' + num(g.revenue_usd, 0).toFixed(2) + '</em></li>');
-    rows.push('<li><span>📸 인스타그램</span><em>팔로워 ' + (igF === null ? '집계중' : fmt(igF) + '명') + ' · 게시물 ' + (igP === null ? '집계중' : fmt(igP) + '개') + '</em></li>');
-    rows.push('<li><span>🧵 스레드</span><em>30일 조회 ' + (thV === null ? '집계중' : fmt(thV) + '회') + ' · 팔로워 ' + (thF === null ? '집계중' : fmt(thF) + '명') + '</em></li>');
-    rows.push('<li><span>▶️ 유튜브(1번) · 📝 블로그(2번) · 📸 인스타·스레드(3번)</span><em>3대 채널 트랙 분리 · 지표는 트랙 카드에서</em></li>');
+    rows.push('<li><span>🧭 3대 채널 트랙</span><em>1번 유튜브 · 2번 블로그 · 3번 인스타·스레드 — 지표는 각 트랙 카드 한 곳에</em></li>');
 
     var rec = [], lis = document.querySelectorAll('#notice3 .ntb li');
     for (var i = 0; i < lis.length && rec.length < 3; i++){
@@ -13140,7 +13080,7 @@ window.dkYtStats = dkYtStats;
         + '<div class="bs-lbl">🕒 최근 실행 요약</div>'
         + '<ul>' + recH + '</ul>'
       + '</div>'
-      + '<div class="bs-foot">리틀리 누적 ' + (pvT === null ? '—' : fmt(pvT) + ' PV') + ' · 클릭 ' + (clkT === null ? '—' : fmt(clkT)) + (pvT && clkT !== null ? ' (' + Math.round(clkT / pvT * 100) + '%)' : '') + ' · 레퍼럴 ' + (thP === null ? '—' : fmt(thP) + '개') + '</div>';
+      + '<div class="bs-foot">오늘 리틀리 ' + (pv === null ? '—' : fmt(pv) + '명') + ' · 클릭 ' + (clk === null ? '—' : fmt(clk)) + ' · 기준 ' + esc(stamp) + ' · 채널 지표는 3대 채널 트랙 카드에서</div>';
   }
 
   function renderSummary(){
