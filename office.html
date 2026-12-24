@@ -2355,6 +2355,40 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
   .chatp.v3-tight .v3-presets button{ width:21px; }
 }
 </style>
+<!-- TONEVAULT12F-CSS-START (2026-12-24 12F 증축) -->
+<style id="tonevault-12f-style">
+.tv-chiprow{ display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 2px; }
+.tv-pill{ display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:99px;
+  background:#0A2138; border:1px solid rgba(56,189,248,.35); color:#DCEBFF; font-size:calc(10.8px*var(--s)); font-weight:800; line-height:1.3; }
+.tv-pill i{ font-style:normal; color:#7DD3FC; font-weight:800; }
+.tv-pill.good{ border-color:rgba(16,185,129,.55); color:#A7F3D0; background:#06251F; }
+.tv-pill.good i{ color:#6EE7B7; }
+.tv-sub{ color:#9FB3CC; font-weight:700; }
+.tv-note{ margin-top:7px; font-size:calc(10.6px*var(--s)); line-height:1.5; color:#9FB3CC; }
+.tv-artgrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:6px; }
+.tv-art{ min-width:0; background:#0A1B30; border:1px solid rgba(0,229,255,.28); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+.tv-art .tv-photo{ position:relative; background:#050D1A; aspect-ratio:1/1; overflow:hidden; }
+.tv-art .tv-photo img{ display:block; width:100%; height:100%; object-fit:cover; }
+.tv-art .tv-artbody{ padding:7px 8px 9px; display:flex; flex-direction:column; gap:3px; min-width:0; }
+.tv-artname{ display:flex; align-items:baseline; gap:4px; flex-wrap:wrap; }
+.tv-artname b{ font-family:var(--f-title); font-size:calc(14px*var(--s)); color:#E6FAFF; }
+.tv-artname i{ font-style:normal; font-size:calc(10.4px*var(--s)); font-weight:800; color:#7DD3FC; letter-spacing:.04em; }
+.tv-badge{ align-self:flex-start; display:inline-flex; align-items:center; padding:2px 7px; border-radius:99px;
+  background:#06251F; border:1px solid rgba(16,185,129,.6); color:#A7F3D0; font-size:calc(9.6px*var(--s)); font-weight:800; line-height:1.3; }
+.tv-tag{ font-size:calc(11px*var(--s)); font-weight:800; color:#DCEBFF; }
+.tv-line{ font-size:calc(10.6px*var(--s)); color:#7DD3FC; font-weight:800; }
+.tv-desc{ font-size:calc(10.4px*var(--s)); color:#9FB3CC; line-height:1.45; }
+.tv-tblwrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.tv-table{ width:100%; border-collapse:collapse; margin-top:5px; font-size:calc(10.8px*var(--s)); }
+.tv-table th{ text-align:left; padding:4px 6px; color:#7DD3FC; font-size:calc(9.8px*var(--s)); font-weight:800;
+  border-bottom:1px solid rgba(56,189,248,.3); white-space:nowrap; }
+.tv-table td{ padding:4px 6px; border-bottom:1px solid rgba(56,189,248,.14); color:#DCEBFF; line-height:1.35; vertical-align:top; }
+.tv-table td:last-child{ color:#9FB3CC; font-weight:700; white-space:nowrap; }
+.tv-table .tv-lic{ color:#A7F3D0; font-weight:800; white-space:nowrap; }
+.tv-table.bad .tv-lic{ color:#FECACA; }
+@media (max-width:359px){ .tv-artgrid{ grid-template-columns:1fr; } }
+</style>
+<!-- TONEVAULT12F-CSS-END -->
 </head>
 <body>
 <div class="app v2" id="app">
@@ -2364,7 +2398,9 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
       <b style="font-size:14px;color:#F3F5F6">📢 회사 공지사항</b>
       <span style="font-size:11px;color:#F3F5F6">2026-12-24 기준 · 전 직원 필독 · 아래 단계 태그로 구분</span>
     <button class="ntg" id="noticeToggle" type="button" aria-expanded="false" aria-controls="noticeBody" title="공지사항 펼치기/접기">펼치기 <i aria-hidden="true">▾</i></button></div>
-    <p class="nts" id="noticeSum">🎯 12-24 공지 — 2026-12-24 사옥 최신화 · 유튜브 ToneVault @tonevaultmusic 공개 롱폼 12편 전부 공개(+예고편 쇼츠 1편 · 구독자 3명) · 11번 Essential Workout 01 · 12번 Daily Stretch 01 v3 드라이브 납품 · 블로그 애드센스 전면 개선(공개 22편 · 판매 링크 0편·0회 · 라벨 6개) · 4대 사전 점검 원칙 · 모션 타이포 12종 · 다크 에디토리얼 표준 · 인스타 12-24 19:34 실측(팔로워 10 · 게시물 11) · 눌러서 펼치기</p><div class="ntb" id="noticeBody" hidden><ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#F3F5F6">
+    <p class="nts" id="noticeSum">🎯 12-24 공지 — 12F 증축(ToneVault 레이블·상업용 무료 엔진 보드·가상 아티스트 2인 세린·카이로 시안) · 2026-12-24 사옥 최신화 · 유튜브 ToneVault @tonevaultmusic 공개 롱폼 12편 전부 공개(+예고편 쇼츠 1편 · 구독자 3명) · 11번 Essential Workout 01 · 12번 Daily Stretch 01 v3 드라이브 납품 · 블로그 애드센스 전면 개선(공개 22편 · 판매 링크 0편·0회 · 라벨 6개) · 4대 사전 점검 원칙 · 모션 타이포 12종 · 다크 에디토리얼 표준 · 인스타 12-24 19:34 실측(팔로워 10 · 게시물 11) · 눌러서 펼치기</p><div class="ntb" id="noticeBody" hidden><ul style="list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:12.5px;line-height:1.5;color:#F3F5F6">
+<li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#0E3A4A;color:#D6F0FF;font-size:11px;font-weight:800">[증축]</b>
+        2026-12-24 <b>12F 증축</b> — ToneVault 레이블(프로듀싱룸·연습실·숙소·루프탑 쉼터), 상업용 무료 엔진 보드, 가상 아티스트 2인(세린·카이로) 시안 배치 — 8F → 12F · 9F 프로듀싱룸(ToneVault Studio · ACE-Step 1.5 MIT · YuE v1 Apache 2.0 · -15 LUFS 마스터링 · 11/12번 완료·13번 기획) · 10F 보컬·안무 연습실(Performance Lab · MuseTalk 1.5 MIT · LatentSync Apache 2.0 · Capite MIT 가라오케 자막 · 주 2편(화·금 19~21시) + 0원 Shorts 리듬) · 11F 아티스트 숙소(세린 SERIN · 카이로 KAIRO · 100% AI 오리지널 가상 아티스트) · 12F 루프탑 쉼터 &amp; 무료 엔진 관제(상업용 가능 10종 채택표 · 사용 금지 함정 6종 경고표).</li>
 <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
         12-24 <b>사옥 최신화 — 유튜브 ToneVault(@tonevaultmusic) 공개 롱폼 12편 전부 공개 · 11·12번 납품</b> — 100% 음악 전용 리브랜딩 완료(옛 비음악 쇼츠 12개 비공개) · 구독자 3명 · 12-24 19:44 KST 공개 페이지 실측 공개 롱폼 12편 합계 조회 137회 + 예고편 쇼츠 1편(Deep Focus) · <b>11번 Essential Workout 01</b>(60분 · 26곡 신규) · <b>12번 Daily Stretch 01 v3</b>(20분 · 100% 원본 무합성 자연광 · 정석 04/07/09 교정) 구글 드라이브 납품 완료.</li>
       <li><b style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#181E2C;color:#C5CBD3;font-size:11px;font-weight:800">[동기화]</b>
@@ -2539,12 +2575,12 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
       <div class="mark" aria-hidden="true">🏢</div>
       <div class="bt">
         <h1>데일리킷 AI 사옥</h1>
-        <p><b id="whoName">대표님</b> · AI 직원 39명 + 대표님 · <span id="clock">--:--</span> <span id="sceneNow">· 낮</span></p>
+        <p><b id="whoName">대표님</b> · AI 직원 44명 + 대표님 · <span id="clock">--:--</span> <span id="sceneNow">· 낮</span></p>
       </div>
     </div>
     <span class="workchip idle" id="workChip" role="status" aria-live="polite" title="작업 주체 상태 — 데이터센터 무료 엔진 / 피클"><i class="wd" aria-hidden="true"></i><span id="workChipTxt">대기 중</span></span>
     <div class="chips" id="hdrChips" aria-label="사옥 정보">
-      <span class="hchip"><i aria-hidden="true">🏢</i><b>8개 층</b> · 42명</span>
+      <span class="hchip"><i aria-hidden="true">🏢</i><b>12개 층</b> · 47명</span>
       <span class="hchip dchip" id="dcChip" title="AI 데이터센터 — 무료 엔진 풀 · 남은 한도 탱크 · 큰 작업 우선 라우팅 ON"><i aria-hidden="true">🔋</i><b>AI 데이터센터</b> <span id="dcChipTxt">무료 엔진 풀</span></span>
       <span class="hchip" id="trChip" title="리틀리 방문자 · 오늘/누적 (매시간 자동 집계)"><i aria-hidden="true">📈</i><b>리틀리</b> 누적 <span id="trChipTotal">—</span> · 오늘 <span id="trChipToday">—</span></span>
       <span class="hchip wx" id="wxChip"><i id="wxIco" aria-hidden="true">☁️</i><span id="wxTxt">흐림</span></span>
@@ -2556,7 +2592,7 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
         <button id="fsMinus" aria-label="글씨 작게">가−</button>
         <button id="fsPlus" aria-label="글씨 크게">가+</button>
       </div>
-      <button class="hbtn hbldg" id="btnBldg" title="사옥 전체 빌딩 보기 (8F 임원실~1F)"><span aria-hidden="true">🏢</span><span>전체 빌딩</span></button>
+      <button class="hbtn hbldg" id="btnBldg" title="사옥 전체 빌딩 보기 (12F 루프탑 쉼터~1F)"><span aria-hidden="true">🏢</span><span>전체 빌딩</span></button>
       <div class="opbar" role="group" aria-label="공동 운영">
         <button class="hbtn hop" id="btnOperator" title="운영자 선택 · 대표님 / 이사 A / 이사 B" aria-label="운영자 선택" aria-haspopup="dialog"><span id="opIco" aria-hidden="true">👑</span><span id="opTxt">대표님</span></button>
         <button class="hbtn hshare" id="btnShare" title="운영자별 전용 링크 복사 · 홈 화면에 추가해 앱처럼"><span aria-hidden="true">🔗</span><span>전용 링크</span></button>
@@ -2610,7 +2646,7 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
       <div class="ftop" id="ftop"></div>
       <div class="bpanel" id="bpanel" hidden>
         <div class="dioTop"><span class="rec"><i></i>LIVE</span><span class="bName">🏢 데일리킷 사옥 전체 빌딩</span>
-          <span class="b-Legend"><span class="b-chip gold"><b>8</b>개 층</span><span class="b-chip"><b id="bldgStaff">32</b>명 AI</span><span class="b-chip b-chip-opt">옥상 라운지 + 1F 로비</span></span></div>
+          <span class="b-Legend"><span class="b-chip gold"><b>12</b>개 층</span><span class="b-chip"><b id="bldgStaff">44</b>명 AI</span><span class="b-chip b-chip-opt">옥상 라운지 + 12F~9F ToneVault 레이블</span></span></div>
         <div class="bgrid" id="bgrid">
         <div class="towerwrap" id="towerwrap"><div class="tower" id="tower"></div></div>
         <aside class="bsum" id="bldgSummary" aria-label="사옥 핵심 요약 — 매출·판매·비사업자 안전 게이지·채널 오늘·최근 실행"></aside>
@@ -2618,7 +2654,7 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
       </div>
       <div class="dcside dcstrip" id="dcSide" aria-label="AI 데이터센터 — 무료 엔진 풀"></div>
       <div class="dio" id="dio">
-        <div class="dioTop"><span class="rec"><i></i>LIVE</span><span id="dioName">08F 임원실</span><span class="dioMeta" id="dioMeta"></span></div>
+        <div class="dioTop"><span class="rec"><i></i>LIVE</span><span id="dioName">12F 루프탑 쉼터 · 무료 엔진 관제</span><span class="dioMeta" id="dioMeta"></span></div>
         <div class="roomwrap" id="roomwrap"><div class="room" id="room"></div></div>
       </div>
       <section class="kpihero" id="kpiHero" aria-label="핵심 지표 · 오늘의 숫자"></section>
@@ -2638,7 +2674,7 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
 
   <div class="foot" id="foot">
     <span>데일리킷 AI 사옥</span><span>·</span>
-    <span>AI 직원 39명 · 임원 3명 포함 42명 · 8개 층 (8F 임원실 분리)</span><span>·</span>
+    <span>AI 직원 44명 · 임원 3명 포함 47명 · 12개 층 (8F 임원실 · 9F~12F ToneVault 레이블)</span><span>·</span>
     <span class="mono">층 카드를 누르면 바로 그 층으로</span>
   </div>
 
@@ -3214,7 +3250,7 @@ var STAFF = {
   'qa-ops':{ name:'태준', short:'태준', title:'개발 · 시스템·QA', tag:'QA', floor:1,
     color:'#81B4C0', look:{ hair:'short', hairColor:'#2a323c', acc:'glasses' },
     duty:'사옥·무료 허브·릴레이 점검, 깨짐·오류·링크 404 잡고 배포 전 최종 검수', work:'사옥 v2·무료 허브 링크 404·배포 전 최종 QA', prog:83, state:'work',
-    kpis:[['점검','8개 층'],['오류','0건'],['링크','404 0']],
+    kpis:[['점검','12개 층'],['오류','0건'],['링크','404 0']],
     presets:[
       ['🔧 사옥 전체 점검','사옥 화면 전체를 점검해서 깨진 곳·안 눌리는 버튼을 고쳐 줘'],
       ['🔗 허브 404 확인','무료 허브 링크를 전부 열어서 404와 죽은 상품 링크가 없는지 확인해 줘'],
@@ -3234,7 +3270,7 @@ var STAFF = {
     presets:[
       ['📋 오늘 결재 안건','지금 대표님 승인이 필요한 안건만 우선순위로 정리해 줘'],
       ['📑 일일 보고 10항목','오늘 일일 보고 10항목을 항목별로 취합해 줘'],
-      ['📨 층별 보고 취합','8개 층 팀장 진행 현황을 한 줄씩 요약해서 보고해 줘']] },
+      ['📨 층별 보고 취합','12개 층 팀장 진행 현황을 한 줄씩 요약해서 보고해 줘']] },
   deputy:{ name:'한결', short:'한결', title:'부총괄 (Deputy COO)', tag:'대행', floor:7,
     color:'#899CB8', look:{ hair:'short', hairColor:'#33302c', acc:'pen' },
     duty:'피클 부재중 대표 지시 접수·즉시 처리, 7팀 성장 v2 배분과 마감 독려 대행', work:'성장 v2 30일 프로젝트 1주차 팀별 배분·마감 독려', prog:58, state:'work',
@@ -3410,8 +3446,49 @@ var STAFF = {
     presets:[
       ['✨ 이사 B 모드','이사 B 모드로 전환해 줘'],
       ['🔗 전용 링크','이사 B 전용 링크를 복사해 줘']] }
+,
+  tone:{ name:'무진', short:'무진', title:'ToneVault 프로듀서', tag:'PROD', floor:9,
+    color:'#E0A94F', look:{ hair:'short', hairColor:'#2a2118', acc:'headset' },
+    duty:'ToneVault Studio 프로듀싱 — ACE-Step 1.5·YuE v1로 작곡·편곡·-15 LUFS 마스터링', work:'13번 신규 트랙 기획 · 11·12번 납품 완료', prog:35, state:'work',
+    kpis:[['엔진','무료 2종'],['마스터','-15 LUFS'],['제작','11·12 완료']],
+    presets:[
+      ['🎵 13번 기획','ToneVault 13번 트랙 주제와 구성을 기획해 줘'],
+      ['🎚 마스터 점검','-15 LUFS 마스터링 기준으로 최근 트랙을 점검해 줘'],
+      ['🧾 엔진 라이선스','무료·상업용 가능한 음악 엔진 라이선스를 다시 확인해 줘']] },
+  stage:{ name:'하린', short:'하린', title:'퍼포먼스 디렉터', tag:'PERF', floor:10,
+    color:'#A78BFA', look:{ hair:'pony', hairColor:'#2b2338', acc:'cap', female:true },
+    duty:'보컬·안무 연습실 — MuseTalk 1.5·LatentSync·Capite로 연습 영상·자막 제작', work:'주 2편(화·금 19~21시) 연습 · 0원 Shorts 리듬', prog:55, state:'work',
+    kpis:[['연습','주 2편'],['시간','화·금 19~21'],['Shorts','0원 리듬']],
+    presets:[
+      ['🎤 연습 일정','보컬·안무 주 2편(화·금 19~21시) 연습 계획을 짜 줘'],
+      ['🕺 립싱크 테스트','MuseTalk 1.5로 립싱크 테스트 컷을 만들어 줘'],
+      ['🎬 0원 Shorts','0원 Shorts 주 2편 리듬에 맞춰 다음 편을 기획해 줘']] },
+  serin:{ name:'세린 (SERIN)', short:'세린', title:'가상 아티스트 · 시티팝/R&B 보컬', tag:'SERIN', floor:11,
+    color:'#22D3EE', look:{ hair:'bob', hairColor:'#2c3a4a', acc:'earring', female:true },
+    duty:'100% AI 오리지널 가상 아티스트 — 시티팝·R&B 보컬 (Midnight Rain Drive 데뷔)', work:'시티팝·R&B 보컬 활동 시안 · Midnight Rain Drive', prog:60, state:'work',
+    kpis:[['콘셉트','시티팝·R&B'],['데뷔','Midnight Rain Drive'],['고지','100% AI 가상']],
+    presets:[
+      ['🎙 세린 콘셉트','세린(SERIN)의 시티팝·R&B 보컬 콘셉트를 정리해 줘'],
+      ['🌃 Midnight Rain Drive','세린의 데뷔곡 Midnight Rain Drive 무드와 가사를 정리해 줘'],
+      ['🛡 AI 고지','세린이 100% AI 오리지널 가상 아티스트임을 표기하는 문구를 점검해 줘']] },
+  kairo:{ name:'카이로 (KAIRO)', short:'카이로', title:'가상 아티스트 · 팝/신스웨이브 프로듀서', tag:'KAIRO', floor:11,
+    color:'#60A5FA', look:{ hair:'short', hairColor:'#9ca3af', acc:'headset' },
+    duty:'100% AI 오리지널 가상 아티스트 — 글로벌 팝·신스웨이브 프로듀서·보컬 (Essential Workout 라인업)', work:'팝·신스웨이브 프로듀싱 시안 · Essential Workout', prog:58, state:'work',
+    kpis:[['콘셉트','팝·신스웨이브'],['라인업','Essential Workout'],['고지','100% AI 가상']],
+    presets:[
+      ['🎧 카이로 콘셉트','카이로(KAIRO)의 팝·신스웨이브 프로듀싱 콘셉트를 정리해 줘'],
+      ['🏋 Essential Workout','카이로의 Essential Workout 라인업 무드를 정리해 줘'],
+      ['🛡 AI 고지','카이로가 100% AI 오리지널 가상 아티스트임을 표기하는 문구를 점검해 줘']] },
+  board:{ name:'유나', short:'유나', title:'라이선스·엔진 관제 매니저', tag:'LICENSE', floor:12,
+    color:'#34D399', look:{ hair:'bun', hairColor:'#23302c', acc:'glasses', female:true },
+    duty:'루프탑 쉼터 & 무료 엔진 관제 — 상업용 가능 무료 엔진 채택표·사용 금지 함정 경고표 관리', work:'상업용 무료 엔진 10종 채택표·사용 금지 6종 경고표 유지', prog:100, state:'work',
+    kpis:[['채택','10종'],['금지','6종'],['원칙','무료·상업용']],
+    presets:[
+      ['✅ 채택 엔진 점검','상업용으로 쓸 수 있는 무료 엔진 10종의 라이선스를 다시 점검해 줘'],
+      ['⛔ 금지 엔진 경고','사용 금지 함정 6종과 대체 엔진을 정리해 줘'],
+      ['🌙 루프탑 쉼터','12F 루프탑 쉼터 운영 규칙을 한 줄로 정리해 줘']] }
 };
-var ORDER = ['ceo','secretary','deputy','briefing','pickle','kpi','gemini','idea','planning','growth','season','muse','copy','viral','shorts','community','blog','youtube','claude','excel','ebook','kmong','notion','review','emoticon','goods','littly','motion','hunter','quant','funnel','radar','trenddev','tax','legal','security','cs','human','qa-ops','deliver'];
+var ORDER = ['ceo','secretary','deputy','briefing','pickle','kpi','gemini','idea','planning','growth','season','muse','copy','viral','shorts','community','blog','youtube','claude','excel','ebook','kmong','notion','review','emoticon','goods','littly','motion','hunter','quant','funnel','radar','trenddev','tax','legal','security','cs','human','qa-ops','deliver','tone','stage','serin','kairo','board'];
 ORDER.forEach(function(k){ STAFF[k].id = k; });
 STAFF.bang.id = 'bang'; STAFF.grace.id = 'grace';
 
@@ -3757,12 +3834,89 @@ var RELAY = { ceo:'pickle', secretary:'secretary', deputy:'deputy', briefing:'br
   security:'security', cs:'cs-desk', 'qa-ops':'qa-ops', deliver:'deliver', emoticon:'emoticon-pd', tax:'tax-mgr', idea:'idea-lead', legal:'legal-mgr',
   kpi:'kpi', community:'community', excel:'excel', ebook:'ebook', kmong:'kmong', goods:'goods', littly:'littly', motion:'motion',
   planning:'planning-lead', review:'data-reviewer', trenddev:'trend-dev', blog:'blog', youtube:'youtube',
-  copy:'conversion-copy', funnel:'funnel-cro' };
+  copy:'conversion-copy', funnel:'funnel-cro',
+  tone:'youtube', stage:'shorts-pd', serin:'youtube', kairo:'youtube', board:'planning-lead' };
 
 /* ============================================================
    2. 층
    ============================================================ */
 var FLOORS = [
+/* 12F — 루프탑 쉼터 & 무료 엔진 관제 (Lounge & License Board) · 2026-12-24 12F 증축 */
+{ n:12, role:'루프탑·엔진 관제', name:'루프탑 쉼터 · 무료 엔진 관제', en:'LOUNGE & LICENSE BOARD · FREE ENGINE BOARD', st:'상업용 무료 엔진 10종 채택', ok:'ok',
+  acc:'#00E5FF', acc2:'#0E7490', wall:'#071426', floorCol:'#0A1A2E', rug:'#0B2233',
+  goal:'루프탑 쉼터 겸 무료 엔진 라이선스 관제 — 상업용 가능 무료 엔진 10종 채택, 사용 금지 함정 6종 경고',
+  doing:[['✅','상업용 가능·무료 엔진 10종 채택표','100%','board'],['⛔','사용 금지 함정 6종 경고표','100%','board'],['🌙','루프탑 쉼터 운영','80%','board']],
+  done:[{ t:'상업용 가능 무료 엔진 10종 채택표', who:'board' },{ t:'사용 금지 함정 6종 경고표', who:'board' },{ t:'12F 루프탑 쉼터 개방' }],
+  wait:['13번 신규 트랙 공개 예약'],
+  acts:[
+    ['✅','채택 엔진 점검','상업용으로 쓸 수 있는 무료 엔진 10종의 라이선스를 다시 점검해 줘'],
+    ['⛔','금지 엔진 경고','사용 금지 함정 6종과 대체 엔진을 정리해 줘'],
+    ['🌙','루프탑 쉼터','12F 루프탑 쉼터 운영 규칙을 한 줄로 정리해 줘']],
+  staff:['board'],
+  mat:'wood',
+  tKit:[['plant',96,0.62],['monstera',90,0.56]],
+  rKit:[['rug',44,0.9,0.40],['sofa',46,0.52],['coffee',60,0.50],['monstera',95,0.54],['plant',24,0.58],['plant',8,0.62]],
+  tPos:[{ id:'board', x:50, d:0.46 }],
+  rPos:[{ id:'board', x:50, d:0.50 }],
+  tProps:[['plant',94,48,4,44]],
+  rProps:[['plant',92,72,3.5,15]] },
+/* 11F — 아티스트 숙소 (Artist Dorm · SERIN & KAIRO) · 오리지널 가상 아티스트 2인 */
+{ n:11, role:'아티스트 숙소', name:'아티스트 숙소 · Artist Dorm', en:'ARTIST DORM · SERIN & KAIRO', st:'가상 아티스트 2인 시안', ok:'ok',
+  acc:'#38BDF8', acc2:'#0B6FA8', wall:'#071426', floorCol:'#0A1A2E', rug:'#0B2233',
+  goal:'오리지널 가상 아티스트 세린(SERIN)·카이로(KAIRO)의 숙소 — 100% AI 오리지널 가상 아티스트, 실존 인물 모방 금지',
+  doing:[['🎙','세린(SERIN) 시티팝·R&B 보컬 활동','60%','serin'],['🎧','카이로(KAIRO) 팝·신스웨이브 프로듀싱','58%','kairo']],
+  done:[{ t:'세린(SERIN) 프로필 시안 — Midnight Rain Drive 데뷔', who:'serin' },{ t:'카이로(KAIRO) 프로필 시안 — Essential Workout 라인업', who:'kairo' }],
+  wait:['아티스트 프로필 게시 승인'],
+  acts:[
+    ['🎙','세린 프로필','세린(SERIN)의 시티팝·R&B 보컬 콘셉트를 정리해 줘'],
+    ['🎧','카이로 프로필','카이로(KAIRO)의 팝·신스웨이브 프로듀싱 콘셉트를 정리해 줘'],
+    ['🛡','AI 고지 점검','가상 아티스트 표기와 실존 인물 모방 금지 문구를 점검해 줘']],
+  staff:['serin','kairo'],
+  mat:'carpet',
+  tKit:[['sofa',96,0.60],['plant',88,0.58]],
+  rKit:[['rug',30,0.9,0.36],['sofa',20,0.54],['coffee',36,0.52],['plant',96,0.56],['monstera',88,0.50]],
+  tPos:[{ id:'serin', x:30, d:0.46 },{ id:'kairo', x:70, d:0.46 }],
+  rPos:[{ id:'serin', x:28, d:0.60 },{ id:'kairo', x:72, d:0.60 }],
+  tProps:[['board',90,34,8,22]],
+  rProps:[['plant',94,72,3.5,15]] },
+/* 10F — 보컬·안무 연습실 (Performance Lab) */
+{ n:10, role:'연습실', name:'보컬·안무 연습실 · Performance Lab', en:'PERFORMANCE LAB · VOCAL & DANCE', st:'주 2편(화·금 19~21시)', ok:'info',
+  acc:'#A78BFA', acc2:'#6D28D9', wall:'#071426', floorCol:'#0A1A2E', rug:'#0B2233',
+  goal:'보컬·안무 연습실 — MuseTalk 1.5·LatentSync·Capite(가라오케 자막)로 연습 영상 제작, 주 2편(화·금 19~21시) + 0원 Shorts 리듬',
+  doing:[['🎤','주 2편(화·금 19~21시) 보컬·안무 연습','60%','stage'],['🕺','MuseTalk 1.5·LatentSync 립싱크 테스트','55%','stage'],['🎬','0원 Shorts 리듬(주 2편) 제작','50%','stage']],
+  done:[{ t:'MuseTalk 1.5(MIT)·LatentSync(Apache 2.0)·Capite(MIT) 채택', who:'stage' },{ t:'주 2편(화·금 19~21시) 연습 스케줄 확정' }],
+  wait:['연습 영상 게시 승인'],
+  acts:[
+    ['🎤','연습 일정','보컬·안무 주 2편(화·금 19~21시) 연습 계획을 짜 줘'],
+    ['🕺','립싱크 테스트','MuseTalk 1.5로 립싱크 테스트 컷을 만들어 줘'],
+    ['🎬','0원 Shorts 리듬','0원 Shorts 주 2편 리듬에 맞춰 다음 편을 기획해 줘']],
+  staff:['stage'],
+  mat:'carpet',
+  tKit:[['plant',96,0.60],['monstera',89,0.56]],
+  rKit:[['rug',44,0.9,0.42],['sofa',48,0.46],['coffee',62,0.44],['plant',6,0.62],['monstera',95,0.52]],
+  tPos:[{ id:'stage', x:50, d:0.46 }],
+  rPos:[{ id:'stage', x:50, d:0.50 }],
+  tProps:[['board',90,34,8,22]],
+  rProps:[['plant',6,72,4,16]] },
+/* 09F — 프로듀싱룸 (ToneVault Studio) */
+{ n:9, role:'프로듀싱', name:'프로듀싱룸 · ToneVault Studio', en:'TONEVAULT STUDIO · PRODUCING ROOM', st:'11·12번 완료 · 13번 기획', ok:'ok',
+  acc:'#FBBF24', acc2:'#B45309', wall:'#071426', floorCol:'#0A1A2E', rug:'#0B2233',
+  goal:'ToneVault 음악 제작실 — 무료·상업용 엔진 ACE-Step 1.5·YuE v1로 작곡·편곡하고 -15 LUFS 마스터링까지',
+  doing:[['🎵','11번 Essential Workout 01 완성 (60분·26곡)','100%','tone'],['🧘','12번 Daily Stretch 01 v3 완성 (20분·자연광)','100%','tone'],['🎼','13번 신규 트랙 기획','35%','tone']],
+  done:[{ t:'11번 Essential Workout 01 납품', who:'tone' },{ t:'12번 Daily Stretch 01 v3 납품', who:'tone' },{ t:'ACE-Step 1.5(MIT)·YuE v1(Apache 2.0) 채택' }],
+  wait:['13번 신규 트랙 제목·테마 확정'],
+  acts:[
+    ['🎵','13번 기획','ToneVault 13번 트랙 주제와 구성을 기획해 줘'],
+    ['🎚','마스터 점검','-15 LUFS 마스터링 기준으로 최근 트랙을 점검해 줘'],
+    ['🧾','엔진 라이선스','무료·상업용 가능한 음악 엔진 라이선스를 다시 확인해 줘']],
+  staff:['tone'],
+  mat:'wood',
+  tKit:[['shelf',96,0.62],['plant',88,0.58]],
+  rKit:[['shelf',1,0.42],['shelf',14,0.46],['sofa',50,0.48],['coffee',64,0.46],['plant',95,0.54]],
+  tPos:[{ id:'tone', x:50, d:0.46 }],
+  rPos:[{ id:'tone', x:50, d:0.50 }],
+  tProps:[['shelf',90,34,6,46]],
+  rProps:[['shelf',4,66,6,20]] },
 /* 08F — 대표·이사 전용 임원실(일반 직원층과 분리된 전용 층). 대표님·이사 3명만 근무한다. */
 { n:8, role:'임원실', name:'임원실 · Executive Suite', en:'EXECUTIVE SUITE · 임원 전용', st:'DWM·경험키트 등록 승인 대기', ok:'ok', exec:true,
   acc:'#B1A38C', acc2:'#8A7856', wall:'#171C23', floorCol:'#1C2129', rug:'#13171D',
@@ -3796,7 +3950,7 @@ var FLOORS = [
   acts:[
     ['📋','오늘 결재 안건','지금 대표님 승인이 필요한 안건만 우선순위로 정리해 줘'],
     ['📑','일일 보고 10항목','오늘 일일 보고 10항목을 항목별로 취합해 줘'],
-    ['📨','층별 보고 취합','8개 층 팀장 진행 현황을 한 줄씩 요약해서 보고해 줘']],
+    ['📨','층별 보고 취합','12개 층 팀장 진행 현황을 한 줄씩 요약해서 보고해 줘']],
   staff:['secretary','deputy','briefing'],
   mat:'wood',
   wRoom:[{t:'win',x:0.015,w:0.31,z:0.16,h:0.74},{t:'frames',x:0.35,w:0.15,z:0.38,h:0.28,n:3},
@@ -3980,7 +4134,8 @@ function cyberScene(str){
 }
 /* 층별 포인트 컬러 — 시안 · 하늘 · 일렉트릭 블루 · 에메랄드 */
 (function(){
-  var CY = { 8:['#00E5FF','#0E7490'], 7:['#38BDF8','#0B6FA8'], 6:['#2563EB','#1D4ED8'], 5:['#00E5FF','#0891B2'],
+  var CY = { 12:['#00E5FF','#0E7490'], 11:['#38BDF8','#0B6FA8'], 10:['#A78BFA','#6D28D9'], 9:['#FBBF24','#B45309'],
+             8:['#00E5FF','#0E7490'], 7:['#38BDF8','#0B6FA8'], 6:['#2563EB','#1D4ED8'], 5:['#00E5FF','#0891B2'],
              4:['#38BDF8','#0369A1'], 3:['#10B981','#047857'], 2:['#2563EB','#1E40AF'], 1:['#10B981','#0F766E'] };
   FLOORS.forEach(function(f){
     var c = CY[f.n]; if (c){ f.acc = c[0]; f.acc2 = c[1]; }
@@ -3989,6 +4144,7 @@ function cyberScene(str){
 })();
 var F = {};
 FLOORS.forEach(function(f){ F[f.n] = f; });
+var TOPF = FLOORS[0].n, BOTF = FLOORS[FLOORS.length - 1].n;
 
 /* ============================================================
    3. 회의 · 답변
@@ -4353,13 +4509,13 @@ var SEED_FEED = {
   cs:['리틀리 구매 문의와 파일 재발송을 응대했습니다. 무료 도구 허브 8종 안내 문구를 정리했습니다.'],
   deliver:['리틀리 주문 확인과 디지털 파일 자동 발송을 점검했습니다. 신규 주문은 아직 없습니다.'],
   briefing:['오늘 결재 3건과 비사업자 49건 상한(누적 1건·여유 48건)을 정리해 올렸습니다. 외부 게시 승인 대기 2건입니다.'],
-  'qa-ops':['사옥 8개 층과 무료 허브 링크를 전부 열어 봤습니다. 404 0건이고 죽은 상품 링크 1건을 찾았습니다.'],
+  'qa-ops':['사옥 12개 층과 무료 허브 링크를 전부 열어 봤습니다. 404 0건이고 죽은 상품 링크 1건을 찾았습니다.'],
   tax:['비사업자 판매 상한 49건 중 누적 1건(여유 48건)으로 확인했습니다. 리틀리·Gumroad 수수료 대조표를 올렸습니다.'],
   idea:['무료 유입 3종(13월의 영수증·2027 통장 변화 스캐너·황금연휴 계산기) 기획안을 정리했습니다. 2호는 1차 시안 단계입니다.'],
   legal:['리틀리·Gumroad 약관과 환불 기준을 대조했습니다. 판매 페이지 10단의 환불 기준 문구를 정리 중입니다.'],
   ceo:['이번 주 승인은 판매 페이지 10단 보강안, 외부 게시 예약 2건, 무료 허브 v2 세 가지입니다.'],
   deputy:['성장 v2 30일 프로젝트 1주차 업무를 7팀에 배분했습니다. 마감 임박 2건은 독려했습니다.'],
-  secretary:['일일 보고 10항목과 결재 3건을 우선순위로 정리해 대표실 보드에 올렸습니다. 8개 층 진행 현황을 취합 중입니다.'],
+  secretary:['일일 보고 10항목과 결재 3건을 우선순위로 정리해 대표실 보드에 올렸습니다. 12개 층 진행 현황을 취합 중입니다.'],
   kpi:['방문·클릭·전환 데이터 일일 10항목 측정표를 만들고 있습니다. 기준값은 리틀리 PV 337·클릭 86(25%)·주문 1건입니다.'],
   community:['스레드 도움 답글 5건과 인스타 댓글·DM 응대를 진행했습니다. 도움 답글 반응은 24시간 뒤 확인합니다.'],
   excel:['무료 도구 허브 정비를 진행 중입니다. 죽은 상품 링크 1건을 빼고 최신 무료 도구 5개를 연결합니다.'],
@@ -6292,7 +6448,7 @@ function renderDock(){
     head.innerHTML = dockHeadHTML(pad(f.n) + 'F', f.name, f.en, f.acc, f.acc2) + floatBtn;
     body.innerHTML = floorBody(f);
   } else {
-    head.innerHTML = dockHeadHTML('ALL', '데일리킷 사옥', 'DAILYKIT · 8 FLOORS', '#3a5c96', '#27406b') + floatBtn;
+    head.innerHTML = dockHeadHTML('ALL', '데일리킷 사옥', 'DAILYKIT · 12 FLOORS', '#3a5c96', '#27406b') + floatBtn;
     body.innerHTML = overviewBody();
   }
   renderFoot();
@@ -6348,6 +6504,10 @@ function floorBody(f){
       + '<p class="goal">' + esc(f.goal) + '</p>'
       + '<ul class="dl">' + doingList(f.doing) + '</ul>'
       + '<div class="chips">' + chips + '</div></section>'
+    + (f.n === 9 ? studioCard() : '')
+    + (f.n === 10 ? practiceCard() : '')
+    + (f.n === 11 ? artistDormCard() : '')
+    + (f.n === 12 ? licenseBoardCard() : '')
     + '<section class="card"><h4>👤 소속 담당자<span class="cnt">눌러서 바로 대화</span></h4>' + cards + '</section>'
     + (boxCount(f.n) ? '<section class="card"><h4>📦 이 층 결과물<span class="cnt">' + boxCount(f.n) + '개</span></h4>'
       + '<button class="qbtn" type="button" data-box="' + f.n + '" style="width:100%;justify-content:center">📦 ' + pad(f.n) + 'F 결과물 보관함 열기</button></section>' : '')
@@ -6359,6 +6519,81 @@ function floorBody(f){
       + '<button id="floorSend" type="button">전송</button></div>'
       + '<p class="hint">위 버튼을 누르거나 입력창에 쓰면 바로 전달됩니다.</p></section>'
     + '<section class="card"><h4>💬 대화<span class="cnt">' + esc(people[0] ? STAFF[people[0]].short : '') + ' · 바로 대화</span></h4>' + feedHTML(people[0]) + '</section>';
+}
+/* ── 12F 증축 전용 카드 (2026-12-24) ─────────────────────────── */
+function studioCard(){
+  return '<section class="card tv-card"><h4>🎛 ToneVault Studio — 무료·상업용 엔진<span class="cnt">9F</span></h4>'
+    + '<div class="tv-chiprow">'
+      + '<span class="tv-pill good">🎵 ACE-Step 1.5 <i>(MIT)</i></span>'
+      + '<span class="tv-pill good">🎼 YuE v1 <i>(Apache 2.0)</i></span>'
+      + '<span class="tv-pill">🎚 마스터링 -15 LUFS</span>'
+    + '</div>'
+    + '<ul class="dl">'
+      + '<li><span class="em">🎵</span><span>11번 Essential Workout 01 <span class="tv-sub">60분 · 26곡 신규</span></span><b>완료</b></li>'
+      + '<li><span class="em">🧘</span><span>12번 Daily Stretch 01 v3 <span class="tv-sub">20분 · 자연광 · 04/07/09 교정</span></span><b>완료</b></li>'
+      + '<li><span class="em">🎼</span><span>13번 신규 트랙 <span class="tv-sub">다음 제작 · 기획 중</span></span><b>기획</b></li>'
+    + '</ul>'
+    + '<p class="tv-note">ToneVault는 100% 음악 전용 채널 · 판매·홍보 링크 0 · 모든 엔진은 무료·상업용 라이선스만 사용합니다.</p></section>';
+}
+function practiceCard(){
+  return '<section class="card tv-card"><h4>🎤 Performance Lab — 보컬·안무 연습실<span class="cnt">10F</span></h4>'
+    + '<div class="tv-chiprow">'
+      + '<span class="tv-pill good">🎬 MuseTalk 1.5 <i>(MIT)</i></span>'
+      + '<span class="tv-pill good">👄 LatentSync <i>(Apache 2.0)</i></span>'
+      + '<span class="tv-pill good">🎤 Capite <i>(MIT · 가라오케 자막)</i></span>'
+    + '</div>'
+    + '<ul class="dl">'
+      + '<li><span class="em">🗓</span><span>연습 리듬 <span class="tv-sub">주 2편 · 화·금 19~21시</span></span><b>주 2편</b></li>'
+      + '<li><span class="em">🎬</span><span>0원 Shorts 리듬 <span class="tv-sub">연습 컷 → 세로 영상</span></span><b>0원</b></li>'
+    + '</ul>'
+    + '<p class="tv-note">무료·상업용 가능 엔진만 사용 · 립싱크·가라오케 자막까지 무료 툴로 처리합니다.</p></section>';
+}
+function artistDormCard(){
+  var A = [
+    { id:'serin', name:'세린', en:'SERIN', img:'assets/artist_serin.jpg', tag:'시티팝 · R&B 보컬',
+      line:'Midnight Rain Drive 데뷔', desc:'야간 네온 시안·웜골드 림라이트 · 도시 야경 보케 · 스트리트 캐주얼' },
+    { id:'kairo', name:'카이로', en:'KAIRO', img:'assets/artist_kairo.jpg', tag:'팝 · 신스웨이브 프로듀서·보컬',
+      line:'Essential Workout 라인업', desc:'어두운 레코딩 스튜디오 · 블루·골드 키라이트 · 헤드폰을 목에 건 시크한 무드' }
+  ];
+  return '<section class="card tv-card tv-artcard"><h4>🎙 아티스트 숙소 — 오리지널 가상 아티스트<span class="cnt">2인</span></h4>'
+    + '<div class="tv-artgrid">' + A.map(function(a){
+        return '<article class="tv-art" data-artist="' + a.id + '">'
+          + '<div class="tv-photo"><img src="' + a.img + '" alt="' + esc(a.name) + ' (' + esc(a.en) + ') 가상 아티스트 프로필" width="480" height="480"></div>'
+          + '<div class="tv-artbody">'
+            + '<div class="tv-artname"><b>' + esc(a.name) + '</b><i>(' + esc(a.en) + ')</i></div>'
+            + '<span class="tv-badge">100% AI 오리지널 가상 아티스트</span>'
+            + '<p class="tv-tag">' + esc(a.tag) + '</p>'
+            + '<p class="tv-line">' + esc(a.line) + '</p>'
+            + '<p class="tv-desc">' + esc(a.desc) + '</p>'
+          + '</div></article>';
+      }).join('') + '</div>'
+    + '<p class="tv-note">세린·카이로는 모두 AI가 만든 오리지널 가상 아티스트입니다 · 실존 인물 모방 금지 · 실존 가수 닮음 0 · 사진=AI 생성 시안</p></section>';
+}
+function licenseBoardCard(){
+  var GOOD = [
+    ['ACE-Step 1.5','MIT','음악 생성'], ['YuE v1','Apache 2.0','보컬·음악 생성'],
+    ['MuseTalk 1.5','MIT','립싱크'], ['LatentSync','Apache 2.0','립싱크'],
+    ['Kokoro-82M','Apache 2.0','음성 합성(TTS)'], ['Chatterbox','MIT','음성 합성(TTS)'],
+    ['itsjwill/vanta','MIT','음성·보이스'], ['AITuberFlow','MIT','버튜버 파이프라인'],
+    ['nstc-pipeline','MIT','음성 파이프라인'], ['Capite','MIT','가라오케 자막']
+  ];
+  var BAD = [
+    ['MusicGen','CC-BY-NC','비상업'], ['Wav2Lip','비상업','상업용 불가'],
+    ['XTTS-v2','CPML 비상업','비상업'], ['F5-TTS','CC-BY-NC','비상업'],
+    ['LivePortrait 기본 InsightFace','비상업','기본 감지 모델 비상업'], ['edge-tts','비공식','비공식 API']
+  ];
+  var g = GOOD.map(function(r){
+    return '<tr><td>' + esc(r[0]) + '</td><td class="tv-lic">' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>';
+  }).join('');
+  var b = BAD.map(function(r){
+    return '<tr><td>' + esc(r[0]) + '</td><td class="tv-lic">' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>';
+  }).join('');
+  return '<section class="card tv-card"><h4>✅ 상업용 가능·무료 엔진 채택 표<span class="cnt">10종</span></h4>'
+    + '<div class="tv-tblwrap"><table class="tv-table"><thead><tr><th>엔진</th><th>라이선스</th><th>용도</th></tr></thead><tbody>' + g + '</tbody></table></div>'
+    + '</section>'
+    + '<section class="card tv-card"><h4>⛔ 사용 금지 함정 경고 표<span class="cnt">6종</span></h4>'
+    + '<div class="tv-tblwrap"><table class="tv-table bad"><thead><tr><th>엔진</th><th>라이선스</th><th>사유</th></tr></thead><tbody>' + b + '</tbody></table></div>'
+    + '<p class="tv-note">표기는 각 저장소 공개 라이선스 기준입니다 · 상업적 사용 전 최신 라이선스를 다시 확인하세요.</p></section>';
 }
 function platRows(agent, subset){
   var d = trafficData();
@@ -6427,7 +6662,7 @@ function overviewBody(){
       + rows + '</section>'
     + '<section class="card"><h4>🗣 누가 무엇을 하나<span class="cnt">역할 분담</span></h4>'
       + '<div class="plats">'
-      + '<div class="pl"><span class="pe">🗣</span><b>사옥 AI 39명</b><span class="pv1">일상회의 · 초안 · 실행 논의</span><span class="pv2">메인</span></div>'
+      + '<div class="pl"><span class="pe">🗣</span><b>사옥 AI 44명</b><span class="pv1">일상회의 · 초안 · 실행 논의</span><span class="pv2">메인</span></div>'
       + '<div class="pl"><span class="pe">✅</span><b>피클 (COO)</b><span class="pv1">최종 실행 · 업로드 · 결재 요청</span><span class="pv2">실행</span></div>'
       + '<div class="pl"><span class="pe">👑</span><b>임원실 (8F)</b><span class="pv1">승인 · 방향 결정</span><span class="pv2">결재</span></div>'
       + '</div><p class="engnote" style="margin-top:6px">회의와 작업은 직원들이 직접 돌리고, 피클은 마무리(실행·업로드·결재 올리기)만 맡습니다.</p></section>'
@@ -7914,7 +8149,7 @@ function renderRail(){
 }
 /* 역할 분담 한 줄 — 일상회의는 사옥 AI, 최종 실행·결재는 피클 */
 function roleLine(){
-  return '<span class="rline" title="사옥 AI 39명이 일상회의·초안·실행 논의를 직접 돌리고, 피클(COO)은 최종 실행·업로드·결재만 맡습니다">'
+  return '<span class="rline" title="사옥 AI 44명이 일상회의·초안·실행 논의를 직접 돌리고, 피클(COO)은 최종 실행·업로드·결재만 맡습니다">'
     + '<b>🗣 일상회의 메인 · 사옥 AI ' + (ORDER.length - 1) + '명</b>'
     + '<i>→</i><b class="fin">✅ 최종 실행·업로드·결재 · 피클</b>'
     + '<i>→</i><b class="apr">👑 승인 · 임원실</b></span>';
@@ -7923,9 +8158,9 @@ function renderTop(){
   if (state.view === 'all'){
     $('ftop').innerHTML = '<span class="tt">🏢 데일리킷 사옥 전체 빌딩</span>'
       + '<span class="badge"><i></i>전 층 정상 운영</span>'
-      + '<span class="pp">8개 층 · AI 직원 ' + (ORDER.length - 1) + '명 + 임원 3명</span>'
+      + '<span class="pp">12개 층 · AI 직원 ' + (ORDER.length - 1) + '명 + 임원 3명</span>'
       + roleLine()
-      + '<p class="ds">옥상 라운지부터 8F 임원실~1F, 앞마당까지 한눈에 — 층을 누르면 바로 그 층 사무실로 들어갑니다.</p>';
+      + '<p class="ds">옥상 라운지부터 12F 루프탑 쉼터·9F ToneVault 스튜디오~1F, 앞마당까지 한눈에 — 층을 누르면 바로 그 층 사무실로 들어갑니다.</p>';
     return;
   }
   var f = F[state.floor]; if (!f) return;
@@ -8940,8 +9175,8 @@ function boot(){
       if (!r.width) return;
       rows[n] = { x:(r.left - tr.left) / sc, y:(r.top - tr.top) / sc, w:r.width / sc, h:r.height / sc };
     });
-    if (!rows[1] || !rows[8]) return null;
-    return { tw:tw, sc:sc, W:tw.offsetWidth || tr.width, H:tw.offsetHeight || tr.height, rows:rows, top:rows[8].y, bot:rows[1].y + rows[1].h };
+    if (!rows[1] || !rows[TOPF]) return null;
+    return { tw:tw, sc:sc, W:tw.offsetWidth || tr.width, H:tw.offsetHeight || tr.height, rows:rows, top:rows[TOPF].y, bot:rows[1].y + rows[1].h };
   }
   function shaftX(geo, f, frac){ var r = geo.rows[f]; return r ? r.x + r.w * frac : 0; }
   function feetY(geo, f){
@@ -8962,7 +9197,7 @@ function boot(){
       var x = shaftX(geo, 1, c.frac);
       var sw = clamp(geo.rows[1].w * 0.032, 10, 24);
       var hgt = geo.bot - geo.top;
-      var tick = (geo.rows[8].h || 90) + 6;
+      var tick = (geo.rows[TOPF].h || 60) + 6;
       html += '<div class="evShaft' + (S.elev === '1' && c.k !== 'C' ? ' off' : '') + (c.k === 'R' ? ' flip' : '') + '" id="evS-' + c.k + '"'
         + ' style="left:' + (x - sw / 2).toFixed(1) + 'px;top:' + geo.top.toFixed(1) + 'px;width:' + sw.toFixed(1) + 'px;height:' + hgt.toFixed(1) + 'px">'
         + '<span class="evName">' + c.k + '-' + c.no + '</span>'
@@ -8978,7 +9213,7 @@ function boot(){
     tw.appendChild(layer);
     CORES.forEach(function(c){
       var st = S.cars[c.k] || (S.cars[c.k] = { floor: 4, busy: false });
-      var carH = clamp((geo.rows[8].h || 90) * 0.52, 20, 46);
+      var carH = clamp((geo.rows[TOPF].h || 60) * 0.52, 20, 46);
       var el = $('evC-' + c.k); if (!el) return;
       el.style.height = carH.toFixed(1) + 'px';
       st.el = el; st.chipEl = $('evP-' + c.k); st.dirEl = $('evD-' + c.k);
@@ -8995,7 +9230,7 @@ function boot(){
   function carTo(core, floor, ms, instant){
     var st = S.cars[core.k]; if (!st) return Promise.resolve();
     var from = st.floor;
-    floor = clamp(floor, 1, 8);
+    floor = clamp(floor, BOTF, TOPF);
     st.floor = floor;
     if (st.el){
       st.el.style.transition = instant ? 'none' : ('top ' + ms + 'ms cubic-bezier(.42,0,.58,1)');
@@ -9555,8 +9790,8 @@ function boot(){
       if (!idle.length) return;
       var c = idle[Math.floor(Math.random() * idle.length)];
       var st = S.cars[c.k]; if (!st || !st.el) return;
-      var to = 1 + Math.floor(Math.random() * 8);
-      if (to === st.floor) to = (to % 8) + 1;
+      var to = BOTF + Math.floor(Math.random() * (TOPF - BOTF + 1));
+      if (to === st.floor) to = (to % TOPF) + 1;
       carTo(c, to, 480 + Math.abs(to - st.floor) * 90).then(function(){
         doors(c, true);
         setTimeout(function(){ doors(c, false); }, 900);
@@ -10050,7 +10285,7 @@ boot();
   }
   if (nt && sec && ntBody) {
     var cnt = ntBody.querySelectorAll('li').length;
-    if (ntSum) ntSum.textContent = '🎯 12-24 공지 — 2026-12-24 사옥 최신화 · 유튜브 ToneVault @tonevaultmusic 공개 롱폼 12편 전부 공개(+예고편 쇼츠 1편 · 구독자 3명) · 11번 Essential Workout 01 · 12번 Daily Stretch 01 v3 드라이브 납품 · 블로그 애드센스 전면 개선(공개 22편 · 판매 링크 0편·0회 · 라벨 6개) · 4대 사전 점검 원칙 · 모션 타이포 12종 · 다크 에디토리얼 표준 · 인스타 12-24 19:34 실측(팔로워 10 · 게시물 11) · 공지 ' + cnt + '건 · 눌러서 펼치기';
+    if (ntSum) ntSum.textContent = '🎯 12-24 공지 — 12F 증축(ToneVault 레이블·상업용 무료 엔진 보드·가상 아티스트 2인 세린·카이로 시안) · 2026-12-24 사옥 최신화 · 유튜브 ToneVault @tonevaultmusic 공개 롱폼 12편 전부 공개(+예고편 쇼츠 1편 · 구독자 3명) · 11번 Essential Workout 01 · 12번 Daily Stretch 01 v3 드라이브 납품 · 블로그 애드센스 전면 개선(공개 22편 · 판매 링크 0편·0회 · 라벨 6개) · 4대 사전 점검 원칙 · 모션 타이포 12종 · 다크 에디토리얼 표준 · 인스타 12-24 19:34 실측(팔로워 10 · 게시물 11) · 공지 ' + cnt + '건 · 눌러서 펼치기';
     nt.addEventListener('click', function(){
       var open = !sec.classList.contains('open');
       noticeApply(open);
@@ -12160,7 +12395,7 @@ window.dkYtStats = dkYtStats;
     var headTxt = (document.querySelector('.brand p') || {}).textContent || '';
     var aiM = headTxt.match(/AI 직원\s*(\d+)\s*명/);
     var aiN = aiM ? Number(aiM[1]) : null;
-    var w7 = '<div class="nbw"><div class="nbw-l">👥 가동 인원<s>8개 층</s></div>'
+    var w7 = '<div class="nbw"><div class="nbw-l">👥 가동 인원<s>12개 층</s></div>'
       + '<div class="nbw-v">' + (aiN === null ? '—' : (aiN + 3)) + '<small>명</small></div>'
       + '<div class="nbw-k">' + (aiN === null ? '' : '<span>AI ' + aiN + '</span>') + '<span class="mut">임원 3</span></div>'
       + '<div class="nbw-s">대표님 포함 · 전 층 가동</div></div>';
