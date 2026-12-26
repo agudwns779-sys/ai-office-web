@@ -3900,6 +3900,7 @@ function healthAllowed(){
   try { return QUOTA.manual || /(^|\.)github\.io$/.test(location.hostname); } catch(e){ return false; }
 }
 var HEALTH = { inflight: null, lastAt: 0, minGap: 30000 };
+window.OFFICE_HEALTH = HEALTH;
 function applyHealthDetail(d){
   if (!d || typeof d !== 'object') return false;
   var q = d && d.quota;
@@ -11336,6 +11337,12 @@ body{
       NET.attempts++;
       if (NET.state !== 'ok') NET.state = NET.attempts > 1 ? 'wake' : 'idle';
       NET.paint();
+      /* 2026-12-26 최적화: 방금 refreshHealth 가 성공(5초 내)했으면 같은 /health 를 또 부르지 않는다. */
+      var _h = window.OFFICE_HEALTH || null;
+      if (!opts.force && _h && _h.lastAt && (Date.now() - _h.lastAt) < 5000) {
+        NET.warming = false; NET.state = 'ok'; NET.lastOkAt = Date.now(); NET.paint();
+        return Promise.resolve(null);
+      }
       /* 2026-12-26 최적화: 키가 있으면 공개 /health 대신 인증 상세(/health?detail=1)를 받는다.
          키가 거부(401/403)되면 공개 /health 로 내려가 연결만 확인한다. */
       var warmKey = KEY.get();
