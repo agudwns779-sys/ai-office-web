@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Video Studio 3.0">
+<title>Video Studio 3.0 — ToneVault 로컬 파이프라인 관제</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141412'/%3E%3Cpath d='M20 18h24v10H20z' fill='%23C9A45C'/%3E%3Cpath d='M24 34l18 12H24z' fill='%23F5EFE4'/%3E%3Ccircle cx='47' cy='46' r='6' fill='%23A8352B'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#000000;
+    --surface:#1c1c1e;
+    --surface-2:#2c2c2e;
+    --surface-3:#3a3a3c;
+    --sep:rgba(255,255,255,.10);
+    --sep-strong:rgba(255,255,255,.18);
+    --label:#f5f5f7;
+    --secondary:rgba(235,235,245,.62);
+    --tertiary:rgba(235,235,245,.36);
+    --accent:#0a84ff;
+    --accent-2:#409cff;
+    --green:#30d158;
+    --orange:#ff9f0a;
+    --red:#ff453a;
+    --gold:#c9a45c;
+    --gold-2:#e8cf9a;
+    --ink:#141412;
+    --seal:#a8352b;
+    --paper:#f5efe4;
+    --radius:22px;
+    --radius-s:14px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--font);
+    color:var(--label);
+    background:
+      radial-gradient(1200px 520px at 12% -8%, rgba(201,164,92,.10), transparent 60%),
+      radial-gradient(1100px 560px at 88% -12%, rgba(10,132,255,.13), transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100vh;
+    font-size:16px;
+    line-height:1.45;
+    letter-spacing:-.01em;
+    padding-bottom:calc(96px + var(--safe-b));
+  }
+  button,input,select{font:inherit;color:inherit}
+  a{color:var(--accent-2);text-decoration:none}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;gap:12px;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;
+    background:rgba(18,18,20,.72);
+    -webkit-backdrop-filter:saturate(180%) blur(22px);
+    backdrop-filter:saturate(180%) blur(22px);
+    border-bottom:1px solid var(--sep);
+  }
+  .back{
+    display:inline-flex;align-items:center;gap:4px;
+    height:36px;padding:0 14px 0 10px;border-radius:999px;
+    background:var(--surface-2);color:var(--label);font-size:14px;font-weight:600;
+    white-space:nowrap;transition:transform .15s var(--ease),background .15s;
+  }
+  .back:active{transform:scale(.96);background:var(--surface-3)}
+  .brand{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+  .brand h1{margin:0;font-size:19px;font-weight:750;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand .sub{font-size:12px;color:var(--secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:middle}
+  .pc-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;
+    background:rgba(255,159,10,.14);color:var(--orange);border:1px solid rgba(255,159,10,.32);
+    white-space:nowrap;
+  }
+  .pc-pill i{width:7px;height:7px;border-radius:50%;background:var(--orange);display:inline-block;animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .shell{max-width:1180px;margin:0 auto;padding:18px 16px 8px}
+  .hero{
+    display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;
+    margin:6px 2px 16px;
+  }
+  .hero h2{margin:0;font-size:clamp(26px,4.6vw,38px);font-weight:780;letter-spacing:-.03em;line-height:1.08}
+  .hero p{margin:6px 0 0;color:var(--secondary);font-size:14.5px;max-width:66ch}
+  .hero .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .tagchip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--sep);font-size:12.5px;color:var(--secondary)}
+  .tagchip b{color:var(--gold-2);font-weight:650}
+
+  /* ---------- engine banner ---------- */
+  .engines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  .eng{
+    position:relative;border-radius:18px;padding:13px 14px 12px 14px;
+    background:var(--surface);border:1px solid var(--sep);
+    display:flex;flex-direction:column;gap:6px;min-height:98px;
+    overflow:hidden;
+  }
+  .eng::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--surface-3)}
+  .eng.ok::before{background:var(--green)}
+  .eng.warn::before{background:var(--orange)}
+  .eng.mute::before{background:var(--surface-3)}
+  .eng .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .eng .name{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+  .eng .state{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .eng.ok .state{background:rgba(48,209,88,.16);color:var(--green)}
+  .eng.warn .state{background:rgba(255,159,10,.16);color:var(--orange)}
+  .eng.mute .state{background:rgba(235,235,245,.12);color:var(--secondary)}
+  .eng .line{font-size:12.5px;color:var(--secondary);line-height:1.4}
+  .eng .line b{color:var(--label);font-weight:600}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.92fr);gap:16px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .col.right{position:sticky;top:74px}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--sep);
+    border-radius:var(--radius);
+    padding:16px 16px 15px;
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px -28px rgba(0,0,0,.9);
+  }
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px;flex-wrap:wrap;row-gap:2px}
+  .card-head h3{margin:0;font-size:16.5px;font-weight:720;letter-spacing:-.015em;white-space:nowrap}
+  .card-head .hint{font-size:12px;color:var(--tertiary);font-weight:500;text-align:right;margin-left:auto}
+  .kicker{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tertiary);margin:0 0 6px 2px}
+
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    appearance:none;border:1px solid var(--sep);background:var(--surface-2);color:var(--label);
+    padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;min-height:40px;
+    transition:background .18s var(--ease),border-color .18s var(--ease),transform .12s var(--ease);
+  }
+  .chip:active{transform:scale(.96)}
+  .chip[aria-pressed="true"],.chip.sel{
+    background:rgba(10,132,255,.20);border-color:var(--accent);color:#fff;
+    box-shadow:0 0 0 1px rgba(10,132,255,.35) inset;
+  }
+  .chip small{font-size:11.5px;color:var(--secondary);font-weight:500}
+  .chip.sel small{color:rgba(255,255,255,.75)}
+  .chip.gold[aria-pressed="true"]{
+    background:rgba(201,164,92,.18);border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,164,92,.3) inset;
+  }
+  .chip:disabled{opacity:.38;cursor:not-allowed}
+
+  /* segmented */
+  .seg{
+    display:flex;gap:2px;padding:2px;border-radius:12px;background:var(--surface-2);
+    border:1px solid var(--sep);
+  }
+  .seg button{
+    flex:1;appearance:none;border:0;background:transparent;color:var(--secondary);
+    min-height:40px;border-radius:10px;font-size:14px;font-weight:650;cursor:pointer;
+    transition:background .18s var(--ease),color .18s var(--ease);
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .seg button[aria-pressed="true"]{background:#636366;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .seg button small{font-size:11px;font-weight:500;opacity:.75}
+
+  /* rows / grids */
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field label{font-size:12.5px;font-weight:600;color:var(--secondary);padding-left:2px}
+  .field .desc{font-size:11.5px;color:var(--tertiary);padding-left:2px}
+  input[type="text"],input[type="number"],select{
+    width:100%;height:44px;padding:0 13px;border-radius:12px;
+    background:var(--surface-2);border:1px solid var(--sep);color:var(--label);
+    font-size:14.5px;outline:none;transition:border-color .15s,box-shadow .15s;
+    font-family:var(--font);
+  }
+  input[type="text"]:focus,input[type="number"]:focus,select:focus{
+    border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.22);
+  }
+  input::placeholder{color:var(--tertiary)}
+  .mono{font-family:var(--mono);font-size:13px}
+
+  /* switch rows */
+  .sw-list{display:flex;flex-direction:column}
+  .sw-row{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:11px 2px;border-bottom:1px solid var(--sep);
+  }
+  .sw-row:last-child{border-bottom:0}
+  .sw-row .txt{min-width:0}
+  .sw-row .t{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+  .sw-row .d{font-size:12px;color:var(--secondary);margin-top:1px}
+  .sw{position:relative;flex:0 0 auto;width:51px;height:31px}
+  .sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}
+  .sw .track{position:absolute;inset:0;border-radius:999px;background:var(--surface-3);transition:background .2s var(--ease)}
+  .sw .knob{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .22s var(--ease)}
+  .sw input:checked ~ .track{background:var(--green)}
+  .sw input:checked ~ .knob{transform:translateX(20px)}
+  .sw input:focus-visible ~ .track{box-shadow:0 0 0 3px rgba(10,132,255,.35)}
+  .sw input:disabled ~ .track{opacity:.4}
+  .sw input:disabled{cursor:not-allowed}
+
+  /* callouts */
+  .note{
+    border-radius:var(--radius-s);padding:11px 13px;font-size:13px;line-height:1.5;
+    background:rgba(10,132,255,.10);border:1px solid rgba(10,132,255,.28);color:#cfe5ff;
+  }
+  .note.warn{background:rgba(255,159,10,.10);border-color:rgba(255,159,10,.30);color:#ffd9a0}
+  .note.bad{background:rgba(255,69,58,.10);border-color:rgba(255,69,58,.32);color:#ffc2bd}
+  .note.ok{background:rgba(48,209,88,.10);border-color:rgba(48,209,88,.30);color:#c2f5d0}
+  .note b{color:#fff;font-weight:650}
+  .note .lbl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:6px;opacity:.8}
+
+  /* genre detail */
+  .gdetail{display:flex;flex-direction:column;gap:11px;margin-top:12px}
+  .gmeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kv{background:var(--surface-2);border:1px solid var(--sep);border-radius:14px;padding:10px 12px;min-width:0}
+  .kv .k{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tertiary)}
+  .kv .v{font-size:13.5px;font-weight:600;margin-top:2px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+  .kv .v small{display:block;font-weight:500;color:var(--secondary);font-size:12px;margin-top:2px}
+  .swatches{display:inline-flex;gap:4px;vertical-align:middle;margin-left:6px}
+  .swatches i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid rgba(255,255,255,.22)}
+  .thumb-preview{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+    border-radius:14px;padding:14px;min-height:86px;
+    background:linear-gradient(140deg,#141412 0%,#1b2238 55%,#2b3a5c 100%);
+    border:1px solid rgba(201,164,92,.4);
+  }
+  .thumb-preview .tp-l{display:flex;flex-direction:column;gap:2px}
+  .thumb-preview .tp-ko{font-family:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;font-size:17px;letter-spacing:.04em;color:var(--paper);font-weight:500}
+  .thumb-preview .tp-en{font-family:Georgia,"Times New Roman",serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-2);opacity:.9}
+  .seal{
+    flex:0 0 auto;width:34px;height:34px;border-radius:6px;background:var(--seal);color:#f5e9d8;
+    display:flex;align-items:center;justify-content:center;font-family:"Noto Serif KR",serif;font-size:17px;font-weight:700;
+    box-shadow:0 2px 10px rgba(0,0,0,.4);
+  }
+  .thumb-rules{font-size:12px;color:var(--secondary);line-height:1.5}
+  .thumb-rules b{color:var(--label)}
+
+  /* preview boxes */
+  pre.box{
+    margin:0;border-radius:14px;background:#0b0b0d;border:1px solid var(--sep);
+    padding:12px 13px;font-family:var(--mono);font-size:12px;line-height:1.55;color:#dfe3ea;
+    white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+    max-height:290px;overflow:auto;
+  }
+  pre.box.cmd{max-height:240px;color:#c9d6ea}
+  pre.box .cmt{color:#7f8a9c}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btn{
+    appearance:none;border:1px solid var(--sep-strong);border-radius:13px;
+    min-height:44px;padding:0 16px;font-size:14px;font-weight:650;cursor:pointer;
+    background:var(--surface-2);color:var(--label);display:inline-flex;align-items:center;gap:7px;
+    transition:transform .12s var(--ease),background .15s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#2190ff}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:11px}
+
+  /* status */
+  .status-list{display:flex;flex-direction:column;gap:0}
+  .status-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--sep);font-size:13.5px}
+  .status-row:last-child{border-bottom:0}
+  .status-row .dot{width:9px;height:9px;border-radius:50%;background:var(--surface-3);flex:0 0 auto}
+  .status-row .dot.wait{background:var(--orange);box-shadow:0 0 0 4px rgba(255,159,10,.14)}
+  .status-row .dot.idle{background:var(--surface-3)}
+  .status-row .dot.dis{background:var(--gold)}
+  .status-row .s-t{font-weight:600}
+  .status-row .s-d{margin-left:auto;color:var(--secondary);font-size:12px;text-align:right}
+  .err-table{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 12px;font-size:12.5px;margin-top:4px}
+  .err-table code{font-family:var(--mono);font-size:11.5px;color:#ffb4ad;background:rgba(255,69,58,.10);border:1px solid rgba(255,69,58,.22);border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .err-table span{color:var(--secondary)}
+
+  .mini-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .mini{font-size:12px;color:var(--secondary);background:var(--surface-2);border:1px solid var(--sep);border-radius:999px;padding:4px 10px}
+
+  /* bottom mobile bar */
+  .mobilebar{
+    display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;
+    padding:10px 14px calc(10px + var(--safe-b));
+    background:rgba(18,18,20,.82);
+    -webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);
+    border-top:1px solid var(--sep);
+    gap:8px;
+  }
+  .mobilebar .btn{flex:1;justify-content:center}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(74px + var(--safe-b));transform:translate(-50%,20px);
+    background:rgba(44,44,46,.95);border:1px solid var(--sep-strong);color:#fff;
+    padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;
+    transition:opacity .22s var(--ease),transform .22s var(--ease);z-index:99;white-space:nowrap;
+    box-shadow:0 12px 30px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  footer.foot{margin:22px 4px 8px;color:var(--tertiary);font-size:12px;line-height:1.6}
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .col.right{position:static}
+    .engines{grid-template-columns:minmax(0,1fr)}
+    .eng{min-height:0}
+    .mobilebar{display:flex}
+  }
+  @media (max-width: 560px){
+    .shell{padding:14px 12px 6px}
+    .card{padding:14px 13px 13px;border-radius:20px}
+    .grid2,.grid3,.gmeta{grid-template-columns:minmax(0,1fr)}
+    .brand .sub{display:none}
+    .pc-pill{font-size:11.5px;padding:0 10px}
+    .chip{padding:9px 12px;font-size:13.5px}
+    .seg button{font-size:13px}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="./office.html" aria-label="AI 사옥으로 돌아가기">‹ AI 사옥</a>
+  <div class="brand">
+    <h1><span class="dot"></span>Video Studio 3.0</h1>
+    <span class="sub">ToneVault 로컬 파이프라인 관제 · FFmpeg 0원 렌더</span>
+  </div>
+  <div class="pc-pill" id="pcPill" title="PC 로컬 에이전트는 아직 연결되지 않았습니다"><i></i>PC 대기 상태</div>
+</header>
+
+<main class="shell">
+
+  <section class="hero">
+    <div>
+      <h2>로컬에서 0원으로<br>렌더하고, 자동 QA로 검수한다.</h2>
+      <p>여기서 고른 설정은 <b>PC에서 실행할 작업 JSON</b>과 <b>명령어 3개</b>로만 출력됩니다. 이 페이지는 네트워크 호출·업로드·내부 API 노출이 없습니다. 업로드는 사용자 승인 후에만 진행합니다.</p>
+    </div>
+    <div class="chips">
+      <span class="tagchip">Loudness <b>-14.8 LUFS</b></span>
+      <span class="tagchip">True Peak <b>-1.5 dBTP</b></span>
+      <span class="tagchip">본편 <b>무자막</b></span>
+      <span class="tagchip">합성 미디어 <b>표시 ON</b></span>
+    </div>
+  </section>
+
+  <!-- ============ honest engine status banner ============ -->
+  <section class="engines" aria-label="엔진 상태">
+    <article class="eng ok">
+      <div class="row"><span class="name">FFmpeg 9.0.2</span><span class="state">클라우드·로컬 즉시 가능</span></div>
+      <div class="line"><b>0원 · AI 비용 없음.</b> 렌더 · 컷 · 9:16 리프레임 · 먹싱 · loudnorm · 썸네일 분리 렌더.</div>
+      <div class="line">H.264 High · yuv420p · faststart · AAC 256k · 48 kHz</div>
+    </article>
+    <article class="eng warn">
+      <div class="row"><span class="name">Wan 2.2 TI2V 5B · LTX</span><span class="state">PC GPU 필요</span></div>
+      <div class="line"><b>보류.</b> ComfyUI 로컬 설치가 선행돼야 합니다. VRAM 8GB 최소 · 16GB 권장 · 24GB 쾌적, RAM 32GB 권장, 디스크 30~60GB.</div>
+      <div class="line">모델 파일 약 10GB(FP16) / GGUF Q8 약 5.4GB · Apache 2.0(상업 가능)</div>
+    </article>
+    <article class="eng mute">
+      <div class="row"><span class="name">Google Flow</span><span class="state">웹 전용 · 워터마크</span></div>
+      <div class="line"><b>상업 채널 비권장.</b> 공개 API 없음 · 자동화 불가 · 한국 비구독 계정은 가시 워터마크 자동.</div>
+      <div class="line">아이디어 시험용 옵션으로만 검토</div>
+    </article>
+  </section>
+
+  <div class="layout">
+    <!-- ======================= LEFT: controls ======================= -->
+    <div class="col left">
+
+      <!-- 1. video type -->
+      <section class="card" id="card-type">
+        <div class="card-head"><h3>영상 유형</h3><span class="hint">고르면 추천 화면비·길이·fps 적용</span></div>
+        <div class="chips" id="typeChips" role="group" aria-label="영상 유형"></div>
+        <div class="note" id="typeNote" style="margin-top:11px"></div>
+      </section>
+
+      <!-- 2. duration -->
+      <section class="card" id="card-duration">
+        <div class="card-head"><h3>길이</h3><span class="hint" id="durHint"></span></div>
+        <div class="chips" id="durChips" role="group" aria-label="길이"></div>
+        <div class="grid2" id="durCustomWrap" style="margin-top:11px;display:none">
+          <div class="field">
+            <label for="durCustom">직접 입력 (초)</label>
+            <input id="durCustom" type="number" min="3" max="7200" step="1" inputmode="numeric" placeholder="예: 222">
+          </div>
+          <div class="field">
+            <label for="durCustomMin">또는 분 단위</label>
+            <input id="durCustomMin" type="number" min="1" max="120" step="0.5" inputmode="decimal" placeholder="예: 3.7">
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. aspect -->
+      <section class="card" id="card-aspect">
+        <div class="card-head"><h3>화면비</h3><span class="hint" id="resHint"></span></div>
+        <div class="seg" id="aspectSeg" role="group" aria-label="화면비"></div>
+        <div class="grid2" id="qualityWrap" style="margin-top:11px">
+          <div class="field" id="q720Field">
+            <label for="q720">16:9 해상도</label>
+            <select id="q720">
+              <option value="1080">1920×1080 (정식)</option>
+              <option value="720">1280×720 (초안·빠름)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fpsSegLbl">fps</label>
+            <div class="seg" id="fpsSeg" role="group" aria-label="fps"></div>
+          </div>
+        </div>
+        <div class="note" id="aspectNote" style="margin-top:11px"></div>
+      </section>
+
+      <!-- 4. genre -->
+      <section class="card" id="card-genre">
+        <div class="card-head"><h3>ToneVault 장르 <span style="color:var(--gold-2)">11</span></h3><span class="hint">프리셋 = BPM · 화면비 · 보컬 · EQ · QA</span></div>
+        <div class="chips" id="genreChips" role="group" aria-label="ToneVault 장르"></div>
+        <div class="gdetail" id="genreDetail"></div>
+      </section>
+
+      <!-- 5. vocal consistency -->
+      <section class="card" id="card-vocal">
+        <div class="card-head"><h3>보컬 일관성</h3><span class="hint" id="vocalHint"></span></div>
+        <div class="sw-list" id="vocalList"></div>
+        <div class="note" id="vocalNote" style="margin-top:10px"></div>
+        <p class="kicker" style="margin-top:13px">Negative Prompt 미리보기</p>
+        <pre class="box" id="negPreview"></pre>
+        <div class="actions">
+          <button class="btn sm" data-action="vocal-reset" type="button">표준 기본값으로 복원</button>
+        </div>
+      </section>
+
+      <!-- 6. display: playback clean vs thumbnail -->
+      <section class="card" id="card-display">
+        <div class="card-head"><h3>화면 표시 — 썸네일 vs 본편</h3><span class="hint">표준: 본편 무자막 · 썸네일만 타이포</span></div>
+        <div class="grid2">
+          <div class="kv">
+            <div class="k">본편 재생화면</div>
+            <div class="v" style="color:var(--green)">무자막 · 텍스트 0% <span style="font-weight:500;color:var(--secondary)">(고정)</span>
+              <small>playback_overlay = none · 달빛 9초 호흡 글로우 · 물안개 드리프트</small></div>
+          </div>
+          <div class="kv">
+            <div class="k">썸네일</div>
+            <div class="v">소형 명조 타이포 + 주홍 낙관 34~38px
+              <small>대형 PLAYLIST 글자·형광 네온·실존 인물 닮음 금지</small></div>
+          </div>
+        </div>
+        <div class="sw-list" style="margin-top:8px">
+          <div class="sw-row">
+            <div class="txt"><div class="t">자막 번인 (burn_subtitles)</div><div class="d">기본 OFF — ToneVault 본편 재생화면에는 글씨를 넣지 않습니다. 켜면 SRT 경로가 필요합니다.</div></div>
+            <label class="sw"><input type="checkbox" id="burnToggle"><span class="track"></span><span class="knob"></span></label>
+          </div>
+        </div>
+        <div class="field" id="subsPathWrap" style="display:none;margin-top:8px">
+          <label for="subsIn">자막 파일 경로 (.srt)</label>
+          <input id="subsIn" class="mono" type="text" placeholder="C:/ToneVault/subs/lyrics.srt" autocomplete="off" spellcheck="false">
+        </div>
+        <div id="burnWarn" class="note warn" style="display:none;margin-top:10px"><span class="lbl">주의</span>표준 위반: ToneVault 본편은 무자막입니다. 자막은 별도 검토용 산출물에만 쓰세요.</div>
+        <p class="kicker" style="margin-top:13px">썸네일 문구 (장르 프리셋)</p>
+        <div class="thumb-preview" id="thumbPreview"></div>
+        <div class="thumb-rules" id="thumbRules" style="margin-top:8px"></div>
+      </section>
+
+      <!-- 7. output settings -->
+      <section class="card" id="card-output">
+        <div class="card-head"><h3>렌더 설정 · 로컬 파일 경로</h3><span class="hint">경로는 PC 로컬 기준</span></div>
+        <div class="grid2">
+          <div class="field">
+            <label for="visualIn">비주얼 (정지 이미지 또는 루프 영상)</label>
+            <input id="visualIn" class="mono" type="text" placeholder="C:/ToneVault/assets/visual/moon_bridge.png" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="audioIn">오디오 (음원)</label>
+            <input id="audioIn" class="mono" type="text" placeholder="C:/ToneVault/audio/track01.wav" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="outputIn">출력 MP4</label>
+            <input id="outputIn" class="mono" type="text" placeholder="" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="fitSel">화면 맞춤 (fit)</label>
+            <select id="fitSel">
+              <option value="cover">cover — 꽉 채우기(크롭)</option>
+              <option value="blur">blur — 흐린 배경 + 원본</option>
+              <option value="contain">contain — 여백(레터박스)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="titleKo">곡·영상 제목 (KR)</label>
+            <input id="titleKo" type="text" placeholder="예: 달빛 아래 이별가" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="titleEn">곡·영상 제목 (EN)</label>
+            <input id="titleEn" type="text" placeholder="예: Farewell Beneath the Moon" autocomplete="off">
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div class="field">
+            <label for="crfSel">화질 (CRF)</label>
+            <select id="crfSel">
+              <option value="18">18 — 표준</option>
+              <option value="16">16 — 고화질(느림)</option>
+              <option value="20">20 — 가벼움</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>적용 상태</label>
+            <div class="mini-list" id="warmState" style="margin-top:0"></div>
+          </div>
+        </div>
+        <div class="sw-list" style="margin-top:6px">
+          <div class="sw-row">
+            <div class="txt"><div class="t">Warm EQ (Gply_music)</div><div class="d">발라드 톤 · 0크레딧 FFmpeg EQ — highpass 65 · lowshelf 135 −3.5 · 320 +2.2 · 680 +1.5 · 2800 −1.8 (발라드 장르에만 적용)</div></div>
+            <label class="sw"><input type="checkbox" id="warmToggle"><span class="track"></span><span class="knob"></span></label>
+          </div>
+          <div class="sw-row">
+            <div class="txt"><div class="t">켄 번즈 (느린 줌)</div><div class="d">정지 이미지에 1.0 → 1.06 배율의 아주 느린 줌 (zoompan)</div></div>
+            <label class="sw"><input type="checkbox" id="kenToggle"><span class="track"></span><span class="knob"></span></label>
+          </div>
+        </div>
+        <div class="mini-list" id="outChips" style="margin-top:10px"></div>
+      </section>
+    </div>
+
+    <!-- ======================= RIGHT: job + status ======================= -->
+    <div class="col right">
+
+      <section class="card" id="card-job">
+        <div class="card-head"><h3>작업 JSON · PC 실행 명령어</h3><span class="hint" id="jobMeta"></span></div>
+        <p class="kicker">① ffmpeg_pipeline.py job JSON (schema video_studio_job.v1)</p>
+        <pre class="box" id="jobPre"></pre>
+        <div class="actions">
+          <button class="btn primary" data-action="copy-json" type="button">작업 JSON 복사</button>
+          <button class="btn" data-action="download-json" type="button">JSON 파일 저장</button>
+          <button class="btn ghost" data-action="new-id" type="button">새 작업 ID</button>
+        </div>
+        <p class="kicker" style="margin-top:15px">② 실행 · 검수 · SEO 명령어 (PC 터미널)</p>
+        <pre class="box cmd" id="cmdPre"></pre>
+        <div class="actions">
+          <button class="btn" data-action="copy-cmd" type="button">명령어 복사</button>
+          <button class="btn ghost" data-action="copy-seo" type="button">SEO 명령만 복사</button>
+        </div>
+        <div class="note" style="margin-top:11px"><span class="lbl">안전</span>ComfyUI·내부 API는 공개 인터넷에 노출하지 않습니다. 이 JSON·명령은 PC 로컬 실행용이며, 업로드·배포는 하지 않습니다.</div>
+      </section>
+
+      <section class="card" id="card-status">
+        <div class="card-head"><h3>작업 상태 · 오류 미리보기</h3><span class="hint">PC 에이전트 오프라인</span></div>
+        <div class="status-list" id="statusList"></div>
+        <div class="note" style="margin-top:10px"><span class="lbl">대기</span>이 페이지는 브라우저 로컬에서만 동작합니다(서버 호출 없음). PC에서 <b>run-job</b> 을 실행하면 <b>video-studio-3.0/jobs/</b> 에 작업 매니페스트(jsonl)와 QA 결과가 쌓입니다.</div>
+        <p class="kicker" style="margin-top:14px">자동 QA 오류 코드 · 단일 job 재시도 처방</p>
+        <div class="err-table" id="errTable"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot">
+    Video Studio 3.0 (Phase 8 FFmpeg 파이프라인 · Phase 10 관제 UI · Phase 11 자동 QA · Phase 12 ToneVault 프리셋 · Phase 13 SEO 팩) · 외부 CDN 0 · 비밀값 0 · 자동 업로드 없음 ·
+    <a href="./office.html">AI 사옥으로 돌아가기</a>
+  </footer>
+</main>
+
+<div class="mobilebar">
+  <button class="btn primary" data-action="copy-json" type="button">작업 JSON 복사</button>
+  <button class="btn" data-action="download-json" type="button">저장</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ------------------------------------------------------------------ data (from presets/tonevault_presets.json) */
+  const GENRES = [
+ {
+  "id": "joseon_ballad",
+  "ko": "조선 발라드",
+  "en": "Joseon Cinematic Ballad",
+  "bpm": [
+   68,
+   72
+  ],
+  "aspects": [
+   "16:9",
+   "9:16"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "female_solo_only",
+  "warmEq": "highpass=f=65:poles=2,lowshelf=f=135:g=-3.5,equalizer=f=320:t=q:w=1:g=2.2,equalizer=f=680:t=q:w=1:g=1.5,equalizer=f=2800:t=q:w=1:g=-1.8",
+  "exclude": [
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "vocal harmonies",
+   "duet",
+   "gospel",
+   "hymn",
+   "trot",
+   "vocal adlibs"
+  ],
+  "negative": "male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, vocal harmonies, duet, gospel, hymn, trot, vocal adlibs",
+  "arrangement": "해금 · 가야금 · 대금 · 첼로",
+  "mood": "달빛이 궁궐 돌다리에 내려앉는 밤, 해금과 가야금이 감싸는 애절한 여성 솔로 발라드.",
+  "color": "달빛 청보라·먹빛·금빛 한 점",
+  "palette": [
+   "#141412",
+   "#1b2238",
+   "#5b6fa8",
+   "#c9a45c",
+   "#f5efe4"
+  ],
+  "camera": "slow_push_in · 달빛 궁궐 돌다리 야경 정경",
+  "thumbKo": [
+   "달빛 아래 이별가",
+   "조선 발라드"
+  ],
+  "thumbEn": [
+   "Farewell Beneath the Moon",
+   "Joseon Ballad"
+  ],
+  "thumbConcept": "달빛 궁궐 돌다리 야경 영화 포스터",
+  "seal": "달",
+  "thumbRule": "달빛 궁궐 돌다리 야경 영화 포스터 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#조선발라드",
+   "#국악발라드",
+   "#사극OST",
+   "#ToneVault",
+   "#KoreanOST",
+   "#달빛아래이별가"
+  ],
+  "keywords": [
+   "조선 발라드",
+   "국악 발라드",
+   "사극 OST",
+   "한국 전통 발라드",
+   "달빛",
+   "슬픈 발라드",
+   "애절한 발라드",
+   "동양풍 OST"
+  ],
+  "suffixKo": "달빛에 잠긴 사극 OST",
+  "suffixEn": "Korean Traditional OST"
+ },
+ {
+  "id": "gugak_crossover",
+  "ko": "국악 크로스오버",
+  "en": "Gugak Crossover",
+  "bpm": [
+   84,
+   100
+  ],
+  "aspects": [
+   "16:9",
+   "9:16"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "female_solo_only",
+  "warmEq": null,
+  "exclude": [
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "vocal harmonies",
+   "duet",
+   "gospel",
+   "hymn",
+   "trot",
+   "vocal adlibs"
+  ],
+  "negative": "male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, vocal harmonies, duet, gospel, hymn, trot, vocal adlibs",
+  "arrangement": "가야금 · 해금 · 대금 · 피아노·신스 패드",
+  "mood": "가야금과 해금의 선율이 피아노·패드와 만나 넓게 열리는 국악 크로스오버.",
+  "color": "단청 청록·주홍·금빛, 여명의 푸른 공기",
+  "palette": [
+   "#0e1a24",
+   "#1f5f6b",
+   "#a8352b",
+   "#c9a45c",
+   "#f5efe4"
+  ],
+  "camera": "aerial_drift · 한옥 기와 지붕 위로 흐르는 새벽 안개",
+  "thumbKo": [
+   "국악 크로스오버",
+   "바람의 선율"
+  ],
+  "thumbEn": [
+   "Gugak Crossover",
+   "Wind Melody"
+  ],
+  "thumbConcept": "한옥 기와 지붕과 여명의 공중 시선",
+  "seal": "악",
+  "thumbRule": "한옥 기와 지붕과 여명의 공중 시선 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#국악크로스오버",
+   "#국악퓨전",
+   "#가야금",
+   "#ToneVault",
+   "#GugakFusion",
+   "#KoreanTraditional"
+  ],
+  "keywords": [
+   "국악 크로스오버",
+   "국악 퓨전",
+   "국악 발라드",
+   "가야금",
+   "해금 연주",
+   "한국 전통 음악 퓨전",
+   "조선팝",
+   "동양풍 음악"
+  ],
+  "suffixKo": "전통 선율 위의 현대 사운드",
+  "suffixEn": "Korean Gugak Fusion"
+ },
+ {
+  "id": "korean_traditional",
+  "ko": "한국 전통 음악",
+  "en": "Korean Traditional Music (Gugak Instrumental)",
+  "bpm": [
+   60,
+   96
+  ],
+  "aspects": [
+   "16:9",
+   "1:1"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "instrumental_only",
+  "warmEq": null,
+  "exclude": [
+   "vocals",
+   "female vocals",
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "duet"
+  ],
+  "negative": "vocals, female vocals, male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, duet",
+  "arrangement": "가야금 · 거문고 · 대금 · 장구",
+  "mood": "가야금·거문고·대금·장구가 빚는 한국 전통 기악의 결.",
+  "color": "한지 베이지·먹빛·단청의 은은한 색",
+  "palette": [
+   "#141412",
+   "#3a3227",
+   "#8a6d3b",
+   "#c9a45c",
+   "#efe6d4"
+  ],
+  "camera": "still_with_drift · 한옥 마당과 정자",
+  "thumbKo": [
+   "한국 전통 음악",
+   "고요한 결"
+  ],
+  "thumbEn": [
+   "Korean Traditional Music",
+   "Quiet Grain"
+  ],
+  "thumbConcept": "한옥 정자와 한지 질감",
+  "seal": "한",
+  "thumbRule": "한옥 정자와 한지 질감 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#한국전통음악",
+   "#국악",
+   "#가야금",
+   "#ToneVault",
+   "#Gugak",
+   "#KoreanTraditionalMusic"
+  ],
+  "keywords": [
+   "한국 전통 음악",
+   "국악",
+   "국악 기악",
+   "가야금 연주",
+   "거문고",
+   "대금 소리",
+   "장구",
+   "전통 음악 플레이리스트"
+  ],
+  "suffixKo": "전통 기악 연주",
+  "suffixEn": "Traditional Korean Instrumental"
+ },
+ {
+  "id": "pop_ballad",
+  "ko": "팝 발라드",
+  "en": "Pop Ballad",
+  "bpm": [
+   72,
+   96
+  ],
+  "aspects": [
+   "16:9",
+   "9:16",
+   "1:1"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "female_solo_only",
+  "warmEq": "highpass=f=65:poles=2,lowshelf=f=135:g=-3.5,equalizer=f=320:t=q:w=1:g=2.2,equalizer=f=680:t=q:w=1:g=1.5,equalizer=f=2800:t=q:w=1:g=-1.8",
+  "exclude": [
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "vocal harmonies",
+   "duet",
+   "gospel",
+   "hymn",
+   "trot",
+   "vocal adlibs"
+  ],
+  "negative": "male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, vocal harmonies, duet, gospel, hymn, trot, vocal adlibs",
+  "arrangement": "피아노 · 어쿠스틱 기타 · 현악 4중주 · 드럼",
+  "mood": "피아노와 현악이 감싸는, 한 명의 여성 보컬이 전하는 이별 발라드.",
+  "color": "따뜻한 앰버와 깊은 네이비",
+  "palette": [
+   "#10131c",
+   "#213254",
+   "#c98c45",
+   "#c9a45c",
+   "#f5efe4"
+  ],
+  "camera": "slow_pan · 비 내리는 창가와 도시 야경 보케",
+  "thumbKo": [
+   "비 오는 창가",
+   "팝 발라드"
+  ],
+  "thumbEn": [
+   "Rainy Window",
+   "Pop Ballad"
+  ],
+  "thumbConcept": "비 오는 창가의 도시 야경 보케",
+  "seal": "밤",
+  "thumbRule": "비 오는 창가의 도시 야경 보케 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#팝발라드",
+   "#감성발라드",
+   "#이별발라드",
+   "#ToneVault",
+   "#KPopBallad",
+   "#KoreanBallad"
+  ],
+  "keywords": [
+   "팝 발라드",
+   "한국 발라드",
+   "감성 발라드",
+   "이별 발라드",
+   "슬픈 발라드",
+   "여성 솔로 발라드",
+   "발라드 추천",
+   "드라마 OST 감성"
+  ],
+  "suffixKo": "감성 이별 발라드",
+  "suffixEn": "Emotional K-Pop Ballad"
+ },
+ {
+  "id": "classical",
+  "ko": "클래식",
+  "en": "Classical / Neoclassical",
+  "bpm": [
+   60,
+   120
+  ],
+  "aspects": [
+   "16:9",
+   "1:1"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "female_solo_or_instrumental",
+  "warmEq": null,
+  "exclude": [
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "vocal harmonies",
+   "duet",
+   "gospel",
+   "hymn",
+   "trot",
+   "vocal adlibs"
+  ],
+  "negative": "male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, vocal harmonies, duet, gospel, hymn, trot, vocal adlibs",
+  "arrangement": "피아노 · 현악 4중주 · 첼로 · 플루트",
+  "mood": "피아노와 현악 4중주가 만드는 고요한 클래식·네오클래식.",
+  "color": "아이보리·월넛 브라운·샹들리에 골드",
+  "palette": [
+   "#141210",
+   "#3b2f24",
+   "#8a6d3b",
+   "#c9a45c",
+   "#f5efe4"
+  ],
+  "camera": "slow_orbit · 연주홀의 빛줄기와 먼지 입자",
+  "thumbKo": [
+   "고요한 연주홀",
+   "클래식"
+  ],
+  "thumbEn": [
+   "Quiet Concert Hall",
+   "Classical"
+  ],
+  "thumbConcept": "연주홀 빛줄기와 그랜드피아노",
+  "seal": "선",
+  "thumbRule": "연주홀 빛줄기와 그랜드피아노 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#클래식",
+   "#네오클래식",
+   "#피아노클래식",
+   "#ToneVault",
+   "#ClassicalMusic",
+   "#Neoclassical"
+  ],
+  "keywords": [
+   "클래식",
+   "네오클래식",
+   "피아노 클래식",
+   "현악 4중주",
+   "첼로 연주",
+   "클래식 플레이리스트",
+   "집중 음악",
+   "독서 음악"
+  ],
+  "suffixKo": "네오클래식 피아노",
+  "suffixEn": "Neoclassical Piano"
+ },
+ {
+  "id": "jazz",
+  "ko": "재즈",
+  "en": "Jazz / Cafe Jazz",
+  "bpm": [
+   88,
+   128
+  ],
+  "aspects": [
+   "16:9",
+   "9:16",
+   "1:1"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "female_solo_or_instrumental",
+  "warmEq": null,
+  "exclude": [
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "vocal harmonies",
+   "duet",
+   "gospel",
+   "hymn",
+   "trot",
+   "vocal adlibs"
+  ],
+  "negative": "male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, vocal harmonies, duet, gospel, hymn, trot, vocal adlibs",
+  "arrangement": "피아노 · 업라이트 베이스 · 브러시 드럼 · 트럼펫·색소폰",
+  "mood": "골드 앰프의 온기와 함께 흐르는 카페 재즈.",
+  "color": "앰버·월넛·브라스 골드·딥 그린",
+  "palette": [
+   "#12140f",
+   "#1f3a2c",
+   "#7a4b1e",
+   "#c9a45c",
+   "#f5efe4"
+  ],
+  "camera": "slow_push_in · 샴페인골드 진공관 앰프와 아날로그 VU 미터",
+  "thumbKo": [
+   "카페 재즈",
+   "골드 앰프"
+  ],
+  "thumbEn": [
+   "Cafe Jazz",
+   "Gold Tube Amp"
+  ],
+  "thumbConcept": "샴페인골드 앰프와 VU 미터",
+  "seal": "재",
+  "thumbRule": "샴페인골드 앰프와 VU 미터 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#재즈",
+   "#카페재즈",
+   "#재즈피아노",
+   "#ToneVault",
+   "#CafeJazz",
+   "#JazzMusic"
+  ],
+  "keywords": [
+   "재즈",
+   "카페 재즈",
+   "카페 음악",
+   "재즈 피아노",
+   "브런치 재즈",
+   "비 오는 날 재즈",
+   "매장 음악",
+   "하이파이 재즈"
+  ],
+  "suffixKo": "카페 재즈",
+  "suffixEn": "Cafe Jazz"
+ },
+ {
+  "id": "lofi",
+  "ko": "로파이",
+  "en": "Lo-fi Beats",
+  "bpm": [
+   70,
+   90
+  ],
+  "aspects": [
+   "16:9",
+   "9:16",
+   "1:1"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "instrumental_only",
+  "warmEq": null,
+  "exclude": [
+   "vocals",
+   "female vocals",
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "duet"
+  ],
+  "negative": "vocals, female vocals, male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, duet",
+  "arrangement": "로파이 피아노 · 드럼 머신 · 서브 베이스 · 빗소리 앰비언스",
+  "mood": "빗소리와 로파이 피아노가 어우러진 공부·집중용 비트.",
+  "color": "뮤티드 틸·웜 램프",
+  "palette": [
+   "#101418",
+   "#22414a",
+   "#b8854a",
+   "#c9a45c",
+   "#e9e2d0"
+  ],
+  "camera": "still_with_drift · 비 오는 창가 책상과 스탠드 램프",
+  "thumbKo": [
+   "빗소리 로파이",
+   "공부 음악"
+  ],
+  "thumbEn": [
+   "Rainy Lofi",
+   "Study Beats"
+  ],
+  "thumbConcept": "비 오는 창가 책상과 스탠드 램프",
+  "seal": "잠",
+  "thumbRule": "비 오는 창가 책상과 스탠드 램프 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#로파이",
+   "#로파이비트",
+   "#공부음악",
+   "#ToneVault",
+   "#LofiBeats",
+   "#StudyMusic"
+  ],
+  "keywords": [
+   "로파이",
+   "로파이 비트",
+   "공부 음악",
+   "집중 음악",
+   "카페 로파이",
+   "빗소리 음악",
+   "재즈힙합",
+   "칠 비트"
+  ],
+  "suffixKo": "공부·집중 로파이",
+  "suffixEn": "Lo-fi Study Beats"
+ },
+ {
+  "id": "edm",
+  "ko": "EDM",
+  "en": "EDM / Synth Pop",
+  "bpm": [
+   104,
+   128
+  ],
+  "aspects": [
+   "16:9",
+   "9:16"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 30,
+  "vocalMode": "female_solo_or_instrumental",
+  "warmEq": null,
+  "exclude": [
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "vocal harmonies",
+   "duet",
+   "gospel",
+   "hymn",
+   "trot",
+   "vocal adlibs"
+  ],
+  "negative": "male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, vocal harmonies, duet, gospel, hymn, trot, vocal adlibs",
+  "arrangement": "신스 베이스 · 아르페지오 신스 · 사이드체인 패드 · 드럼",
+  "mood": "비 오는 밤 도로 위를 달리는 시티팝·신스 EDM.",
+  "color": "네온 퍼플·시안·마젠타, 젖은 아스팔트 반사",
+  "palette": [
+   "#0a0e1a",
+   "#3a2b6b",
+   "#1f8ea8",
+   "#d84f9a",
+   "#f5efe4"
+  ],
+  "camera": "driving_dolly · 비 오는 밤 고속도로 네온 불빛",
+  "thumbKo": [
+   "밤비 드라이브",
+   "나이트 신스"
+  ],
+  "thumbEn": [
+   "Midnight Drive",
+   "Synth Pop"
+  ],
+  "thumbConcept": "비 오는 밤 드라이브와 네온 반사",
+  "seal": "밤",
+  "thumbRule": "비 오는 밤 드라이브와 네온 반사 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#EDM",
+   "#시티팝",
+   "#신스웨이브",
+   "#ToneVault",
+   "#NightDrive",
+   "#SynthPop"
+  ],
+  "keywords": [
+   "EDM",
+   "시티팝",
+   "신스웨이브",
+   "나이트 드라이브",
+   "비 오는 밤 드라이브",
+   "드라이브 음악",
+   "레트로 팝",
+   "여성 보컬 EDM"
+  ],
+  "suffixKo": "나이트 드라이브",
+  "suffixEn": "Night Drive Synth Pop"
+ },
+ {
+  "id": "cinematic",
+  "ko": "시네마틱",
+  "en": "Cinematic",
+  "bpm": [
+   60,
+   120
+  ],
+  "aspects": [
+   "16:9",
+   "9:16"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "female_solo_or_instrumental",
+  "warmEq": null,
+  "exclude": [
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "vocal harmonies",
+   "duet",
+   "gospel",
+   "hymn",
+   "trot",
+   "vocal adlibs"
+  ],
+  "negative": "male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, vocal harmonies, duet, gospel, hymn, trot, vocal adlibs",
+  "arrangement": "현악 오케스트라 · 피아노 · 호른 · 팀파니",
+  "mood": "현악 오케스트라가 밀어 올리는 영화 같은 시네마틱 스코어.",
+  "color": "저채도 스틸 블루 + 앰버",
+  "palette": [
+   "#0d1117",
+   "#2b3a4d",
+   "#5f7285",
+   "#c98c45",
+   "#f5efe4"
+  ],
+  "camera": "wide_aerial · 안개의 협곡과 설산 와이드",
+  "thumbKo": [
+   "시네마틱",
+   "오케스트라"
+  ],
+  "thumbEn": [
+   "Cinematic",
+   "Orchestral Score"
+  ],
+  "thumbConcept": "안개 낀 설산과 황혼의 와이드",
+  "seal": "성",
+  "thumbRule": "안개 낀 설산과 황혼의 와이드 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#시네마틱",
+   "#오케스트라",
+   "#영화음악",
+   "#ToneVault",
+   "#CinematicMusic",
+   "#Orchestral"
+  ],
+  "keywords": [
+   "시네마틱",
+   "오케스트라",
+   "영화음악",
+   "OST 스타일",
+   "웅장한 음악",
+   "배경음악",
+   "시네마틱 음악",
+   "현악 오케스트라"
+  ],
+  "suffixKo": "오케스트라 사운드트랙",
+  "suffixEn": "Epic Orchestral Soundtrack"
+ },
+ {
+  "id": "new_age",
+  "ko": "뉴에이지",
+  "en": "New Age Piano",
+  "bpm": [
+   60,
+   84
+  ],
+  "aspects": [
+   "16:9",
+   "1:1",
+   "9:16"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "instrumental_only",
+  "warmEq": null,
+  "exclude": [
+   "vocals",
+   "female vocals",
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "duet"
+  ],
+  "negative": "vocals, female vocals, male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, duet",
+  "arrangement": "피아노 · 스트링 패드 · 솔로 첼로 · 하프",
+  "mood": "새벽 안개처럼 맑은 피아노와 스트링의 뉴에이지.",
+  "color": "파스텔 새벽 라벤더·펄 화이트",
+  "palette": [
+   "#1a1a24",
+   "#8f8fb3",
+   "#d9c2e0",
+   "#c9a45c",
+   "#f5efe4"
+  ],
+  "camera": "light_drift · 새벽 안개 낀 호수와 빛 입자",
+  "thumbKo": [
+   "새벽 피아노",
+   "뉴에이지"
+  ],
+  "thumbEn": [
+   "Dawn Piano",
+   "New Age"
+  ],
+  "thumbConcept": "새벽 안개 호수와 빛 입자",
+  "seal": "새",
+  "thumbRule": "새벽 안개 호수와 빛 입자 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#뉴에이지",
+   "#피아노음악",
+   "#릴랙싱피아노",
+   "#ToneVault",
+   "#NewAgePiano",
+   "#RelaxingPiano"
+  ],
+  "keywords": [
+   "뉴에이지",
+   "피아노 음악",
+   "릴랙싱 피아노",
+   "새벽 음악",
+   "수면 피아노",
+   "명상 음악",
+   "힐링 피아노",
+   "아침 음악"
+  ],
+  "suffixKo": "새벽 피아노",
+  "suffixEn": "Dawn Piano"
+ },
+ {
+  "id": "ambient",
+  "ko": "앰비언트",
+  "en": "Ambient / Sleep",
+  "bpm": [
+   50,
+   70
+  ],
+  "aspects": [
+   "16:9",
+   "9:16",
+   "1:1"
+  ],
+  "defaultAspect": "16:9",
+  "fps": 24,
+  "vocalMode": "instrumental_only",
+  "warmEq": null,
+  "exclude": [
+   "vocals",
+   "female vocals",
+   "male vocals",
+   "narration",
+   "spoken words",
+   "dialogue",
+   "talking",
+   "whispering",
+   "voice acting",
+   "choir",
+   "chorus",
+   "backing vocals",
+   "duet"
+  ],
+  "negative": "vocals, female vocals, male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, duet",
+  "arrangement": "패드 · 드론 · 피아노 페달 · 자연음(눈·바람)",
+  "mood": "달빛과 눈 내리는 밤의 공기를 담은 수면·힐링 앰비언트.",
+  "color": "딥 인디고·문 화이트",
+  "palette": [
+   "#0a0c16",
+   "#1b2238",
+   "#4a5b8c",
+   "#c9a45c",
+   "#f5efe4"
+  ],
+  "camera": "breathing_glow · 겨울밤 창가에 내리는 눈",
+  "thumbKo": [
+   "달빛 앰비언트",
+   "수면 음악"
+  ],
+  "thumbEn": [
+   "Moonlit Ambient",
+   "Sleep Music"
+  ],
+  "thumbConcept": "겨울밤 창가의 눈과 달빛",
+  "seal": "설",
+  "thumbRule": "겨울밤 창가의 눈과 달빛 · 소형 명조/세리프 타이포(60~70%) · 주홍 낙관 34~38px(#A8352B) · 대형 PLAYLIST 글자 금지",
+  "hashtags": [
+   "#앰비언트",
+   "#수면음악",
+   "#힐링음악",
+   "#ToneVault",
+   "#SleepMusic",
+   "#AmbientMusic"
+  ],
+  "keywords": [
+   "앰비언트",
+   "수면 음악",
+   "힐링 음악",
+   "명상 음악",
+   "백색소음",
+   "빗소리",
+   "겨울밤 음악",
+   "숙면 음악"
+  ],
+  "suffixKo": "수면·힐링 앰비언트",
+  "suffixEn": "Sleep & Healing Ambient"
+ }
+];
+
+  const VIDEO_TYPES = [
+    {id:'shorts',    label:'Shorts',      aspect:'9:16', duration:30,  fps:30, note:'쇼츠·릴스 세로 · 15~60초 · 첫 프레임 훅 · 본편 무자막'},
+    {id:'youtube',   label:'YouTube',     aspect:'16:9', duration:180, fps:24, note:'YouTube 롱폼 · 16:9 · 타임스탬프 포함 SEO 팩과 함께'},
+    {id:'music_video',label:'Music Video',aspect:'16:9', duration:180, fps:24, note:'뮤직비디오 3분 기본 · 16:9'},
+    {id:'mv',        label:'MV 숏버전',   aspect:'9:16', duration:60,  fps:30, note:'세로 MV 티저 60초 · 9:16'},
+    {id:'cinematic', label:'Cinematic',   aspect:'16:9', duration:300, fps:24, note:'시네마틱 5분 · 느린 켄 번즈 · 24fps'},
+    {id:'ad',        label:'Ad',          aspect:'16:9', duration:30,  fps:30, note:'광고 30초 · 메시지 1개에 집중'},
+    {id:'product',   label:'Product',     aspect:'1:1',  duration:60,  fps:30, note:'제품 소개 1:1 60초 · SNS 피드 겸용'},
+    {id:'edu',       label:'Edu',         aspect:'16:9', duration:600, fps:24, note:'교육 10분 · 느린 전환 · 자막 필요 시 burn_subtitles 별도'},
+    {id:'doc',       label:'Doc',         aspect:'16:9', duration:600, fps:24, note:'다큐 10분 · 16:9'},
+    {id:'sns',       label:'SNS',         aspect:'1:1',  duration:30,  fps:30, note:'SNS 정사각 30초 · 1:1'}
+  ];
+
+  const ASPECTS = {
+    '9:16': {res:'1080x1920', note:'세로 1080×1920 — Shorts·릴스·MV 숏버전'},
+    '16:9': {res:'1920x1080', note:'가로 1920×1080 — YouTube 롱폼 (초안은 720p 가능)'},
+    '1:1':  {res:'1080x1080', note:'정사각 1080×1080 — SNS·제품·클래식'}
+  };
+  const DUR_OPTS = [15, 30, 60, 180, 300, 600];
+
+  const VOCAL_TOGGLES = [
+    {id:'female_solo_only',               label:'여성 솔로 단독 가창',                 desc:'한 명의 여성 가수가 처음부터 끝까지 모든 가사를 노래', keys:[]},
+    {id:'block_male_vocal',               label:'남성 보컬 차단',                     desc:'male vocals', keys:['male vocals']},
+    {id:'block_narration',                label:'나레이션·대사·속삭임 차단',           desc:'narration · spoken words · dialogue · whispering · voice acting', keys:['narration','spoken words','dialogue','talking','whispering','voice acting']},
+    {id:'block_choir',                    label:'합창·코러스·백킹·화음·듀엣 차단',      desc:'choir · chorus · backing vocals · vocal harmonies · duet', keys:['choir','chorus','backing vocals','vocal harmonies','duet']},
+    {id:'block_religious',                label:'종교음악(찬송가·복음) 차단',          desc:'gospel · hymn', keys:['gospel','hymn']},
+    {id:'block_trot',                     label:'트로트 창법 차단',                   desc:'trot', keys:['trot']},
+    {id:'block_adlibs',                   label:'보컬 애드립 차단',                   desc:'vocal adlibs', keys:['vocal adlibs']},
+    {id:'intro_outro_instrumental_only',  label:'Intro/Outro 악기 연주만',             desc:'인트로·아웃트로 사람 목소리 금지', keys:[]},
+    {id:'no_instrument_names_in_lyrics',  label:'가사에 전통 악기명 금지',             desc:'가야금·해금·대금·아쟁·장구·북·거문고·피리·태평소', keys:[]}
+  ];
+  const NEG_VERBATIM = "male vocals, narration, spoken words, dialogue, talking, whispering, voice acting, choir, chorus, backing vocals, vocal harmonies, duet, gospel, hymn, trot, vocal adlibs";
+  const LYRICS_FORBIDDEN = ["가야금","해금","대금","아쟁","장구","북","거문고","피리","태평소"];
+  const TRUE_PEAK = -1.5, LUFS = -14.8;
+
+  const ERRORS = [
+    ['INPUT_NOT_FOUND',      '비주얼·오디오 경로 확인 후 해당 job만 재실행'],
+    ['ASPECT_MISMATCH',      'reframe 한 번만 실행 (원본 재렌더 불필요)'],
+    ['RESOLUTION_MISMATCH',  'reframe 해상도 변환만'],
+    ['NO_AUDIO_STREAM',      'mix_audio 로 오디오만 재먹싱'],
+    ['LOUDNESS_OUT_OF_RANGE','loudnorm(-14.8) 재적용 · 영상 재렌더 불필요'],
+    ['BLACK_FRAMES_DETECTED','비주얼 소스·페이드 확인 후 해당 job만 재렌더'],
+    ['SILENCE_DETECTED',     '오디오 소스·페이드 확인 후 오디오만 재먹싱'],
+    ['TIMEOUT',              '길이·프리셋 낮춰 재시도 (단일 job)']
+  ];
+
+  /* ------------------------------------------------------------------ state */
+  const LS_KEY = 'vs3_studio_state_v1';
+  const DEFAULTS = {
+    videoType:'shorts', durationSec:30, durationCustom:false,
+    aspect:'9:16', quality720:false, fps:30,
+    genreId:'joseon_ballad',
+    vocal:{}, burnSubtitles:false, subtitlesPath:'',
+    fit:'cover', kenBurns:false, crf:18, useWarmEq:true,
+    visual:'', audio:'', output:'', outputTouched:false,
+    titleKo:'', titleEn:'',
+    jobId:''
+  };
+  VOCAL_TOGGLES.forEach(t => { DEFAULTS.vocal[t.id] = true; });
+
+  function loadState(){
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch(e) { s = {}; }
+    const st = Object.assign({}, DEFAULTS, s, {vocal: Object.assign({}, DEFAULTS.vocal, s.vocal || {})});
+    if (!Array.isArray(Object.keys(st.vocal)) || !st.jobId) st.jobId = newJobId();
+    return st;
+  }
+  function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+  let state = loadState();
+
+  /* ------------------------------------------------------------------ helpers */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function pad2(n){ return (n<10?'0':'') + n; }
+  function newJobId(){
+    const d = new Date();
+    const stamp = d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+    let rnd = '';
+    try { const a = new Uint8Array(3); (window.crypto || window.msCrypto).getRandomValues(a); rnd = Array.from(a).map(b => ('0'+b.toString(16)).slice(-2)).join(''); }
+    catch(e){ rnd = Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'); }
+    return 'vs_' + stamp + '_render_musi_' + rnd;
+  }
+  function genre(){ return GENRES.find(g => g.id === state.genreId) || GENRES[0]; }
+  function videoType(){ return VIDEO_TYPES.find(v => v.id === state.videoType) || VIDEO_TYPES[0]; }
+  function fmtDur(sec){
+    sec = Math.round(sec);
+    if (sec < 60) return sec + '초';
+    const m = Math.floor(sec/60), s = sec % 60;
+    if (s === 0) return m + '분';
+    return m + '분 ' + s + '초';
+  }
+  function fmtTs(sec){
+    sec = Math.max(0, Math.round(sec));
+    const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+    return h ? (h + ':' + pad2(m) + ':' + pad2(s)) : (pad2(m) + ':' + pad2(s));
+  }
+  function aspectTag(a){ return a.replace(':','x'); }
+  function slug(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40); }
+  function resolution(){
+    if (state.aspect === '16:9' && state.quality720) return '1280x720';
+    return ASPECTS[state.aspect].res;
+  }
+  function vocalEnabled(){ return genre().vocalMode !== 'instrumental_only'; }
+  function durationLabel(){ return fmtDur(state.durationSec); }
+  function outputPath(){
+    if (state.outputTouched && state.output) return state.output;
+    const g = genre();
+    return 'C:/ToneVault/out/' + g.id + '_' + aspectTag(state.aspect) + '_' + Math.round(state.durationSec) + 's.mp4';
+  }
+  function visualPath(){ return state.visual || ('C:/ToneVault/assets/visual/' + genre().id + '_scene.png'); }
+  function audioPath(){ return state.audio || ('C:/ToneVault/audio/' + genre().id + '_track.wav'); }
+  function subtitlePath(){ return state.subtitlesPath || 'C:/ToneVault/subs/lyrics.srt'; }
+  function fadeIn(){ return state.durationSec <= 30 ? 0.5 : 1.0; }
+  function fadeOut(){ return state.durationSec <= 30 ? 0.5 : 2.0; }
+  function seoName(){
+    const g = genre();
+    const s = slug(state.titleEn || state.titleKo);
+    return s ? (g.id + '_' + s) : (g.id + '_' + aspectTag(state.aspect) + '_' + Math.round(state.durationSec) + 's');
+  }
+
+  function activeExclude(){
+    const g = genre();
+    if (g.vocalMode === 'instrumental_only') return g.exclude.slice();
+    const off = {};
+    VOCAL_TOGGLES.forEach(t => { if (state.vocal[t.id] === false) t.keys.forEach(k => { off[k] = true; }); });
+    return g.exclude.filter(k => !off[k]);
+  }
+  function negativePrompt(){
+    const g = genre();
+    if (g.vocalMode === 'instrumental_only') return g.negative;
+    const allOn = VOCAL_TOGGLES.every(t => state.vocal[t.id] !== false);
+    if (allOn) return NEG_VERBATIM;
+    return activeExclude().join(', ');
+  }
+  function vocalModeForJob(){
+    const g = genre();
+    if (g.vocalMode === 'instrumental_only') return 'instrumental_only';
+    const solo = state.vocal.female_solo_only !== false;
+    return solo ? g.vocalMode : (g.vocalMode === 'female_solo_only' ? 'custom_toggles' : 'female_solo_or_instrumental');
+  }
+
+  /* ------------------------------------------------------------------ job builder */
+  function buildJob(){
+    const g = genre();
+    const vt = videoType();
+    const now = new Date();
+    const iso = now.getFullYear() + '-' + pad2(now.getMonth()+1) + '-' + pad2(now.getDate()) + 'T' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds()) + '+09:00';
+    const out = outputPath();
+    const qaJson = out.replace(/\.mp4$/i, '') + '.qa.json';
+    const vocalOn = vocalEnabled();
+    const allOn = VOCAL_TOGGLES.every(t => state.vocal[t.id] !== false);
+    const params = {
+      visual: visualPath(),
+      audio: audioPath(),
+      output: out,
+      aspect: state.aspect,
+      resolution: resolution(),
+      fps: state.fps,
+      duration: Number(state.durationSec),
+      fade_in: fadeIn(),
+      fade_out: fadeOut(),
+      loudnorm_lufs: LUFS,
+      true_peak: TRUE_PEAK,
+      sample_rate: 48000,
+      audio_bitrate: '256k',
+      audio_filter: (vocalOn && g.warmEq && state.useWarmEq) ? g.warmEq : null,
+      crf: Number(state.crf),
+      preset: 'medium',
+      fit: state.fit,
+      anchor: 'center',
+      ken_burns: !!state.kenBurns,
+      ken_burns_zoom: 1.06,
+      silent: false,
+      subtitles: state.burnSubtitles ? subtitlePath() : null
+    };
+    const job = {
+      schema: 'video_studio_job.v1',
+      job_id: state.jobId,
+      operation: 'render_music_loop',
+      created_at: iso,
+      source: 'ai-office-web/studio.html',
+      video_type: vt.id,
+      video_type_label: vt.label,
+      genre: { id: g.id, name_ko: g.ko, name_en: g.en, bpm_range: g.bpm, default_fps: g.fps },
+      compliance: {
+        playback_overlay: 'none',
+        burn_subtitles: !!state.burnSubtitles,
+        containsSyntheticMedia: true,
+        auto_upload: false,
+        upload_requires_user_approval: true,
+        vocal_policy: {
+          mode: vocalModeForJob(),
+          solo_consistency: vocalOn && state.vocal.female_solo_only !== false,
+          standard_all_on: vocalOn ? allOn : true,
+          toggles: vocalOn ? Object.assign({}, state.vocal) : null,
+          exclude_keywords: activeExclude(),
+          negative_prompt: negativePrompt(),
+          lyrics_forbidden_instruments: LYRICS_FORBIDDEN,
+          rerender_rule: '생성 후 7가지 검수(스포큰 워드·나레이션·남성 보컬·합창·다중 목소리·속삭임·Intro/Outro 보컬) 중 하나라도 해당하면 곡 전체를 재생성한다'
+        },
+        thumbnail_style: g.thumbRule
+      },
+      params: params,
+      commands: commandsFor(out, qaJson),
+      notes: [
+        'studio.html 이 생성한 로컬 실행용 job JSON. 경로를 PC 로컬 경로로 확인한 뒤 실행하세요.',
+        '업로드·외부 전송 없음 · 자동 업로드 금지(auto_upload:false) · 합성 미디어 표시(containsSyntheticMedia:true)'
+      ]
+    };
+    return {job: job, out: out, qaJson: qaJson, vt: vt, g: g};
+  }
+
+  function commandsFor(out, qaJson){
+    const g = genre();
+    const tko = state.titleKo || (g.thumbKo[0] || '제목');
+    const ten = state.titleEn || (g.thumbEn[0] || 'Title');
+    const q = s => '"' + String(s).replace(/"/g, '\\"') + '"';
+    return {
+      run_job: 'python video-studio-3.0/ffmpeg_pipeline.py run-job ' + q(state.jobId + '.json'),
+      qa: 'python video-studio-3.0/video_qa.py ' + q(out) +
+          ' --expect-aspect ' + state.aspect + ' --expect-resolution ' + resolution() + ' --expect-fps ' + state.fps +
+          ' --expect-duration ' + Number(state.durationSec) +
+          ' --ignore-head ' + Math.max(fadeIn() + 0.2, 0.8).toFixed(1) + ' --ignore-tail ' + Math.max(fadeOut() + 0.2, 0.8).toFixed(1) +
+          ' --job-id ' + state.jobId + ' --json ' + q(qaJson),
+      seo_pack: 'python video-studio-3.0/seo_pack.py --genre ' + q(g.ko) + ' --title-ko ' + q(tko) + ' --title-en ' + q(ten) +
+          ' --duration ' + Number(state.durationSec) + ' --out-dir video-studio-3.0/seo_out --name ' + seoName()
+    };
+  }
+  function commandsText(){
+    const c = commandsFor(outputPath(), outputPath().replace(/\.mp4$/i, '') + '.qa.json');
+    return [
+      '# 1) PC 로컬 렌더 (0원 · FFmpeg 9.0.2)',
+      c.run_job,
+      '',
+      '# 2) 자동 QA (PASS/FAIL + 단일 job 재시도 메타)',
+      c.qa,
+      '',
+      '# 3) YouTube SEO·홍보 검토용 초안 (업로드 안 함 · auto_upload:false)',
+      c.seo_pack
+    ].join('\n');
+  }
+
+  /* ------------------------------------------------------------------ renderers */
+  function renderTypes(){
+    $('#typeChips').innerHTML = VIDEO_TYPES.map(v =>
+      '<button type="button" class="chip" data-action="type" data-id="' + v.id + '" aria-pressed="' + (state.videoType === v.id) + '">' + esc(v.label) + '</button>'
+    ).join('');
+    const vt = videoType();
+    $('#typeNote').innerHTML = '<span class="lbl">추천</span><b>' + esc(vt.label) + '</b> · ' + esc(vt.aspect) + ' · ' + fmtDur(vt.duration) + ' · ' + vt.fps + 'fps — ' + esc(vt.note);
+  }
+
+  function renderDurations(){
+    $('#durChips').innerHTML = DUR_OPTS.map(d =>
+      '<button type="button" class="chip" data-action="dur" data-sec="' + d + '" aria-pressed="' + (!state.durationCustom && state.durationSec === d) + '">' + fmtDur(d) + '</button>'
+    ).join('') + '<button type="button" class="chip" data-action="dur-custom" aria-pressed="' + (!!state.durationCustom) + '">직접 입력</button>';
+    $('#durHint').textContent = '현재 ' + durationLabel() + ' (' + Math.round(state.durationSec) + '초)';
+    $('#durCustomWrap').style.display = state.durationCustom ? 'grid' : 'none';
+    const dc = $('#durCustom'); if (document.activeElement !== dc) dc.value = state.durationCustom ? Math.round(state.durationSec) : '';
+    const dm = $('#durCustomMin'); if (document.activeElement !== dm) dm.value = state.durationCustom ? +(state.durationSec/60).toFixed(2) : '';
+  }
+
+  function renderAspect(){
+    const keys = ['9:16','16:9','1:1'];
+    $('#aspectSeg').innerHTML = keys.map(k =>
+      '<button type="button" data-action="aspect" data-id="' + k + '" aria-pressed="' + (state.aspect === k) + '">' + k +
+      ' <small>' + (k === '9:16' ? 'Shorts' : k === '16:9' ? 'YouTube' : 'SNS') + '</small></button>'
+    ).join('');
+    $('#resHint').textContent = '출력 ' + resolution().replace('x', '×');
+    $('#q720Field').style.display = state.aspect === '16:9' ? 'flex' : 'none';
+    $('#q720').value = state.quality720 ? '720' : '1080';
+    $('#fpsSeg').innerHTML = [24, 30].map(f =>
+      '<button type="button" data-action="fps" data-fps="' + f + '" aria-pressed="' + (state.fps === f) + '">' + f + 'fps</button>'
+    ).join('');
+    const g = genre();
+    const rec = g.aspects.indexOf(state.aspect) !== -1;
+    $('#aspectNote').className = 'note' + (rec ? '' : ' warn');
+    $('#aspectNote').innerHTML = rec
+      ? '<span class="lbl">장르</span>' + esc(g.ko) + ' 추천 화면비(' + g.aspects.join(' · ') + ')와 맞습니다. ' + esc(ASPECTS[state.aspect].note)
+      : '<span class="lbl">주의</span>' + esc(g.ko) + ' 추천 화면비는 ' + g.aspects.join(' · ') + ' 입니다. 지금 화면비 ' + state.aspect + ' 로도 렌더는 가능합니다.';
+  }
+
+  function renderGenres(){
+    $('#genreChips').innerHTML = GENRES.map(g =>
+      '<button type="button" class="chip gold" data-action="genre" data-id="' + g.id + '" aria-pressed="' + (state.genreId === g.id) + '">' + esc(g.ko) + '</button>'
+    ).join('');
+    const g = genre();
+    const vocalLabel = g.vocalMode === 'female_solo_only' ? '여성 솔로 단독 (필수)'
+      : g.vocalMode === 'female_solo_or_instrumental' ? '여성 솔로 또는 인스트루멘탈'
+      : '인스트루멘탈 (보컬 없음)';
+    const sw = g.palette.map(c => '<i style="background:' + c + '"></i>').join('');
+    const warm = g.warmEq ? '<div class="v" style="color:var(--gold-2)">Gply_music Warm EQ <small>highpass 65 · lowshelf 135 −3.5 · 320 +2.2 · 680 +1.5 · 2800 −1.8</small></div>'
+                          : '<div class="v" style="color:var(--secondary)">없음 (발라드 전용 프리셋)</div>';
+    $('#genreDetail').innerHTML =
+      '<div class="gmeta">' +
+        '<div class="kv"><div class="k">장르 · BPM</div><div class="v">' + esc(g.ko) + ' <small>' + esc(g.en) + ' · ' + g.bpm[0] + '–' + g.bpm[1] + ' BPM</small></div></div>' +
+        '<div class="kv"><div class="k">보컬 정책</div><div class="v">' + esc(vocalLabel) + '<small>Intro/Outro 악기만 · 나레이션·합창·남성 차단</small></div></div>' +
+        '<div class="kv"><div class="k">추천 화면비</div><div class="v">' + g.aspects.join(' · ') + '<small>기본 ' + g.defaultAspect + ' · ' + g.fps + 'fps</small></div></div>' +
+        '<div class="kv"><div class="k">사운드</div><div class="v">' + esc(g.arrangement) + '<small>' + esc(g.mood) + '</small></div></div>' +
+        '<div class="kv" style="grid-column:1/-1"><div class="k">컬러 · 카메라</div><div class="v">' + esc(g.color) + ' <span class="swatches">' + sw + '</span><small>' + esc(g.camera) + '</small></div></div>' +
+        '<div class="kv" style="grid-column:1/-1"><div class="k">Warm EQ 체인</div>' + warm + '</div>' +
+      '</div>' +
+      '<div class="actions">' +
+        g.aspects.map(a => '<button type="button" class="btn sm" data-action="aspect" data-id="' + a + '">' + (state.aspect === a ? '✓ ' : '') + '추천 화면비 ' + a + ' 적용</button>').join('') +
+        '<button type="button" class="btn sm ghost" data-action="dur" data-sec="' + (g.vocalMode === 'instrumental_only' ? 300 : 180) + '">추천 길이 ' + fmtDur(g.vocalMode === 'instrumental_only' ? 300 : 180) + '</button>' +
+      '</div>';
+  }
+
+  function renderVocal(){
+    const g = genre();
+    const on = vocalEnabled();
+    $('#vocalHint').textContent = on ? '기본값 전부 ON — 표준 원문 그대로' : '인스트루멘탈 장르 — 보컬 토글 비활성';
+    $('#vocalList').innerHTML = VOCAL_TOGGLES.map(t => {
+      const checked = state.vocal[t.id] !== false;
+      const core = t.id === 'female_solo_only';
+      return '<div class="sw-row">' +
+        '<div class="txt"><div class="t">' + esc(t.label) + (core ? ' <span style="color:var(--gold-2);font-size:11.5px;font-weight:700">CORE</span>' : '') + '</div><div class="d">' + esc(t.desc) + '</div></div>' +
+        '<label class="sw"><input type="checkbox" data-action="vocal" data-id="' + t.id + '" ' + (checked ? 'checked' : '') + (on ? '' : ' disabled') + ' aria-label="' + esc(t.label) + '"><span class="track"></span><span class="knob"></span></label>' +
+        '</div>';
+    }).join('');
+    const allOn = VOCAL_TOGGLES.every(t => state.vocal[t.id] !== false);
+    const note = $('#vocalNote');
+    if (!on) {
+      note.className = 'note';
+      note.innerHTML = '<span class="lbl">인스트루멘탈</span><b>' + esc(g.ko) + '</b> 장르는 보컬이 없습니다. 보컬 버전을 따로 만들면 <b>여성 솔로 단독</b> 규칙과 표준 Negative Prompt 원문을 그대로 적용합니다.';
+    } else if (allOn) {
+      note.className = 'note ok';
+      note.innerHTML = '<span class="lbl">표준 일치</span>모든 토글 ON — Negative Prompt 가 <b>ToneVault 표준 원문 그대로</b> 들어갑니다. Intro/Outro 악기만 · 가사 전통 악기명 금지 포함.';
+    } else {
+      note.className = 'note warn';
+      note.innerHTML = '<span class="lbl">표준 벗어남</span>일부 보컬 차단이 꺼져 있습니다. ToneVault 표준은 <b>전부 ON</b>입니다. 끈 항목에 해당하는 금지 키워드가 Negative Prompt 에서 빠집니다.';
+    }
+    $('#negPreview').textContent = negativePrompt();
+  }
+
+  function renderDisplay(){
+    const g = genre();
+    $('#burnToggle').checked = !!state.burnSubtitles;
+    $('#subsPathWrap').style.display = state.burnSubtitles ? 'flex' : 'none';
+    $('#burnWarn').style.display = state.burnSubtitles ? 'block' : 'none';
+    $('#subsIn').value = state.subtitlesPath;
+    const seal = g.seal || '달';
+    $('#thumbPreview').innerHTML =
+      '<div class="tp-l"><span class="tp-ko">' + esc(state.titleKo || g.thumbKo[0]) + '</span>' +
+      '<span class="tp-en">' + esc(state.titleEn || g.thumbEn[0]) + '</span></div>' +
+      '<span class="seal" aria-hidden="true">' + esc(seal) + '</span>';
+    $('#thumbRules').innerHTML = '<b>' + esc(g.thumbConcept) + '</b> · ' + esc(g.thumbKo[1] || '') + ' / ' + esc(g.thumbEn[1] || '') +
+      '<br>소형 명조/세리프 타이포(기존 대비 60~70%) · 주홍 낙관 34~38px(#A8352B) · 넉넉한 여백 · <b>인물 뒤 대형 PLAYLIST 글자 금지</b> · 형광 네온·싸구려 붓글씨·실존 인물 닮음 금지';
+  }
+
+  function renderOutput(){
+    $('#visualIn').value = state.visual; $('#audioIn').value = state.audio; $('#outputIn').value = outputPath();
+    $('#fitSel').value = state.fit; $('#crfSel').value = String(state.crf);
+    $('#kenToggle').checked = !!state.kenBurns;
+    $('#warmToggle').checked = !!state.useWarmEq;
+    $('#warmToggle').disabled = !genre().warmEq;
+    const warmState = [];
+    warmState.push(genre().warmEq ? (state.useWarmEq ? 'Warm EQ 적용' : 'Warm EQ 해제') : 'Warm EQ 없음');
+    warmState.push(state.kenBurns ? '켄 번즈 ON' : '켄 번즈 OFF');
+    warmState.push(vocalEnabled() ? '보컬 정책 적용' : '인스트루멘탈');
+    $('#warmState').innerHTML = warmState.map(c => '<span class="mini">' + esc(c) + '</span>').join('');
+    $('#titleKo').value = state.titleKo; $('#titleEn').value = state.titleEn;
+    const chips = [
+      'fps ' + state.fps, 'H.264 High · yuv420p', 'faststart', 'AAC 256k · 48 kHz',
+      'loudnorm ' + LUFS + ' LUFS', 'TP ' + TRUE_PEAK + ' dBTP',
+      'fade in ' + fadeIn() + 's / out ' + fadeOut() + 's', 'crf ' + state.crf, 'fit ' + state.fit
+    ];
+    $('#outChips').innerHTML = chips.map(c => '<span class="mini">' + esc(c) + '</span>').join('');
+  }
+
+  function renderJob(){
+    const b = buildJob();
+    let jsonText;
+    try { jsonText = JSON.stringify(b.job, null, 2); } catch(e){ jsonText = String(e); }
+    $('#jobPre').textContent = jsonText;
+    $('#cmdPre').textContent = commandsText();
+    $('#jobMeta').textContent = state.jobId + ' · ' + b.vt.label + ' · ' + state.aspect + ' · ' + durationLabel();
+    LAST.job = b.job; LAST.json = jsonText; LAST.cmd = commandsText(); LAST.out = b.out;
+  }
+
+  function renderStatus(){
+    const g = genre();
+    const rows = [
+      ['wait', '렌더 (render_music_loop)', 'PC 대기 상태 · ' + state.aspect + ' ' + resolution() + ' ' + durationLabel()],
+      ['idle', '자동 QA (video_qa)', '대기 · ' + Object.keys(ERRORS).length + '개 오류 코드 판정'],
+      ['idle', 'SEO 팩 (seo_pack)', '대기 · 태그 가중치 ≤490 자동 검증'],
+      ['dis',  '업로드', '승인 후 별도 · 자동 업로드 없음']
+    ];
+    $('#statusList').innerHTML = rows.map(r =>
+      '<div class="status-row"><span class="dot ' + r[0] + '"></span><span class="s-t">' + esc(r[1]) + '</span><span class="s-d">' + esc(r[2]) + '</span></div>'
+    ).join('');
+    $('#errTable').innerHTML = ERRORS.map(e => '<code>' + esc(e[0]) + '</code><span>' + esc(e[1]) + '</span>').join('');
+  }
+
+  const LAST = {};
+  function renderAll(){
+    renderTypes(); renderDurations(); renderAspect(); renderGenres(); renderVocal();
+    renderDisplay(); renderOutput(); renderJob(); renderStatus(); saveState();
+  }
+
+  function applyVideoType(id){
+    const vt = VIDEO_TYPES.find(v => v.id === id); if (!vt) return;
+    state.videoType = vt.id; state.aspect = vt.aspect; state.durationSec = vt.duration; state.durationCustom = false;
+    state.fps = vt.fps; state.outputTouched = false;
+  }
+
+  /* ------------------------------------------------------------------ events (delegation) */
+  document.addEventListener('click', function(ev){
+    const el = ev.target.closest('[data-action]'); if (!el) return;
+    const act = el.getAttribute('data-action');
+    if (act === 'type') { applyVideoType(el.getAttribute('data-id')); renderAll(); return; }
+    if (act === 'dur') {
+      const sec = Number(el.getAttribute('data-sec')); state.durationSec = sec; state.durationCustom = false; state.outputTouched = false; renderAll(); return;
+    }
+    if (act === 'dur-custom') { state.durationCustom = true; if (state.durationSec < 3) state.durationSec = 60; renderAll(); $('#durCustom').focus(); return; }
+    if (act === 'aspect') { state.aspect = el.getAttribute('data-id'); state.outputTouched = false; renderAll(); return; }
+    if (act === 'genre') {
+      state.genreId = el.getAttribute('data-id');
+      const g = genre();
+      if (g.aspects.indexOf(state.aspect) === -1) state.aspect = g.defaultAspect;
+      state.fps = g.fps;
+      state.outputTouched = false;
+      renderAll(); return;
+    }
+    if (act === 'fps') { state.fps = Number(el.getAttribute('data-fps')); renderAll(); return; }
+    if (act === 'vocal-reset') { VOCAL_TOGGLES.forEach(t => { state.vocal[t.id] = true; }); renderAll(); toast('표준 기본값으로 복원'); return; }
+    if (act === 'new-id') { state.jobId = newJobId(); renderAll(); toast('새 작업 ID 생성'); return; }
+    if (act === 'copy-json') { copyText(LAST.json || '', '작업 JSON 복사됨'); return; }
+    if (act === 'copy-cmd') { copyText(LAST.cmd || '', '명령어 복사됨'); return; }
+    if (act === 'copy-seo') { copyText(commandsFor(LAST.out || outputPath(), (LAST.out || outputPath()).replace(/\.mp4$/i,'') + '.qa.json').seo_pack || '', 'SEO 명령 복사됨'); return; }
+    if (act === 'download-json') { downloadText(state.jobId + '.json', LAST.json || ''); toast('job JSON 저장'); return; }
+  });
+
+  document.addEventListener('change', function(ev){
+    const el = ev.target;
+    if (el.id === 'q720') { state.quality720 = el.value === '720'; state.outputTouched = false; renderAll(); return; }
+    if (el.id === 'burnToggle') { state.burnSubtitles = el.checked; renderAll(); return; }
+    if (el.id === 'fitSel') { state.fit = el.value; renderAll(); return; }
+    if (el.id === 'crfSel') { state.crf = Number(el.value); renderAll(); return; }
+    if (el.id === 'kenToggle') { state.kenBurns = el.checked; renderAll(); return; }
+    if (el.id === 'warmToggle') { state.useWarmEq = el.checked; renderAll(); return; }
+    if (el.getAttribute && el.getAttribute('data-action') === 'vocal') {
+      state.vocal[el.getAttribute('data-id')] = el.checked; renderVocal(); renderJob(); renderStatus(); saveState(); return;
+    }
+  });
+
+  document.addEventListener('input', function(ev){
+    const el = ev.target;
+    if (el.id === 'durCustom') { const v = Number(el.value); if (v >= 3) { state.durationSec = Math.min(7200, v); state.durationCustom = true; state.outputTouched = false; renderDurations(); renderAspect(); renderOutput(); renderJob(); saveState(); } return; }
+    if (el.id === 'durCustomMin') { const v = Number(el.value); if (v > 0) { state.durationSec = Math.min(7200, Math.max(3, Math.round(v * 60))); state.durationCustom = true; state.outputTouched = false; renderDurations(); renderAspect(); renderOutput(); renderJob(); saveState(); } return; }
+    if (el.id === 'visualIn') { state.visual = el.value; renderJob(); saveState(); return; }
+    if (el.id === 'audioIn') { state.audio = el.value; renderJob(); saveState(); return; }
+    if (el.id === 'outputIn') { state.output = el.value; state.outputTouched = true; renderJob(); saveState(); return; }
+    if (el.id === 'subsIn') { state.subtitlesPath = el.value; renderJob(); saveState(); return; }
+    if (el.id === 'titleKo') { state.titleKo = el.value; renderDisplay(); renderJob(); saveState(); return; }
+    if (el.id === 'titleEn') { state.titleEn = el.value; renderDisplay(); renderJob(); saveState(); return; }
+  });
+
+  /* ------------------------------------------------------------------ clipboard / download / toast */
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+  function copyText(text, okMsg){
+    if (!text) { toast('복사할 내용이 없습니다'); return; }
+    function fallback(){
+      try {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        toast(okMsg || '복사됨');
+      } catch(e){ toast('복사 실패 — 길게 눌러 직접 복사하세요'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(okMsg || '복사됨')).catch(fallback);
+    } else fallback();
+  }
+  function downloadText(filename, text){
+    try {
+      const blob = new Blob([text], {type: 'application/json;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch(e){ toast('저장 실패'); }
+  }
+
+  /* ------------------------------------------------------------------ boot */
+  if (!state.jobId) state.jobId = newJobId();
+  renderAll();
+})();
+</script>
+</body>
+</html>

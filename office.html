@@ -2599,6 +2599,7 @@ body.chatdrag .chatp-h, body.chatdrag .chatp-h .cp-move{ cursor:grabbing; }
         <button class="hbtn hpatch" id="btnAutoPatch" title="직원들 업데이트 — 팀별 프롬프트·도구를 데이터센터 엔진으로 자동 진단·패치(피클 한도 미사용)"><span aria-hidden="true">⚡</span><span>직원 업데이트</span></button>
       <button class="hbtn hkey" id="btnApiKey" title="내 API 키 설정 · 릴레이 호출 헤더"><span aria-hidden="true">🔑</span><span>API 키</span></button>
       </div>
+      <a class="hbtn hstudio" id="btnStudio" href="./studio.html" style="text-decoration:none" title="Video Studio 3.0 — 영상 제작 관제(ToneVault 프리셋·작업 큐·QA)"><span aria-hidden="true">🎬</span><span>Studio 3.0</span></a>
       <button class="hbtn hbox" id="btnBox" title="지금까지 만든 결과물 보관함"><span aria-hidden="true">📦</span><span>보관함</span></button>
       <button class="hbtn hbox" id="btnItems" title="우리가 만들고 파는 아이템 전체 현황판 (채널·상태·가격·파일)"><span aria-hidden="true">🗂️</span><span>아이템</span><b class="hbtn-n" id="btnItemsN">27</b></button>
     </div>
@@ -3784,9 +3785,32 @@ function refreshHealth(after){
   QUOTA.busy = 1;
   var ctl = null, to = null;
   try { ctl = new AbortController(); to = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 7000); } catch(e){ ctl = null; }
-  fetch(v3RelayUrl('/health'), { cache:'no-store', signal: ctl ? ctl.signal : undefined })
-    .then(function(r){ if (to) clearTimeout(to); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  var sig = ctl ? ctl.signal : undefined;
+  /* 2026-12-26 AI Office 3.0: 공개 /health 는 최소 4필드(ok·status·time·version)만 준다.
+     키가 저장돼 있으면 인증 상세(/health?detail=1 + X-API-Key)로 실시간 사용량·데이터센터를 받고,
+     키가 없거나 인증이 거부(401/403)되면 공개 /health → 내장 스냅샷 순으로 조용히 내려간다. */
+  var healthGet = function(u, h){
+    return fetch(u, { cache:'no-store', headers: h, signal: sig }).then(function(r){
+      return r.json().then(function(d){ return { ok: r.ok, status: r.status, data: d }; },
+                          function(){ return { ok: r.ok, status: r.status, data: null }; });
+    });
+  };
+  var hkey = '';
+  try { hkey = relayKey() || ''; } catch(e){ hkey = ''; }
+  var publicHealth = function(){
+    return healthGet(v3RelayUrl('/health'), {}).then(function(r2){ return (r2 && r2.ok && r2.data && r2.data.ok) ? r2.data : null; });
+  };
+  var healthReq = hkey
+    ? healthGet(v3RelayUrl('/health?detail=1'), { 'X-API-Key': hkey }).then(function(r){
+        if (r && r.ok && r.data && r.data.ok) return r.data;
+        if (r && (r.status === 401 || r.status === 403)) return publicHealth();
+        return null;
+      })
+    : publicHealth();
+  healthReq
     .then(function(d){
+      if (to) clearTimeout(to);
+      if (!d) throw new Error('HTTP');
       var q = d && d.quota;
       QUOTA.ok = !!(d && d.ok); QUOTA.live = true;
       if (q){
